@@ -24,6 +24,7 @@ awk -v file="/* $source:" '
     sub(/; \/\*.*$/, "", rest)
     if (!match(rest, /[A-Za-z_][A-Za-z0-9_]* \(/)) next
     name = substr(rest, RSTART, RLENGTH - 2)
+    if (name == "ra_original_main") next
     returns = substr(rest, 1, RSTART - 1)
     takes = substr(rest, RSTART + RLENGTH)
     sub(/\)$/, "", takes)
