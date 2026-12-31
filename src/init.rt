@@ -47,6 +47,25 @@ const SERVER: &[File] = &[
     ("rattle/vendor/rattle_http/server.rt", include_str!("template/server/rattle/vendor/rattle_http/server.rt"), false),
 ];
 
+const EXAMPLE: &[File] = &[
+    ("late_fee.py", include_str!("template/example/late_fee.py"), false),
+    ("rattle/port/src/main.rt", include_str!("template/example/rattle/port/src/main.rt"), false),
+    ("rattle/rules/src/lib.rt", include_str!("template/example/rattle/rules/src/lib.rt"), false),
+];
+
+/// Writes a function of Python and a port of it that has a mistake.
+pub fn example(root: &str) -> Result<(), Stop> {
+    for (name, contents, _) in EXAMPLE.iter() {
+        let path = format!("{}/{}", root, name);
+        if std::fs::metadata(path.as_str()).is_ok() {
+            return usage(format!("{} is there already: use an empty folder", path));
+        }
+        write(&path, contents.as_bytes())?;
+        println!("wrote  {}", name);
+    }
+    Ok(())
+}
+
 /// Above this line, `stubs` puts what isn't ported yet.
 const MARK: &str = "// UNITS\n";
 

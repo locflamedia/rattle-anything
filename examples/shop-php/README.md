@@ -4,7 +4,7 @@
 them. [The workflow](../../.github/workflows/example.yml) runs all of it on every change.
 
 ```sh
-TOOLCHAIN=/tmp/toolchain ../../src/template/common/rattle/build rattle
+../../src/template/common/rattle/build rattle
 rattle-anything record     # starts PHP, sends the requests, stops it
 rattle-anything check      # the same with the port
 rattle-anything status

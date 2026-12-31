@@ -2,3 +2,4 @@
 src/template/server/rattle/vendor/** linguist-vendored
 examples/** linguist-documentation
 docs/** linguist-documentation
+src/template/example/** linguist-documentation

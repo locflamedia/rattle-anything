@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Everything to use the tool, and to work on it.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+sudo apt-get update -qq
+sudo apt-get install -y -qq curl gcc git libc6-dev nodejs php-cli python3 ruby zstd > /dev/null
+src/template/common/rattle/toolchain
+./build
+sudo install out/rattle-anything /usr/local/bin/rattle-anything

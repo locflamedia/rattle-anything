@@ -36,12 +36,13 @@ use tape::{Entry, Recorder, Tape};
 use text::{pad, plural, utc};
 use verdict::{passes, ready};
 
-const HELP: &str = "rattle-anything 0.1.0: check a Rattle port against the program it replaces
+const HELP: &str = "rattle-anything 0.1.1: check a Rattle port against the program it replaces
 
   init function FILE [NAME[:TYPE,TYPE]..]   one or more functions of a .py, .js, .ts, .php or .rb file
   init function --python-module MODULE ..   the same for an installed Python module
   init command -- PROGRAM ARGS..            a command
   init server --url URL [-- PROGRAM ARGS..] a server; without a program it has to be running
+  init example                              a Python function and a port with a mistake, to try this
   record [--cases FILE] [--count 100]       run the original, write the tape
   settle [--write]                          find what changes by itself, such as a clock
   stubs                                     add what the tape has and the port doesn't to rattle/port

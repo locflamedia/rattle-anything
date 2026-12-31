@@ -24,7 +24,7 @@ The tool records the original and compares. You write the Rattle. A unit is done
    seed in the original instead, if you can.
 4. Read the original, and the tape for what it really does. Then write `rattle/port/src/main.rt`. It begins with
    `#![dialect(Rust)]`, so most Rust works. The library is smaller: there is no package manager, and no crate from crates.io.
-5. `TOOLCHAIN=DIR rattle/build`, `rattle-anything check`. Fix the port, not the tape.
+5. `rattle/toolchain` once, then `rattle/build` and `rattle-anything check`. Fix the port, not the tape.
 6. `rattle-anything try --count 500`. What differs is added to the tape. Fix, check, and try again with another seed.
 7. For a contract: move the rule into `rattle/rules/src/lib.rt` as a small `#[total]` function on plain numbers, with
    `// unit: NAME` above it and `ensures` clauses that say what you mean. `rattle/prove` checks it.

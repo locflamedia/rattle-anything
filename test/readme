@@ -1,15 +1,22 @@
 #!/usr/bin/env bash
-# Runs the commands under "Try it" in the README, word for word, in an empty folder.
-set -uo pipefail
-here=$(cd "$(dirname "$0")/.." && pwd)
+# Runs the commands under "Try it" in the README, word for word. RATTLE_ANYTHING is a build to use instead of the release.
+set -euo pipefail
+readme=$(cd "$(dirname "$0")/.." && pwd)/README.md
+block() { # the nth block of commands
+  sed -n '/^## Try it/,/^## Your own code/p' "$readme" | awk -v n="$1" '/^```sh/ {i++; on = 1; next} /^```/ {on = 0} on && i == n'
+}
+export PATH=$HOME/.local/bin:$PATH
 work=$(mktemp -d)
 cd "$work"
-printf 'def share(total: int, people: int):\n    return total // people\n' > text.py
-export PATH=$HOME/.local/bin:$PATH
-sed -n '/^## Try it/,/^## What it found/p' "$here/README.md" |
-  awk '/^```sh/ {on = 1; next} /^```/ {on = 0} on' | grep -vE 'init (command|server)' > commands
-while IFS= read -r line; do
-  echo "\$ $line"
-  bash -c "$line" < /dev/null
-  echo "[exit $?]"
-done < commands
+for n in 1 2 3; do block $n > "$n"; [ -s "$n" ] || { echo "the README has no block $n"; exit 1; }; done
+
+if [ -n "${RATTLE_ANYTHING:-}" ]; then install -D "$RATTLE_ANYTHING" ~/.local/bin/rattle-anything; else bash -ex 1; fi
+got=0
+bash -ex 2 < /dev/null > said || got=$?
+cat said
+[ "$got" = 1 ] || { echo "FAILED: the check of the example gave $got, wanted 1"; exit 1; }
+sed -n '/^```text/,/^```/p' "$readme" | sed '1d;/^```/,$d' > promised
+grep -A3 '^late_fee  ' said | diff promised - || { echo "FAILED: the README shows something else"; exit 1; }
+cd ~/first-port
+bash -ex "$work/3" < /dev/null
+echo "the README works"

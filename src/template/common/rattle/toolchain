@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Puts Bazel, Rattle's source and a compiler built from it in DIR.
 #
-#   rattle/toolchain DIR
+#   rattle/toolchain [DIR]
 #
+# DIR is $TOOLCHAIN or ~/.cache/rattle-toolchain if you don't name one. rattle/build and rattle/prove look there too.
 # Rattle has no official binaries and bootstrapping it takes hours. This compiler is an unofficial build of the
 # commit below by CS21B043/rattle-bench. Nothing runs before its SHA-256 matches.
 set -euo pipefail
@@ -19,8 +20,21 @@ if [ "$(uname -sm)" != "Linux x86_64" ] || ! grep -qw avx2 /proc/cpuinfo; then
   exit 3
 fi
 
-mkdir -p "$1"
-cd "$1"
+missing=()
+for tool in curl git zstd; do command -v "$tool" > /dev/null || missing+=("$tool"); done
+if [ ${#missing[@]} -gt 0 ]; then
+  echo "This needs ${missing[*]}. On Ubuntu or Debian: sudo apt-get install ${missing[*]}" >&2
+  exit 3
+fi
+
+folder=${1:-${TOOLCHAIN:-$HOME/.cache/rattle-toolchain}}
+if [ "$(cat "$folder/ready" 2> /dev/null)" = "$commit" ]; then
+  echo "The compiler is in $folder already."
+  exit
+fi
+echo "Downloading the compiler to $folder"
+mkdir -p "$folder"
+cd "$folder"
 check() { echo "$1  $2" | sha256sum --check --quiet; }
 
 curl --proto '=https' -fsSL --retry 3 -o bazel "$bazel"
@@ -37,3 +51,5 @@ git -C source fetch -q --depth 1 https://github.com/anthropics/rattle "$commit"
 git -C source checkout -q --detach "$commit"
 install -D -m 755 compiler/rattle source/rattle/build/rattle
 chmod +x bazel
+echo "$commit" > ready
+echo "Ready."

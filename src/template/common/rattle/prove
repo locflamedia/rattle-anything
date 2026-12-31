@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # Proves the `rules` crate and, only if Rattle accepted it, writes proofs.json.
 #
-#   TOOLCHAIN=DIR rattle/prove [rules folder] [proofs.json]
+#   rattle/prove [rules folder] [proofs.json]
 #
-# TOOLCHAIN is the folder that rattle/toolchain filled. CACHE keeps Rattle's own library between runs.
+# CACHE keeps Rattle's own library between runs.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 rules=$(cd "${1:-$here/rules}" && pwd)
 out=$(realpath -m "${2:-$here/../.rattle-anything/proofs.json}")
-toolchain=$(cd "${TOOLCHAIN:?set TOOLCHAIN to the folder that rattle/toolchain filled}" && pwd)
+toolchain=${TOOLCHAIN:-$HOME/.cache/rattle-toolchain}
+if [ ! -f "$toolchain/ready" ]; then echo "There is no compiler in $toolchain: run rattle/toolchain first." >&2; exit 3; fi
+toolchain=$(cd "$toolchain" && pwd)
 bazel=$toolchain/bazel
 flags=(--disk_cache="${CACHE:-$toolchain/cache}" --color=no --curses=no --noshow_progress)
 

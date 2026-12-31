@@ -1,0 +1,17 @@
+#![targets("x86_64-linux")]
+
+//! The rule behind the port, with what Rattle has to prove about it.
+
+// unit: late_fee
+#[total]
+pub fn late_fee(days: u64) -> u64
+    ensures capped { result ≤ 500 }
+{
+    if days < 3 {
+        0
+    } else if days > 21 {
+        500
+    } else {
+        50 + (days - 3) * 25
+    }
+}

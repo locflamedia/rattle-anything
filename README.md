@@ -26,15 +26,52 @@ in Rattle itself.
 
 ## Try it
 
-Rattle runs on x86-64 Linux with AVX2, and so does this tool.
+**In your browser.** This opens a Linux machine at GitHub with the compiler and the tool on it. It uses the free hours of your
+GitHub account, so stop it when you are done.
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/locflamedia/rattle-anything?quickstart=1)
+
+**On your own machine.** Rattle runs on x86-64 Linux with AVX2 only, and so does this tool. You need `curl`, `git`, `zstd` and, for
+the example, `python3`.
 
 ```sh
-curl -fsSLO https://github.com/locflamedia/rattle-anything/releases/download/v0.1.0/rattle-anything-x86_64-linux
-curl -fsSL https://github.com/locflamedia/rattle-anything/releases/download/v0.1.0/SHA256SUMS | sha256sum --check
+curl -fsSLO https://github.com/locflamedia/rattle-anything/releases/download/v0.1.1/rattle-anything-x86_64-linux
+curl -fsSL https://github.com/locflamedia/rattle-anything/releases/download/v0.1.1/SHA256SUMS | sha256sum --check
 install -D rattle-anything-x86_64-linux ~/.local/bin/rattle-anything
+export PATH=$HOME/.local/bin:$PATH
 ```
 
-Then go to your own project. Pick the line that fits:
+Now find a mistake. The example is a Python function for the fee on a late library book, and a port of it to Rattle.
+
+```sh
+mkdir ~/first-port && cd ~/first-port
+rattle-anything init example
+rattle-anything record      # run the Python, keep its answers on a tape
+rattle/toolchain            # once: download a Rattle compiler, checked against its SHA-256
+rattle/build                # compile the port
+rattle-anything check       # run the tape on the port
+```
+
+```text
+late_fee  $
+  expected 0
+  got      50
+  late_fee(3)
+```
+
+The third day should be free. Rattle can prove that this port never asks for more than 500 cents, and that is true. It is still
+wrong. Fix it, and try cases that nobody recorded as well:
+
+```sh
+sed -i 's/days < 3/days <= 3/' rattle/rules/src/lib.rt
+rattle/build
+rattle-anything check
+rattle-anything try
+```
+
+## Your own code
+
+Go to your project, and pick the line that fits:
 
 ```sh
 rattle-anything init function text.py                      # .py .js .ts .php .rb
@@ -43,17 +80,9 @@ rattle-anything init server --url http://127.0.0.1:8000 -- php -S 127.0.0.1:8000
 ```
 
 This writes a Rattle project in `rattle/`, with a stub for each function, and a workflow that proves, builds and checks it on
-GitHub. The rest is the same for all three:
-
-```sh
-rattle-anything record     # run the original, keep its answers on a tape
-rattle-anything settle     # what changes by itself, such as a clock?
-rattle/toolchain /tmp/toolchain                # once: a Rattle compiler, checked against its SHA-256
-TOOLCHAIN=/tmp/toolchain rattle/build          # after each change of your port
-rattle-anything check      # run the tape on the port
-rattle-anything try        # new cases, on both
-rattle-anything status
-```
+GitHub. Then `record`. `rattle-anything settle` finds what changes by itself, such as a clock. Write the port in
+`rattle/port/src/main.rt`, and repeat `rattle/build`, `check` and `try` until they agree. `rattle/prove` checks the contracts in
+`rattle/rules`: it needs `gcc` and 16 GB of memory, and its first run takes about 15 minutes. `status` shows where you are.
 
 ## What it found in our own ports
 

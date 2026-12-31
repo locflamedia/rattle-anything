@@ -48,6 +48,7 @@ Exit codes: 0 pass, 1 a check failed, 2 usage error, 3 a program or a server can
 | `init function FILE [NAME[:TYPE,TYPE]..]` | Writes the config, a driver for the language of FILE (`.py`, `.js`, `.mjs`, `.cjs`, `.ts`, `.mts`, `.php`, `.rb`) and the Rattle project, with a stub for each function. Without names it takes all that the driver finds. `--python-module calendar` takes an installed module instead of FILE. |
 | `init command -- PROGRAM ARGS..` | The same for a command. |
 | `init server --url URL [-- PROGRAM ARGS..]` | The same for a server. Without a program, it has to be running already. |
+| `init example` | Writes a Python function and a port of it with a mistake, for the README. |
 | `record [--cases FILE] [--count 100] [--port 4100]` | Runs the original and writes the tape. The usual FILE is `cases.jsonl`. Functions get generated arguments as well. A server without `--cases` is recorded through a proxy on `--port`. |
 | `stubs` | Puts a stub for each unit of the tape that the port doesn't name into `rattle/port/src/main.rt`, above the line `// UNITS`. |
 | `settle [--write]` | Runs the tape on the original again. What differs is printed as `ignore` rules, and `--write` adds them. |

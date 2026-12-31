@@ -9,7 +9,7 @@ rattle-anything init function --python-module calendar isleap:int leapdays:int,i
 and `cases.jsonl` adds 94 calls to the generated ones.
 
 ```sh
-TOOLCHAIN=/tmp/toolchain ../../src/template/common/rattle/build rattle
+../../src/template/common/rattle/build rattle
 rattle-anything record && rattle-anything check && rattle-anything try --count 500
 ```
 

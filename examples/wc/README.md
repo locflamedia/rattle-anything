@@ -4,7 +4,7 @@ The original is `wc` of coreutils 9.4, in the C locale. The port has `-l`, `-w` 
 files, `-`, the line with the total, the width of the columns, and the messages for a missing file and a wrong option.
 
 ```sh
-TOOLCHAIN=/tmp/toolchain ../../src/template/common/rattle/build rattle
+../../src/template/common/rattle/build rattle
 rattle-anything record && rattle-anything check && rattle-anything try --count 500
 ```
 

@@ -32,9 +32,21 @@ folder usage
 expect 0 '^Exit codes' "$tool" --help
 expect 2 '' "$tool"
 expect 2 'run init first' "$tool" status
-expect 2 'init needs function, command or server' "$tool" init thing
+expect 2 'init needs function, command, server or example' "$tool" init thing
 expect 2 'no driver for this language' "$tool" init function a.cob
 expect 3 'cannot start|did not list' "$tool" init function gone.py
+
+echo "== the example, compiled"
+folder example
+expect 0 'The port has a mistake' "$tool" init example
+expect 2 'is there already' "$tool" init example
+expect 0 'Recorded [0-9]+ cases of 1 unit' "$tool" record
+rattle/build > /dev/null
+expect 1 '^  late_fee\(3\)$' "$tool" check
+sed -i 's/days < 3/days <= 3/' rattle/rules/src/lib.rt
+rattle/build > /dev/null
+expect 0 '1 of 1 unit ported' "$tool" check
+expect 0 'new cases match' "$tool" try
 
 echo "== functions, in four languages"
 folder functions

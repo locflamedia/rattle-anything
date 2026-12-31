@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Compiles the port into out/port. Proves nothing: rattle/prove does that.
 #
-#   TOOLCHAIN=DIR rattle/build [folder with port/]
+#   rattle/build [folder with port/]
 #
 # After scripts/build of omnet-systems/rattle-http (MIT).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 project=$(cd "${1:-$here}" && pwd)
-toolchain=$(cd "${TOOLCHAIN:?set TOOLCHAIN to the folder that rattle/toolchain filled}" && pwd)
+toolchain=${TOOLCHAIN:-$HOME/.cache/rattle-toolchain}
+if [ ! -f "$toolchain/ready" ]; then echo "There is no compiler in $toolchain: run rattle/toolchain first." >&2; exit 3; fi
+toolchain=$(cd "$toolchain" && pwd)
 root=$toolchain/source/rattle
 out=$project/out
 mkdir -p "$out"

@@ -123,12 +123,18 @@ pub fn init(root: &str, options: &Options) -> Result<u8, Stop> {
         return usage(format!("{} is there already", path));
     }
     let word = options.words.get(1).cloned().unwrap_or_default();
-    let config = Json::object().with("name", Json::Null).with("kind", json::text(&word));
+    let example = word == "example";
+    let kind = if example { "function" } else { word.as_str() };
+    let config = Json::object().with("name", Json::Null).with("kind", json::text(kind));
     let config = match word.as_str() {
+        "example" => {
+            init::example(root)?;
+            function(root, &Options::of(&["init", "function", "late_fee.py"]), config)?
+        }
         "function" => function(root, options, config)?,
         "command" => command(options, config)?,
         "server" => server(options, config)?,
-        _ => return usage(String::from("init needs function, command or server")),
+        _ => return usage(String::from("init needs function, command, server or example")),
     };
     let config = config.with("seconds", json::number(10)).with("ignore", Json::Arr(Vec::new()));
     let project = Project::from(root, config)?;
@@ -142,9 +148,15 @@ pub fn init(root: &str, options: &Options) -> Result<u8, Stop> {
             names.push(name.clone());
         }
         let added = init::stubs(&project, &names)?;
-        println!("       {} in rattle/port/src/main.rt", plural(added as u64, "stub"));
+        if added > 0 {
+            println!("       {} in rattle/port/src/main.rt", plural(added as u64, "stub"));
+        }
     }
     println!();
+    if example {
+        println!("The port has a mistake. To find it: record, rattle/toolchain, rattle/build, check.");
+        return Ok(0);
+    }
     println!("Next: {}", match project.kind {
         Kind::Function => "correct the types in config.json where they say any, then run record.",
         Kind::Command => "write cases.jsonl, one {\"args\": [], \"stdin\": \"\"} on each line, then run record.",

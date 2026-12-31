@@ -23,6 +23,17 @@ pub fn error<T>(text: &str) -> Result<T, Fault> {
     Err(Fault::Error(String::from(text)))
 }
 
+/// An integer argument. Anything else, or one beyond 64 bits, counts as not ported.
+pub fn int(arguments: &[Json], at: usize) -> Result<i64, Fault> {
+    match arguments.get(at) {
+        Some(Json::Num(text)) => match text.parse::<i64>() {
+            Ok(value) => Ok(value),
+            Err(_) => todo(),
+        },
+        _ => todo(),
+    }
+}
+
 pub fn serve(call: fn(&str, &[Json]) -> Result<Json, Fault>) {
     for line in std::io::stdin().lines() {
         let line = match line {

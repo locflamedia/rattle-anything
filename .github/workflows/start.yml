@@ -1,20 +1,56 @@
 name: start
 on:
   push:
-    paths: ["README.md", "test/readme", "src/template/**", ".github/workflows/start.yml"]
+    branches: [main]
+    paths: ["README.md", "test/readme", "src/**", "verdict/**", "build", ".devcontainer/**", ".github/workflows/start.yml"]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  readme:
+  tool:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: src/template/common/rattle/toolchain && ./build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tool
+          path: out/rattle-anything
+
+  empty-machine:
+    needs: tool
     runs-on: ubuntu-24.04
     container: ubuntu:24.04
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
-      - name: What anyone has
+      - name: Only what the README asks for, without zstd
         run: apt-get update -qq && apt-get install -y -qq ca-certificates curl git python3 > /dev/null
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: tool
+          path: /tmp/tool
+      - name: It says what is missing
+        run: |
+          if src/template/common/rattle/toolchain > said 2>&1; then exit 1; fi
+          cat said
+          grep -qF 'sudo apt-get install zstd' said
       - name: Follow the README
-        run: test/readme
+        run: |
+          apt-get install -y -qq zstd > /dev/null
+          chmod +x /tmp/tool/rattle-anything
+          RATTLE_ANYTHING=/tmp/tool/rattle-anything test/readme
+
+  codespace:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up the dev container
+        run: npx --yes @devcontainers/cli@0 up --workspace-folder .
+      - name: Follow the README in it
+        run: npx --yes @devcontainers/cli@0 exec --workspace-folder . bash -lc 'command -v rattle-anything && RATTLE_ANYTHING=$PWD/out/rattle-anything test/readme'

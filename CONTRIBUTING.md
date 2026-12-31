@@ -5,14 +5,13 @@ Issues and pull requests are welcome, small ones most of all. For something larg
 The tool is written in Rattle, which only compiles on x86-64 Linux. There:
 
 ```sh
-src/template/common/rattle/toolchain /tmp/toolchain
-export TOOLCHAIN=/tmp/toolchain
+src/template/common/rattle/toolchain
 ./build          # out/rattle-anything
 ./build --test   # the unit tests as well
 test/commands    # every command on real originals; needs python3, node, php, ruby and curl
 ```
 
-On any other machine, push to your fork and let the `test` workflow do it. It takes about a minute. The `example` workflow proves
+On any other machine, [open the repository in Codespaces](https://codespaces.new/locflamedia/rattle-anything), or push to your fork and let the `test` workflow do it. It takes about a minute. The `example` workflow proves
 the contracts, and takes about three once Rattle's library is cached.
 
 ## Rules

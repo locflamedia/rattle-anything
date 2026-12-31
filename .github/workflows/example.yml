@@ -73,6 +73,16 @@ jobs:
             $RATTLE_ANYTHING -C examples/$name status --svg examples/$name/rattle.svg || bad=1
           done
           exit $bad
+      - name: Prove the README's example, and the mistake in it
+        run: |
+          mkdir /tmp/first && cd /tmp/first && $RATTLE_ANYTHING init example && $RATTLE_ANYTHING record
+          rattle/prove && rattle/build
+          $RATTLE_ANYTHING check || [ $? = 1 ]
+          sed -i 's/^    ensures capped .*/&\n    ensures free { days ≤ 3 → result ≡ 0 }/' rattle/rules/src/lib.rt
+          if rattle/prove > said 2>&1; then echo "Rattle accepted a fee on the third day"; exit 1; fi
+          grep -m1 'goal returns-clause-free' said
+          sed -i 's/days < 3/days <= 3/' rattle/rules/src/lib.rt
+          rattle/prove && rattle/build && $RATTLE_ANYTHING check && $RATTLE_ANYTHING status | grep '^proved   late_fee'
       - name: Start a new project of each kind, and build it
         run: |
           mkdir -p /tmp/new/{function,command,server} && cd /tmp/new

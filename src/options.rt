@@ -51,6 +51,14 @@ impl Options {
         Ok(options)
     }
 
+    pub fn of(words: &[&str]) -> Options {
+        let mut options = Options { values: Vec::new(), flags: Vec::new(), words: Vec::new(), program: Vec::new() };
+        for word in words.iter() {
+            options.words.push(String::from(*word));
+        }
+        options
+    }
+
     pub fn get(&self, key: &str) -> Option<&String> {
         self.values.iter().find(|e: &&(String, String)| e.0 == key).map(|e: &(String, String)| &e.1)
     }
