@@ -1,0 +1,20 @@
+name: start
+on:
+  push:
+    paths: ["README.md", "test/readme", "src/template/**", ".github/workflows/start.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  readme:
+    runs-on: ubuntu-24.04
+    container: ubuntu:24.04
+    timeout-minutes: 20
+    steps:
+      - name: What anyone has
+        run: apt-get update -qq && apt-get install -y -qq ca-certificates curl git python3 > /dev/null
+      - uses: actions/checkout@v4
+      - name: Follow the README
+        run: test/readme

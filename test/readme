@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Runs the commands under "Try it" in the README, word for word, in an empty folder.
+set -uo pipefail
+here=$(cd "$(dirname "$0")/.." && pwd)
+work=$(mktemp -d)
+cd "$work"
+printf 'def share(total: int, people: int):\n    return total // people\n' > text.py
+export PATH=$HOME/.local/bin:$PATH
+sed -n '/^## Try it/,/^## What it found/p' "$here/README.md" |
+  awk '/^```sh/ {on = 1; next} /^```/ {on = 0} on' | grep -vE 'init (command|server)' > commands
+while IFS= read -r line; do
+  echo "\$ $line"
+  bash -c "$line" < /dev/null
+  echo "[exit $?]"
+done < commands
