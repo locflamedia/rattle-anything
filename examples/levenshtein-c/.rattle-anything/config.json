@@ -1,0 +1,27 @@
+{
+  "name": "levenshtein",
+  "kind": "function",
+  "original": {
+    "build": [
+      "sh",
+      ".rattle-anything/driver.sh",
+      "levenshtein.c"
+    ],
+    "run": [
+      ".rattle-anything/run/c/driver"
+    ]
+  },
+  "port": {
+    "run": [
+      "rattle/out/port"
+    ]
+  },
+  "functions": {
+    "levenshtein": [
+      "str",
+      "str"
+    ]
+  },
+  "seconds": 10,
+  "ignore": []
+}

@@ -1,0 +1,38 @@
+#![dialect(Rust)]
+#![targets("x86_64-linux")]
+
+//! `levenshtein` of levenshtein.c.
+
+use bridge::json::{Json, number};
+use bridge::{Fault, todo};
+
+fn distance(a: &str, b: &str) -> usize {
+    let a: Vec<char> = a.chars().collect();
+    let mut cache: Vec<usize> = Vec::new();
+    for index in 0..a.len() {
+        cache.push(index + 1);
+    }
+    let mut result = a.len();
+    for (at, code) in b.chars().enumerate() {
+        let mut diagonal = at;
+        result = at + 1;
+        for index in 0..a.len() {
+            let substituted = if code == a[index] { diagonal } else { diagonal + 1 };
+            diagonal = cache[index];
+            result = substituted.min(diagonal + 1).min(result + 1);
+            cache[index] = result;
+        }
+    }
+    result
+}
+
+fn call(name: &str, arguments: &[Json]) -> Result<Json, Fault> {
+    match (name, arguments.get(0), arguments.get(1)) {
+        ("levenshtein", Some(Json::Str(a)), Some(Json::Str(b))) => Ok(number(distance(a, b) as u64)),
+        _ => todo(),
+    }
+}
+
+fn main() {
+    bridge::serve(call);
+}

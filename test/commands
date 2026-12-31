@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs every command on real originals, and on copies of them with mistakes. Needs python3, node, php, ruby, go and curl.
+# Runs every command on real originals, and on copies of them with mistakes. Needs python3, node, php, ruby, go, gcc and curl.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 tool=$PWD/out/rattle-anything
@@ -248,6 +248,67 @@ folder go-main
 printf 'module example.com/app\n\ngo 1.22\n' > go.mod
 printf 'package main\n\nfunc One() int { return 1 }\n\nfunc main() {}\n' > main.go
 expect 3 'package main cannot be imported' "$tool" init function main.go
+
+echo "== functions in C"
+folder c
+cat > sums.c <<'END'
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct point { int x; };
+typedef long long big;
+
+big add(big a, big b) { return a + b; }
+uint64_t same(uint64_t n) { return n; }
+double third(double x) { return x / 3; }
+size_t length(const char *text) { return strlen(text); }
+_Bool even(int n) { return n % 2 == 0; }
+const char *tail(const char *text) { return *text ? text + 1 : NULL; }
+void say(const char *text) { printf("%s\n", text); }
+unsigned char low(uint8_t n) { return n; }
+int stray(const char *text) { if (strcmp(text, "stray") == 0) abort(); return 1; }
+
+int origin(struct point p) { return p.x; }
+void fill(char *out) { *out = 0; }
+int apply(int (*f)(int)) { return f(1); }
+int total(int n, ...) { return n; }
+int *where(void) { return 0; }
+static int hidden(void) { return 0; }
+int main(void) { return hidden(); }
+END
+expect 0 'skipped origin: it takes struct point' "$tool" init function sums.c
+said 'skipped fill: it takes char \*, which it may write to'
+said 'skipped apply: it takes or returns a function pointer'
+said 'skipped total: it takes a variable number of arguments'
+said 'skipped where: it returns int \*'
+said 'found  add\(int, int\)'
+said 'found  same\(nat\)'
+said '9 stubs'
+! grep -q hidden "$work/said"
+printf '%s\n' '{"fn":"add","args":[9223372036854775000,807]}' '{"fn":"same","args":[18446744073709551615]}' \
+  '{"fn":"third","args":[3.0]}' '{"fn":"low","args":[300]}' '{"fn":"tail","args":["đường\n"]}' '{"fn":"tail","args":[""]}' \
+  '{"fn":"say","args":["a \"b\""]}' '{"fn":"length","args":["a\u0000b"]}' '{"fn":"stray","args":["stray"]}' > cases.jsonl
+expect 0 'left out: the original did not finish stray\("stray"\)' "$tool" record
+said 'of 9 units'
+for answer in '"ok":9223372036854775807' '"ok":18446744073709551615' '"ok":1.0' '"error":"OutOfRange: an argument does not fit its type"' \
+  '"ok":\{"\$bytes":' '"ok":null' '"printed":"a \\"b\\"\\n"' '"error":"BadArgument: a C string cannot hold a zero byte"'; do
+  grep -qE -- "$answer" .rattle-anything/tape.jsonl || { echo "FAILED: no $answer on the tape"; cat .rattle-anything/tape.jsonl; exit 1; }
+done
+expect 0 'same answers twice' "$tool" settle
+cp .rattle-anything/run/c/driver "$work/c-same"
+port "$work/c-same"
+expect 0 '9 of 9 units ported' "$tool" check
+expect 0 'new cases match' "$tool" try --seed 2 --count 40
+cp -R "$work/c" "$work/c-wrong"; cd "$work/c-wrong"
+sed -i -e 's|return a + b;|return b + a % 1000000;|' -e 's|return n % 2 == 0;|if (n == 7) abort(); return n % 2 == 0;|' sums.c
+sh .rattle-anything/driver.sh sums.c
+cd "$work/c"; port "$work/c-wrong/.rattle-anything/run/c/driver"
+expect 1 '^add  \$' "$tool" check
+said 'got      it died \(134\)'
+rm .rattle-anything/config.json
+expect 2 'fill cannot be called: it takes char \*' "$tool" init function sums.c fill
 
 echo "== commands"
 folder command

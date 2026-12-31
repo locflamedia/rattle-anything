@@ -17,6 +17,12 @@ pub fn driver_for(file: &str) -> Option<Driver> {
         "php" => Some(Driver { file: "driver.php", runtime: &["php"], binary: "", text: PHP }),
         "rb" => Some(Driver { file: "driver.rb", runtime: &["ruby"], binary: "", text: RUBY }),
         "go" => Some(GO),
+        "c" => Some(Driver {
+            file: "driver.sh",
+            runtime: &["sh"],
+            binary: ".rattle-anything/run/c/driver",
+            text: include_str!("template/drivers/driver.sh"),
+        }),
         _ => None,
     }
 }
