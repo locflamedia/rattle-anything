@@ -13,7 +13,7 @@ fn is_leap(year: i64) -> bool {
 /// Leap years before `year`, counted from year 1 on. Negative for years before that.
 fn leaps_before(year: i64) -> i64 {
     let last = year - 1;
-    last / 4 - last / 100 + last / 400
+    last.div_euclid(4) - last.div_euclid(100) + last.div_euclid(400)
 }
 
 fn days_in(year: i64, month: i64) -> i64 {
@@ -22,6 +22,14 @@ fn days_in(year: i64, month: i64) -> i64 {
 
 fn weekday(year: i64, month: i64, day: i64) -> Result<i64, Fault> {
     let year = if (1..=9999).contains(&year) { year } else { 2000 + year.rem_euclid(400) };
+    for part in [month, day] {
+        if part > i32::MAX as i64 {
+            return error("OverflowError: signed integer is greater than maximum");
+        }
+        if part < i32::MIN as i64 {
+            return error("OverflowError: signed integer is less than minimum");
+        }
+    }
     if !(1..=12).contains(&month) {
         return error("ValueError: month must be in 1..12");
     }

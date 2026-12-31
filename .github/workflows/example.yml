@@ -38,7 +38,7 @@ jobs:
           for name in calendar-python shop-php; do
             src/template/common/rattle/prove examples/$name/rattle/rules examples/$name/.rattle-anything/proofs.json
           done
-      - name: Refuse three wrong versions
+      - name: Refuse four wrong versions
         run: |
           refuse() {
             if src/template/common/rattle/prove /tmp/wrong /tmp/wrong.json > "/tmp/$1.log" 2>&1; then
@@ -54,6 +54,9 @@ jobs:
           sed -i 's/^        3000$/        1000/' /tmp/wrong/src/lib.rt
           sed -i 's/(leb grams 2000) 3000/(leb grams 2000) 1000/' /tmp/wrong/specs/Lib.antt
           refuse heavier-is-cheaper 'fee-monotone'
+          rm -rf /tmp/wrong && cp -R examples/calendar-python/rattle/rules /tmp/wrong
+          sed -i 's/year % 400 == 0 {/year % 400 == 1 {/' /tmp/wrong/src/lib.rt
+          refuse no-rule-of-400 'goal returns-clause-(leap|common)'
           rm -rf /tmp/wrong && cp -R verdict /tmp/wrong
           sed -i 's/matched != recorded/matched + 1 < recorded/' /tmp/wrong/src/lib.rt
           refuse one-mismatch-forgiven 'goal returns-clause-(matches|proved)_needs'
