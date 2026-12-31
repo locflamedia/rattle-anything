@@ -138,6 +138,7 @@ After the fixes:
 | [semver-js](examples/semver-js) | 38 functions of npm's semver 7.8.6 | 11,083 / 11,083 | 14,876 / 14,876 | the three numbers in `compare`, `inc`, `diff` |
 | [calendar-python](examples/calendar-python) | 4 functions of CPython 3.12 | 714 / 714 | 1,783 / 1,783 | `isleap`, days of a month |
 | [wc](examples/wc) | GNU coreutils 9.4 | 73 / 73 | 466 / 466 | nothing |
+| [path-go](examples/path-go) | 8 functions of Go 1.25's `path` | 239 / 239 | 1,685 / 1,685 | nothing |
 | [shop-php](examples/shop-php) | 6 HTTP endpoints | 86 / 86 | not for servers | price, discount, shipping |
 
 [The workflow](.github/workflows/example.yml) runs all of this on every change.

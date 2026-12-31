@@ -1,0 +1,70 @@
+{
+  "tapeSha256": "755a1d0c9bbc45d356ed3a87887859515fafa907bda01be55793abb46e286170",
+  "at": "2026-12-31T10:42:10Z",
+  "units": [
+    {
+      "unit": "Clean",
+      "recorded": 36,
+      "matched": 36,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 9321
+    },
+    {
+      "unit": "Split",
+      "recorded": 5,
+      "matched": 5,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 1186
+    },
+    {
+      "unit": "Join",
+      "recorded": 11,
+      "matched": 11,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 584
+    },
+    {
+      "unit": "Ext",
+      "recorded": 5,
+      "matched": 5,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 9264
+    },
+    {
+      "unit": "Base",
+      "recorded": 11,
+      "matched": 11,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 4675
+    },
+    {
+      "unit": "Dir",
+      "recorded": 13,
+      "matched": 13,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 5634
+    },
+    {
+      "unit": "IsAbs",
+      "recorded": 102,
+      "matched": 102,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 11612
+    },
+    {
+      "unit": "Match",
+      "recorded": 56,
+      "matched": 56,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 15795
+    }
+  ]
+}
