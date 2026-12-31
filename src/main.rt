@@ -89,7 +89,7 @@ fn types_of(project: &Project) -> Result<Vec<(String, Vec<Type>)>, Stop> {
 fn ask_original(project: &Project, cases: Vec<Json>, options: &Options) -> Result<Vec<Entry>, Stop> {
     let cases: Vec<Json> = {
         let mut seen: HashSet<String> = HashSet::new();
-        cases.into_iter().filter(|c: &Json| seen.insert(c.compact())).collect()
+        cases.into_iter().filter(|c: &Json| project.kind != Kind::Function || seen.insert(c.compact())).collect()
     };
     let all: Vec<&Json> = cases.iter().collect();
     let answers = run::answers(project, &project.original, &all, &options.headers()?)?;
