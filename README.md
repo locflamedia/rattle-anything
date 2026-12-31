@@ -74,7 +74,7 @@ rattle-anything try
 Go to your project, and pick the line that fits:
 
 ```sh
-rattle-anything init function text.py                      # .py .js .ts .php .rb .go .c
+rattle-anything init function text.py                      # .py .js .ts .php .rb .go .c .java
 rattle-anything init command -- python3 slug.py
 rattle-anything init server --url http://127.0.0.1:8000 -- php -S 127.0.0.1:8000 index.php
 ```
@@ -156,7 +156,7 @@ has the commands and the cause, which is one line.
 | a command | arguments, standard input, environment | exit code, standard output, standard error | only by changing standard input, never arguments |
 | a server | an HTTP request, from a file or recorded through a proxy | status, chosen headers, body | no |
 
-Functions need a small driver in their own language. Python, JavaScript, TypeScript, PHP, Ruby, Go and C have one. For another
+Functions need a small driver in their own language. Python, JavaScript, TypeScript, PHP, Ruby, Go, C and Java have one. For another
 language, [the protocol](docs/contract.md#the-driver-protocol) is one line of JSON in and one out. Commands and servers need
 nothing, whatever they are written in.
 
@@ -167,6 +167,11 @@ slices of these. `init` names every function it skips, and why.
 In C a unit is a function of one `.c` file that isn't `static`, and `gcc` has to be installed. It may take booleans, integers,
 `float`, `double` and `const char *`, and return these, `char *` or nothing. A crash is reported as one. A call whose answer
 comes from undefined behaviour is no reference for a port: the next compiler may answer something else.
+
+In Java a unit is a `public static` method of the class in the file, and a JDK has to be installed. It may take and return
+primitives, `String`, `byte[]`, `Boolean`, `Integer`, `Long`, `Double` and arrays of these. Methods that share a name are
+called `name/2`, by the number of parameters. An exception is the error answer. An `Error`, such as a stack that overflows,
+is a crash.
 
 Random text is no use to a function that wants a version or a date. Give such an argument the type `like` in `config.json`, and
 `try` puts new ones together from the calls on your tape.

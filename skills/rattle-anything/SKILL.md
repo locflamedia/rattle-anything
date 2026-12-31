@@ -42,6 +42,8 @@ The tool records the original and compares. You write the Rattle. A unit is done
 - `1` and `1.0`: JavaScript has one kind of number, Python and PHP two.
 - Length and case of text: bytes, UTF-16 units, code points.
 - Which of two errors comes first, and its exact message.
+- A float made into an integer: infinities and huge values. Java stops at the smallest `long`, and a `floor` written by hand
+  can wrap around there.
 - Two arguments that look interchangeable and aren't. Keep the order in which the original handles them.
 - A key that is twice in the JSON, a query that isn't UTF-8, an empty body.
 

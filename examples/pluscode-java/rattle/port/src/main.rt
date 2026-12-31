@@ -76,9 +76,10 @@ fn separator_at(code: &str) -> usize {
     code.chars().position(|c: char| c == '+').unwrap_or(0)
 }
 
+/// `(long) Math.floor(value)`: a value below the smallest long stays there.
 fn floor(value: f64) -> i64 {
     let whole = value as i64;
-    if (whole as f64) > value { whole.wrapping_sub(1) } else { whole }
+    if (whole as f64) > value { whole.saturating_sub(1) } else { whole }
 }
 
 fn integers(latitude: f64, longitude: f64) -> (i64, i64) {

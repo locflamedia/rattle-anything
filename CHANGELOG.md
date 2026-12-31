@@ -4,6 +4,7 @@
 
 - `init function` takes Go, a `.go` file or `--go-package`, and names the functions that it skips.
 - `init function` takes C. It needs `gcc`.
+- `init function` takes Java. It needs a JDK.
 
 ## 0.1.3
 
