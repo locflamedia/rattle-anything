@@ -1,0 +1,15 @@
+{
+  "name": "rattle-anything",
+  "owner": {
+    "name": "Hoàng Lộc",
+    "url": "https://github.com/locflamedia"
+  },
+  "description": "Port code to Rattle, and check it against the original.",
+  "plugins": [
+    {
+      "name": "rattle-anything",
+      "source": "./",
+      "description": "Move code to Rattle one piece at a time, and check each piece against the original. For functions, commands and HTTP servers. Uses the rattle-anything CLI, which runs on x86-64 Linux. Unofficial."
+    }
+  ]
+}

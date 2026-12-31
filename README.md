@@ -171,8 +171,11 @@ month, and only compared for the weekday that it starts on. `status` says which 
 
 ## With a coding agent
 
-[skills/rattle-anything/SKILL.md](skills/rattle-anything/SKILL.md) tells an agent how to port with this tool, and what it must not do
-to get a pass. For Claude Code, copy the folder to `.claude/skills/`. For another agent, point it at the file.
+For Claude Code, install the plugin with `claude plugin install rattle-anything --marketplace locflamedia/rattle-anything`. Then ask,
+in your project: "Port `slugify` in text.py to Rattle, and check it against the original."
+
+For another agent, point it at [skills/rattle-anything/SKILL.md](skills/rattle-anything/SKILL.md). The skill says how to port with this
+tool, and what an agent must not do to get a pass.
 
 ## What nobody proves
 

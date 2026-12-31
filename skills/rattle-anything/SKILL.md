@@ -10,7 +10,10 @@ The tool records the original and compares. You write the Rattle. A unit is done
 
 ## Before you start
 
-- Rattle runs on x86-64 Linux with AVX2 only. On another machine, write the port, push, and read the workflow that `init` wrote.
+- `command -v rattle-anything`. If it isn't there, ask the person before you install it: the release and its SHA-256 are in
+  "Try it" of https://github.com/locflamedia/rattle-anything.
+- Rattle and this tool run on x86-64 Linux with AVX2 only. On a Mac or on Windows, neither starts: work on a Linux machine or in
+  a GitHub codespace. Once `init` has written the project, you can also edit the port anywhere, push, and read its workflow.
 - Port the smallest thing that answers the request. One function is a good first port.
 - Ask for a contract when a rule must not be wrong: money, limits, permissions. Most code needs none.
 

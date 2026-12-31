@@ -1,0 +1,18 @@
+{
+  "name": "rattle-anything",
+  "description": "Move code to Rattle one piece at a time, and check each piece against the original. For functions, commands and HTTP servers. Uses the rattle-anything CLI, which runs on x86-64 Linux. Unofficial.",
+  "author": {
+    "name": "Hoàng Lộc",
+    "url": "https://github.com/locflamedia"
+  },
+  "homepage": "https://github.com/locflamedia/rattle-anything",
+  "repository": "https://github.com/locflamedia/rattle-anything",
+  "license": "MIT",
+  "keywords": [
+    "rattle",
+    "porting",
+    "migration",
+    "differential-testing",
+    "formal-verification"
+  ]
+}
