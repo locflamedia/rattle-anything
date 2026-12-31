@@ -1,0 +1,41 @@
+#![targets("x86_64-linux")]
+
+//! The calendar's rules. A year here is any number that has the same remainder by 400.
+
+// unit: isleap
+#[total]
+pub fn is_leap(year: u64) -> bool
+    ensures leap { result ≡ true → (year % 4 ≡ 0) × ((year % 100 ≡ 0) → (year % 400 ≡ 0)) }
+    ensures common { (year % 4 ≡ 0) → ((year % 100 ≡ 0) → (year % 400 ≡ 0)) → result ≡ true }
+{
+    if year % 400 == 0 {
+        true
+    } else if year % 100 == 0 {
+        false
+    } else {
+        year % 4 == 0
+    }
+}
+
+// unit: monthrange
+#[total]
+pub fn days_in(month: u64, leap: bool) -> u64
+    ensures february { month ≡ 2 → leap ≡ true → result ≡ 29 }
+    ensures short_february { month ≡ 2 → leap ≡ false → result ≡ 28 }
+    ensures thirty { (month ≡ 4) ⊎ (month ≡ 6) ⊎ (month ≡ 9) ⊎ (month ≡ 11) → result ≡ 30 }
+    ensures bounds { (28 ≤ result) × (result ≤ 31) }
+{
+    if month == 2 {
+        if leap { 29 } else { 28 }
+    } else if month == 4 {
+        30
+    } else if month == 6 {
+        30
+    } else if month == 9 {
+        30
+    } else if month == 11 {
+        30
+    } else {
+        31
+    }
+}

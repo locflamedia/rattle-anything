@@ -1,0 +1,65 @@
+#![dialect(Rust)]
+#![targets("x86_64-linux")]
+
+//! `isleap`, `leapdays`, `weekday` and `monthrange` of Python's `calendar`.
+
+use bridge::json::{Json, number};
+use bridge::{Fault, error, todo};
+
+fn is_leap(year: i64) -> bool {
+    rules::is_leap(year.rem_euclid(400) as u64)
+}
+
+/// Leap years before `year`, counted from year 1 on. Negative for years before that.
+fn leaps_before(year: i64) -> i64 {
+    let last = year - 1;
+    last / 4 - last / 100 + last / 400
+}
+
+fn days_in(year: i64, month: i64) -> i64 {
+    rules::days_in(month as u64, is_leap(year)) as i64
+}
+
+fn weekday(year: i64, month: i64, day: i64) -> Result<i64, Fault> {
+    let year = if (1..=9999).contains(&year) { year } else { 2000 + year.rem_euclid(400) };
+    if !(1..=12).contains(&month) {
+        return error("ValueError: month must be in 1..12");
+    }
+    if day < 1 || day > days_in(year, month) {
+        return error("ValueError: day is out of range for month");
+    }
+    let mut days = (year - 1) * 365 + leaps_before(year) + day - 1;
+    for before in 1..month {
+        days += days_in(year, before);
+    }
+    Ok(days % 7)
+}
+
+fn call(name: &str, arguments: &[Json]) -> Result<Json, Fault> {
+    let mut n: Vec<i64> = Vec::new();
+    for argument in arguments.iter() {
+        match argument {
+            Json::Num(text) => match text.parse::<i64>() {
+                Ok(value) => n.push(value),
+                Err(_) => return todo(),
+            },
+            _ => return todo(),
+        }
+    }
+    match (name, n.as_slice()) {
+        ("isleap", &[year]) => Ok(Json::Bool(is_leap(year))),
+        ("leapdays", &[from, to]) => Ok(Json::Num(format!("{}", leaps_before(to) - leaps_before(from)))),
+        ("weekday", &[year, month, day]) => Ok(number(weekday(year, month, day)? as u64)),
+        ("monthrange", &[year, month]) => {
+            if !(1..=12).contains(&month) {
+                return error(&format!("IllegalMonthError: bad month number {}; must be 1-12", month));
+            }
+            Ok(Json::Arr(vec![number(weekday(year, month, 1)? as u64), number(days_in(year, month) as u64)]))
+        }
+        _ => todo(),
+    }
+}
+
+fn main() {
+    bridge::serve(call);
+}

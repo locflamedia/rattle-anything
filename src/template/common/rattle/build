@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Compiles the port into out/port. Proves nothing: rattle/prove does that.
 #
-#   TOOLCHAIN=DIR rattle/build [folder with rules/ and port/]
+#   TOOLCHAIN=DIR rattle/build [folder with port/]
 #
 # After scripts/build of omnet-systems/rattle-http (MIT).
 set -euo pipefail
@@ -13,7 +13,10 @@ out=$project/out
 mkdir -p "$out"
 
 # The library crates that this port uses. In the repository of Rattle Anything itself they come from the templates.
-crates=() uses=core,std,rules
+crates=() uses=core,std
+if [ -d "$project/rules" ]; then
+  crates+=("rules=$project/rules/src/lib.rt,core") uses+=,rules
+fi
 if grep -q 'bridge' "$project/port/src/main.rt"; then
   bridge=$project/bridge
   if [ ! -d "$bridge" ]; then
@@ -36,7 +39,7 @@ if ! (cd "$root" && build/rattle build --unproved -O3 --whole-program --crate-na
     "$(library core)" "$(library os),core" "$(library access),core,os" "$(library global),core" \
     "$(library alloc),core,global" "$(library heap),core,access,os" \
     "$(library std),core,access,alloc,global,heap,os" \
-    "${crates[@]}" "rules=$project/rules/src/lib.rt,core" "port=$project/port/src/main.rt,$uses") > "$log" 2>&1; then
+    "${crates[@]}" "port=$project/port/src/main.rt,$uses") > "$log" 2>&1; then
   cat "$log" >&2
   exit 1
 fi

@@ -1,0 +1,163 @@
+#![dialect(Rust)]
+#![targets("x86_64-linux")]
+
+//! GNU `wc` in the C locale, with `-l`, `-w` and `-c`.
+
+use std::io::Read;
+
+#[derive(Clone, Copy, Default)]
+struct Counts {
+    lines: u64,
+    words: u64,
+    bytes: u64,
+}
+
+#[derive(Clone, Copy, Default)]
+struct Shown {
+    lines: bool,
+    words: bool,
+    bytes: bool,
+}
+
+fn fail(message: &str) -> ! {
+    eprintln!("wc: {}\nTry 'wc --help' for more information.", message);
+    std::process::exit(1);
+}
+
+fn not_ported() -> ! {
+    eprintln!("not ported");
+    std::process::exit(70);
+}
+
+fn count(text: &[u8]) -> Counts {
+    let mut counts = Counts { bytes: text.len() as u64, ..Counts::default() };
+    let mut in_word = false;
+    for &byte in text {
+        if byte == b'\n' {
+            counts.lines += 1;
+        }
+        if byte == b' ' || (9..=13).contains(&byte) {
+            in_word = false;
+        } else {
+            if !in_word {
+                counts.words += 1;
+            }
+            in_word = true;
+        }
+    }
+    counts
+}
+
+fn read(name: &str) -> std::io::Result<Vec<u8>> {
+    if name != "-" {
+        return std::fs::read(name);
+    }
+    let mut text: Vec<u8> = Vec::new();
+    let _ = std::io::stdin().read_to_end(&mut text)?;
+    Ok(text)
+}
+
+fn row(counts: Counts, shown: Shown, width: usize, name: Option<&str>) {
+    let mut line = String::new();
+    for (value, on) in [(counts.lines, shown.lines), (counts.words, shown.words), (counts.bytes, shown.bytes)] {
+        if on {
+            if !line.is_empty() {
+                line.push(' ');
+            }
+            line.push_str(&format!("{:>1$}", value, width));
+        }
+    }
+    if let Some(name) = name {
+        line.push(' ');
+        line.push_str(name);
+    }
+    println!("{}", line);
+}
+
+/// As wide as the sum of the sizes, or 7 if one of them can't be known.
+fn width_for(files: &[String], shown: Shown) -> usize {
+    let columns = [shown.lines, shown.words, shown.bytes].iter().filter(|on: &&bool| **on).count();
+    if files.len() <= 1 && columns == 1 {
+        return 1;
+    }
+    let mut total = 0u64;
+    let mut least = 1usize;
+    for file in files.iter() {
+        let path = if file == "-" { "/dev/stdin" } else { file.as_str() };
+        if let Ok(about) = std::fs::metadata(path) {
+            if about.is_file() {
+                total += about.len();
+            } else {
+                least = 7;
+            }
+        }
+    }
+    format!("{}", total).len().max(least)
+}
+
+fn main() {
+    let mut shown = Shown::default();
+    let mut files: Vec<String> = Vec::new();
+    let mut only_files = false;
+    for arg in std::env::args().skip(1) {
+        if only_files || arg == "-" || !arg.starts_with('-') {
+            files.push(arg);
+            continue;
+        }
+        match arg.as_str() {
+            "--" => only_files = true,
+            "--lines" => shown.lines = true,
+            "--words" => shown.words = true,
+            "--bytes" => shown.bytes = true,
+            "--chars" | "--max-line-length" | "--help" | "--version" => not_ported(),
+            _ if arg.starts_with("--files0-from") || arg.starts_with("--total") => not_ported(),
+            _ if arg.starts_with("--") => fail(&format!("unrecognized option '{}'", arg)),
+            _ => {
+                for flag in arg.chars().skip(1) {
+                    match flag {
+                        'l' => shown.lines = true,
+                        'w' => shown.words = true,
+                        'c' => shown.bytes = true,
+                        'm' | 'L' => not_ported(),
+                        _ => fail(&format!("invalid option -- '{}'", flag)),
+                    }
+                }
+            }
+        }
+    }
+    if !shown.lines && !shown.words && !shown.bytes {
+        shown = Shown { lines: true, words: true, bytes: true };
+    }
+    let named = !files.is_empty();
+    if !named {
+        files.push(String::from("-"));
+    }
+
+    let width = width_for(&files, shown);
+    let mut total = Counts::default();
+    let mut failed = false;
+    for file in files.iter() {
+        let text = match read(file) {
+            Ok(text) => text,
+            Err(error) => {
+                failed = true;
+                let folder = std::fs::metadata(file.as_str()).map(|m| m.is_dir()).unwrap_or(false);
+                eprintln!("wc: {}: {}", file, if folder { "Is a directory" } else { "No such file or directory" });
+                if !folder {
+                    let _ = error;
+                    continue;
+                }
+                Vec::new()
+            }
+        };
+        let counts = count(&text);
+        total.lines += counts.lines;
+        total.words += counts.words;
+        total.bytes += counts.bytes;
+        row(counts, shown, width, if named { Some(file.as_str()) } else { None });
+    }
+    if files.len() > 1 {
+        row(total, shown, width, Some("total"));
+    }
+    std::process::exit(if failed { 1 } else { 0 });
+}

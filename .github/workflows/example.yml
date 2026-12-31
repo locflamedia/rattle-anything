@@ -34,7 +34,10 @@ jobs:
       - name: Prove the part of rattle-anything that decides
         run: src/template/common/rattle/prove verdict /tmp/verdict.json
       - name: Prove the rules
-        run: src/template/common/rattle/prove examples/shop-php/rattle/rules examples/shop-php/.rattle-anything/proofs.json
+        run: |
+          for name in calendar-python shop-php; do
+            src/template/common/rattle/prove examples/$name/rattle/rules examples/$name/.rattle-anything/proofs.json
+          done
       - name: Refuse three wrong versions
         run: |
           refuse() {
@@ -55,15 +58,18 @@ jobs:
           sed -i 's/matched != recorded/matched + 1 < recorded/' /tmp/wrong/src/lib.rt
           refuse one-mismatch-forgiven 'goal returns-clause-(matches|proved)_needs'
       - name: Build the ports
-        run: src/template/common/rattle/build examples/shop-php/rattle
+        run: for name in calendar-python wc shop-php; do src/template/common/rattle/build examples/$name/rattle; done
       - name: Check them against the originals
         run: |
-          for name in shop-php; do
+          bad=0
+          for name in calendar-python wc shop-php; do
             echo "== $name"
             $RATTLE_ANYTHING -C examples/$name record
-            $RATTLE_ANYTHING -C examples/$name check
-            $RATTLE_ANYTHING -C examples/$name status --svg examples/$name/rattle.svg
+            $RATTLE_ANYTHING -C examples/$name check || bad=1
+            [ $name = shop-php ] || $RATTLE_ANYTHING -C examples/$name try --count 500 --seed 1 || bad=1
+            $RATTLE_ANYTHING -C examples/$name status --svg examples/$name/rattle.svg || bad=1
           done
+          exit $bad
       - name: Save Rattle's own library
         if: always() && steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4

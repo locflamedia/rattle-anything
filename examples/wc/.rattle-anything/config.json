@@ -1,0 +1,19 @@
+{
+  "name": "wc",
+  "kind": "command",
+  "original": {
+    "run": [
+      "wc"
+    ]
+  },
+  "port": {
+    "run": [
+      "rattle/out/port"
+    ]
+  },
+  "env": {
+    "LC_ALL": "C"
+  },
+  "seconds": 10,
+  "ignore": []
+}

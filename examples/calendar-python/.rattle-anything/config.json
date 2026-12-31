@@ -1,0 +1,36 @@
+{
+  "name": "calendar",
+  "kind": "function",
+  "original": {
+    "run": [
+      "python3",
+      ".rattle-anything/driver.py",
+      "calendar"
+    ]
+  },
+  "port": {
+    "run": [
+      "rattle/out/port"
+    ]
+  },
+  "functions": {
+    "isleap": [
+      "int"
+    ],
+    "leapdays": [
+      "int",
+      "int"
+    ],
+    "weekday": [
+      "int",
+      "int",
+      "int"
+    ],
+    "monthrange": [
+      "int",
+      "int"
+    ]
+  },
+  "seconds": 10,
+  "ignore": []
+}
