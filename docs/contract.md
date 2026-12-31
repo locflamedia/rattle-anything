@@ -45,10 +45,11 @@ Exit codes: 0 pass, 1 a check failed, 2 usage error, 3 a program or a server can
 
 | Command | Does |
 |---|---|
-| `init function FILE` | Writes the config, a driver for the language of FILE (`.py`, `.js`, `.mjs`, `.ts`, `.php`, `.rb`) and the Rattle project, with a stub for each function that the driver finds. `init function --python-module calendar` takes an installed module. |
+| `init function FILE [NAME[:TYPE,TYPE]..]` | Writes the config, a driver for the language of FILE (`.py`, `.js`, `.mjs`, `.cjs`, `.ts`, `.mts`, `.php`, `.rb`) and the Rattle project, with a stub for each function. Without names it takes all that the driver finds. `--python-module calendar` takes an installed module instead of FILE. |
 | `init command -- PROGRAM ARGS..` | The same for a command. |
 | `init server --url URL [-- PROGRAM ARGS..]` | The same for a server. Without a program, it has to be running already. |
-| `record [--cases FILE] [--count 100] [--port 4100]` | Runs the original and writes the tape. Functions get generated arguments as well as those in FILE. A server without `--cases` is recorded through a proxy on `--port`. |
+| `record [--cases FILE] [--count 100] [--port 4100]` | Runs the original and writes the tape. The usual FILE is `cases.jsonl`. Functions get generated arguments as well. A server without `--cases` is recorded through a proxy on `--port`. |
+| `stubs` | Puts a stub for each unit of the tape that the port doesn't name into `rattle/port/src/main.rt`, above the line `// UNITS`. |
 | `settle [--write]` | Runs the tape on the original again. What differs is printed as `ignore` rules, and `--write` adds them. |
 | `check [--only UNIT]` | Runs the tape on the port, prints each difference, writes `evidence.json`. |
 | `try [--count 200] [--seed N]` | Functions and commands: runs new cases on the original and on the port. A case that differs is added to the tape, so the next `check` has it. |
@@ -76,6 +77,7 @@ Exit codes: 0 pass, 1 a check failed, 2 usage error, 3 a program or a server can
 - `functions`: the types that arguments are generated from. `bool`, `int`, `nat`, `float`, `str`, `any`, `list T`, `T?`.
 - A server has `"url"` beside `"run"` in `original` and `port`, and `"headers"` (compared, `content-type` by default) and
   `"units"` (patterns such as `GET /tag/:name`).
+- `"env"` has environment variables for both sides, such as `{"LC_ALL": "C"}`.
 - A command has `"stderr": false` if its messages needn't match.
 - An `ignore` rule needs a `why`. `check` prints how many values each one hid, and fails on a rule that hid none.
 
@@ -103,8 +105,8 @@ One line for each case: `{"id":"0001","unit":"isleap","case":{..},"answer":{..}}
 - Command: `{"args":["-l"],"stdin":BODY,"env":{}}` and `{"code":0,"stdout":BODY,"stderr":BODY}`.
 - Server: `{"method":"GET","path":"/price/5","headers":{},"body":BODY}` and `{"status":200,"headers":{},"body":BODY}`.
 
-`BODY` is `null`, `{"text":".."}` or `{"base64":".."}`. The line without `id`, `unit` and `answer` is what `--cases` reads, where
-`case` may also stand alone. In headers, `authorization`, `cookie`, `set-cookie` and `x-api-key` are `"[redacted]"` unless
+`BODY` is `null`, `{"text":".."}` or `{"base64":".."}`. A file for `--cases` has only the `case` on each line, where a body may
+also be a plain string, and a request may have `"json": VALUE` instead of a body. In headers, `authorization`, `cookie`, `set-cookie` and `x-api-key` are `"[redacted]"` unless
 `--keep-secrets`.
 
 ## Comparing
@@ -118,7 +120,7 @@ differs from `null`. Everything else is compared byte for byte. A crash or a tim
 |---|---|
 | `todo` | not ported, or no check yet |
 | `differs` | at least one case differs |
-| `matches` | every recorded case matches, and so did every new one that `try` ran |
+| `matches` | every case on the tape matches. What `try` finds goes on the tape, so it counts too |
 | `proved` | the same, and a function in `proofs.json` that names the unit |
 
 `evidence.json` has the SHA-256 of the tape, and `proofs.json` that of the `rules` folder. If either changed, the state falls back

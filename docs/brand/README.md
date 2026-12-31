@@ -2,8 +2,8 @@
 
 <img src="brand-kit.png" alt="The brand kit on one sheet">
 
-**The idea.** A rattlesnake gains a segment of its rattle each time it sheds its skin. Here, each endpoint that leaves the
-old service adds one. The mark, the social card and the figure that `rattle-anything status --svg` draws are the same
+**The idea.** A rattlesnake gains a segment of its rattle each time it sheds its skin. Here, each part that leaves the
+old program adds one. The mark, the social card and the figure that `rattle-anything status --svg` draws are the same
 rattle, so the figure in your README shows how far *your* move has come.
 
 ## Files
@@ -31,19 +31,19 @@ look alike to some people.
 | Ink | `#17200F` | text, dark ground |
 | Bone | `#EEF0E4` | light ground |
 
-An endpoint that is still on the original is a dashed outline. One that differs also jumps out of line.
+A part that isn't ported yet (`todo`) is a dashed outline. One that differs also jumps out of line.
 
 ## Type
 
 [Gabarito](https://fonts.google.com/specimen/Gabarito) 800 for names and headings, 500 for sentences.
-[Martian Mono](https://fonts.google.com/specimen/Martian+Mono) for routes, counts and commands. Both are under the SIL Open
+[Martian Mono](https://fonts.google.com/specimen/Martian+Mono) for units, counts and commands. Both are under the SIL Open
 Font License. The files here hold outlines, so nobody needs the fonts to see them.
 
 ## Please don't
 
 - Draw the snake with other colours, an outline, a shadow or a gradient.
 - Use Alarm for a button, a heading or decoration.
-- Colour a segment that no replay backs.
+- Colour a segment that no check backs.
 - Put the mark next to Anthropic's or Rattle's name in a way that suggests they made or endorse this tool.
 
 ## Change it

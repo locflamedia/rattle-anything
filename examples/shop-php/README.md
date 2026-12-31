@@ -1,16 +1,16 @@
 # A PHP shop, moved to Rattle
 
-`index.php` is the original: six endpoints in one file. `rattle/` is its port, `requests.jsonl` holds the 86 requests
-that compare them. The workflow [example.yml](../../.github/workflows/example.yml) runs all of it on every change.
+`index.php` is the original: six endpoints in one file. `rattle/` is its port, and `cases.jsonl` has the 86 requests that compare
+them. [The workflow](../../.github/workflows/example.yml) runs all of it on every change.
 
 ```sh
-php -S 127.0.0.1:8000 index.php
-rattle-anything record --from http://127.0.0.1:8000 --requests requests.jsonl
-rattle-anything settle --write
-rattle-anything replay --to http://127.0.0.1:4260
+TOOLCHAIN=/tmp/toolchain ../../src/template/common/rattle/build rattle
+rattle-anything record     # starts PHP, sends the requests, stops it
+rattle-anything check      # the same with the port
+rattle-anything status
 ```
 
-| Endpoint | In `rattle/` | Proved for every input |
+| Unit | In `rattle/` | Proved for every input |
 |---|---|---|
 | `GET /price/:n` | `rules::price` | the total is exactly `cents * qty`; it refuses only what is out of range |
 | `POST /discount` | `rules::discount` | `off + pay = total`; `off` is rounded down to a whole cent; it refuses only what is out of range |

@@ -5,7 +5,7 @@
 text{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:var(--ink)}
 .soft{fill:var(--soft)}.ground,.band{fill:var(--ground)}.tail{fill:var(--ink)}
 .proved{fill:var(--proved)}.matches{fill:var(--matches)}.differs{fill:var(--differs)}
-.old{fill:none;stroke:var(--soft);stroke-width:1.5;stroke-dasharray:4 3}
+.todo{fill:none;stroke:var(--soft);stroke-width:1.5;stroke-dasharray:4 3}
 </style>
 <rect class="ground" width="880" height="330" rx="14"/>
 <path class="tail" d="M0 40C60 40 120 47 164 50C172 51 172 133 164 134C120 137 60 144 0 144Z"/><rect class="band" x="110" y="44" width="10" height="96"/><rect class="band" x="130" y="44" width="10" height="96"/><rect class="band" x="150" y="44" width="10" height="96"/>

@@ -159,7 +159,7 @@ def files():
 
 def rattle(x, y, states, scale=1):
     paint = {"proved": f'fill="{MOJAVE}"', "matches": f'fill="{KERATIN}"', "differs": f'fill="{ALARM}"',
-             "old": f'fill="none" stroke="{BONE}" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="4 3"'}
+             "todo": f'fill="none" stroke="{BONE}" stroke-opacity=".8" stroke-width="2" stroke-dasharray="4 3"'}
     out = []
     for i, state in enumerate(states):
         w = (92 - 46 * i / max(len(states) - 1, 1)) * scale
@@ -172,11 +172,13 @@ def social():
     b = rect(0, 0, 1280, 640, INK)
     b += place(84 - 12 * .76, 62, .76, mark(BONE, MOJAVE, INK))
     b += text("Rattle Anything", 286, 206, 124, BONE, BOLD, -.02)
-    b += text("Move a web service to Rattle", 84, 356, 54, BONE, BODY, -.01)
-    b += text("one endpoint at a time.", 84, 420, 54, BONE, BODY, -.01)
+    b += text("Check a Rattle port against", 84, 340, 62, BONE, BODY, -.01)
+    b += text("the program it replaces.", 84, 410, 62, BONE, BODY, -.01)
+    for word, at in (("proved", 0), ("matches", 5), ("differs", 11), ("todo", 14)):
+        b += text(word, 110 + at * 46 * 1.03, 484, 22, BONE, MONO)
     b += f'<path d="M0 508C40 508 64 511 96 514C104 515 104 597 96 598C64 601 40 604 0 604Z" fill="{BONE}"/>'
     b += "".join(rect(x, 500, 9, 112, INK) for x in (42, 60, 78))
-    b += rattle(128, 556, ["proved"] * 5 + ["matches"] * 6 + ["differs"] + ["old"] * 12, 1.03)
+    b += rattle(128, 556, ["proved"] * 5 + ["matches"] * 6 + ["differs"] * 3 + ["todo"] * 10, 1.03)
     write("social-preview", svg(1280, 640, b))
     png("social-preview", 1280)
 
@@ -184,10 +186,10 @@ def social():
 def board():
     """Nine panels of 520 by 387 on a sheet of 1600 by 1200."""
     evidence = json.loads((HERE / "../../examples/shop-php/.rattle-anything/evidence.json").read_text())
-    proved = {r for f in json.loads((HERE / "../../examples/shop-php/.rattle-anything/proofs.json").read_text())["functions"] for r in f["routes"]}
-    routes = [(r["route"], "proved" if r["route"] in proved and r["state"] == "matches" else r["state"], r["matched"], r["recorded"])
-              for r in evidence["routes"]]
-    routes.sort(key=lambda r: ["proved", "matches", "differs", "old"].index(r[1]))
+    proved = {r for f in json.loads((HERE / "../../examples/shop-php/.rattle-anything/proofs.json").read_text())["functions"] for r in f["units"]}
+    state = lambda r: "todo" if r["todo"] == r["recorded"] else "differs" if r["matched"] < r["recorded"] else "proved" if r["unit"] in proved else "matches"
+    units = [(r["unit"], state(r), r["matched"], r["recorded"]) for r in evidence["units"]]
+    units.sort(key=lambda u: ["proved", "matches", "differs", "todo"].index(u[1]))
     wrong = (HERE / "wrong-port.txt").read_text().rstrip("\n").split("\n")
     W, H, G = 520, 387, 13
     out = [rect(0, 0, 1600, 1200, BONE)]
@@ -204,13 +206,13 @@ def board():
     axis = f'<path d="M204 138C205 100 210 66 222 24" fill="none" stroke="{ALARM}" stroke-width="1.6"/>'
     panel(1, "#FFFFFF", place(30, 40, 1.2, grid + mark(INK, MOSS, BONE) + axis)
           + "".join(text(s, 360, 78 + i * 25, 15, INK, BODY) for i, s in enumerate(["Grid of 256", "One stroke of 38", "Five segments, gap 3,", "each narrower and", "leaning 4° further"]))
-          + place(360, 232, .42, mark(INK, INK, "#FFFFFF", small=True)) + text("Under 48 px: three", 360, 352, 15, INK, BODY))
+          + place(360, 232, .42, mark(INK, INK, "#FFFFFF", small=True)) + text("Under 48 px: three segments", 336, 360, 13.5, INK, BODY))
 
     grow = "".join(rattle(66, 78 + i * 66, ["proved"] * a + ["matches"] * b, .62) for i, (a, b) in enumerate([(1, 0), (2, 2), (4, 4)]))
     panel(2, INK, grow + "".join(text(s, 46, 296 + i * 28, 20, BONE, BODY) for i, s in enumerate(
-        ["A rattlesnake gains a segment each time it", "sheds its skin. Here, each endpoint that leaves", "the old service adds one."])))
+        ["A rattlesnake gains a segment each time it", "sheds its skin. Here, each part that leaves", "the old program adds one."])))
 
-    panel(3, INK, "".join(text(s, 44, 120 + i * 62, 58, BONE, BOLD, -.02) for i, s in enumerate(["Move a web", "service to Rattle", "one endpoint", "at a time."])))
+    panel(3, INK, "".join(text(s, 44, 120 + i * 62, 58, BONE, BOLD, -.02) for i, s in enumerate(["Check a Rattle", "port against", "the program", "it replaces."])))
 
     names = [("mojave", INK, "proved"), ("keratin", INK, "matches"), ("alarm", INK, "differs"), ("ink", BONE, "text, ground"), ("bone", INK, "ground, text"), ("moss", INK, "Mojave on light")]
     cells = []
@@ -225,19 +227,19 @@ def board():
     panel(5, "#FFFFFF", text("Rg", 40, 158, 150, INK, BOLD, -.03) + text("Gabarito", 250, 96, 30, INK, BOLD)
           + text("800 for names and headings", 250, 126, 17, INK, BODY) + text("500 for sentences", 250, 150, 17, INK, BODY)
           + text("{ }", 40, 304, 92, INK, MONO) + text("Martian Mono", 250, 254, 22, INK, MONO)
-          + text("routes, counts, commands", 250, 284, 17, INK, BODY) + text("GET /price/:n  16/16", 250, 322, 15, INK, MONO))
+          + text("units, counts, commands", 250, 284, 17, INK, BODY) + text("GET /price/:n  16/16", 250, 322, 15, INK, MONO))
 
     sizes = [(168, 40, False), (96, 232, False), (48, 352, True), (32, 424, True), (16, 480, True)]
     panel(6, KERATIN, "".join(place(x, 214 - s, s / 256, inner(tile(sm))) + text(str(s), x + s / 2, 244, 14, INK, MONO, anchor="middle") for s, x, sm in sizes)
           + text("One colour", 40, 340, 17, INK, BODY) + place(150, 286, .3, mark(INK, INK, KERATIN)) + rect(240, 280, 88, 88, INK, 12) + place(246, 286, .3, mark(BONE, BONE, INK)))
 
     rows = "".join(text(r, 72, 176 + i * 27, 14, BONE, MONO) + text(f"{m}/{t}", 480, 176 + i * 27, 14, BONE, MONO, anchor="end")
-                   + segment(52, 171 + i * 27, -90, 19, 14, f'fill="{dict(proved=MOJAVE, matches=KERATIN, differs=ALARM, old="none")[s]}"')
-                   for i, (r, s, m, t) in enumerate(routes))
-    panel(7, INK, rattle(66, 78, [s for _, s, _, _ in routes], .98) + rows)
+                   + segment(52, 171 + i * 27, -90, 19, 14, f'fill="{dict(proved=MOJAVE, matches=KERATIN, differs=ALARM, todo="none")[s]}"')
+                   for i, (r, s, m, t) in enumerate(units))
+    panel(7, INK, rattle(66, 78, [s for _, s, _, _ in units], .98) + rows)
 
-    colour = lambda s: ALARM if s.lstrip().startswith("got") else MOJAVE if s.lstrip().startswith("expected") else BONE
-    panel(8, INK, "".join(text(s, 36, 66 + i * 27, 13.5, colour(s), MONO) for i, s in enumerate(wrong)))
+    colour = lambda s: "#FF8A70" if s.lstrip().startswith("got") else MOJAVE if s.lstrip().startswith("expected") else BONE
+    panel(8, INK, "".join(text(s, 36, 72 + i * 38, 17, colour(s), MONO) for i, s in enumerate(wrong)))
     write("brand-kit", svg(1600, 1200, "".join(out), "Rattle Anything brand kit"))
     png("brand-kit", 1600)
 

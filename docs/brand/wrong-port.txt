@@ -1,12 +1,7 @@
-$ rattle-anything replay --to :4260
+$ rattle-anything check
 
-POST /discount  $.off
-  expected 20
-  got      0
-
-GET /slug  $.slug
-  expected "raw"
-  got      ""
-  GET /slug?text=%FF%FEraw
-
-79 of 81 requests match.
+GET /shipping  $.fee
+  expected 3500
+  got      3501
+  GET /shipping?grams=2001,
+  and 3 more cases

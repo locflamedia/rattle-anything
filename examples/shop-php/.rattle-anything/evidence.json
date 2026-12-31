@@ -1,0 +1,62 @@
+{
+  "tapeSha256": "d810743f0a3fcdc88304b51c55530658ee40b1655ac8889f310b2f3513f4e28a",
+  "at": "2026-12-31T09:20:23Z",
+  "units": [
+    {
+      "unit": "GET /health",
+      "recorded": 1,
+      "matched": 1,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 0
+    },
+    {
+      "unit": "GET /price/:n",
+      "recorded": 16,
+      "matched": 16,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 0
+    },
+    {
+      "unit": "(not found)",
+      "recorded": 7,
+      "matched": 7,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 0
+    },
+    {
+      "unit": "POST /discount",
+      "recorded": 27,
+      "matched": 27,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 0
+    },
+    {
+      "unit": "GET /shipping",
+      "recorded": 15,
+      "matched": 15,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 0
+    },
+    {
+      "unit": "GET /slug",
+      "recorded": 18,
+      "matched": 18,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 0
+    },
+    {
+      "unit": "GET /now",
+      "recorded": 2,
+      "matched": 2,
+      "ignored": 2,
+      "todo": 0,
+      "fresh": 0
+    }
+  ]
+}
