@@ -38,7 +38,7 @@ fn build(project: &Project, side: &Side) -> Result<(), Stop> {
     if side.build.is_empty() {
         return Ok(());
     }
-    let ended = match run(&project.program(&side.build, &project.env), b"", BUILD_SECONDS, &project.scratch()?) {
+    let ended = match run(&project.program(&side.build, &project.env), b"", BUILD_SECONDS, &project.scratch()?.folder) {
         Ok(ended) => ended,
         Err(why) => return unreachable(why),
     };
