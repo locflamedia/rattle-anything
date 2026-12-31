@@ -1,0 +1,178 @@
+//! Compares the answers of a side with the tape, and counts.
+
+use super::compare::{any_index, compare};
+use super::http::Headers;
+use super::json::Json;
+use super::project::{Kind, Project, Side, Stop};
+use super::run::answers;
+use super::tape::Entry;
+use super::text::{cut, plural};
+use verdict::{State, state};
+
+pub struct Row {
+    pub unit: String,
+    pub recorded: u64,
+    pub matched: u64,
+    pub ignored: u64,
+    pub todo: u64,
+}
+
+impl Row {
+    pub fn state(&self, proof: bool) -> State {
+        state(self.recorded, self.matched, self.todo, proof)
+    }
+}
+
+pub struct Bug {
+    pub unit: String,
+    pub path: String,
+    pub expected: String,
+    pub got: String,
+    pub case: String,
+    pub count: u64,
+}
+
+pub struct Outcome {
+    pub rows: Vec<Row>,
+    pub bugs: Vec<Bug>,
+    /// For each ignore rule: how many values it hid, or `None` if its unit had no case.
+    pub covered: Vec<Option<u64>>,
+    /// The entries that differ, though the unit is ported.
+    pub wrong: Vec<usize>,
+}
+
+pub fn shown(project: &Project, case: &Json) -> String {
+    let body = |key: &str| match case.get(key) {
+        None | Some(Json::Null) => String::new(),
+        Some(body) => match body.get("text") {
+            Some(text) => cut(&text.compact(), 60),
+            None => cut(&body.compact(), 60),
+        },
+    };
+    let mut args = String::new();
+    for arg in case.get("args").map(|a: &Json| a.items()).unwrap_or(&[]) {
+        if !args.is_empty() {
+            args.push_str(if project.kind == Kind::Function { ", " } else { " " });
+        }
+        match (project.kind, arg.as_str()) {
+            (Kind::Command, Some(text)) if !text.is_empty() && !text.contains(' ') => args.push_str(text),
+            _ => args.push_str(&arg.compact()),
+        }
+    }
+    match project.kind {
+        Kind::Function => format!("{}({})", case.text_at("fn"), cut(&args, 90)),
+        Kind::Command => {
+            let stdin = body("stdin");
+            let from = if stdin.is_empty() { stdin } else { format!(" <<< {}", stdin) };
+            format!("{} {}{}", project.name, cut(&args, 90), from)
+        }
+        Kind::Server => format!("{} {} {}", case.text_at("method"), case.text_at("path"), body("body")),
+    }
+}
+
+/// `stdout line 3` and `$.a[3]` are the same kind of difference as `stdout line 9` and `$.a[7]`.
+fn sort_of(path: &str) -> String {
+    match path.split_once(" line ") {
+        Some((piece, _)) => String::from(piece),
+        None => any_index(path),
+    }
+}
+
+impl Bug {
+    pub fn text(&self) -> String {
+        let more = if self.count > 1 { format!(", and {}", plural(self.count - 1, "more case")) } else { String::new() };
+        format!(
+            "{}  {}\n  expected {}\n  got      {}\n  {}{}\n",
+            self.unit,
+            self.path,
+            self.expected,
+            self.got,
+            self.case.trim_end(),
+            more
+        )
+    }
+}
+
+fn row_of<'a>(rows: &'a mut Vec<Row>, unit: &str) -> Option<&'a mut Row> {
+    let at = match rows.iter().position(|r: &Row| r.unit == unit) {
+        Some(at) => at,
+        None => {
+            rows.push(Row { unit: String::from(unit), recorded: 0, matched: 0, ignored: 0, todo: 0 });
+            rows.len() - 1
+        }
+    };
+    rows.get_mut(at)
+}
+
+/// Puts the cases of these entries to a side, and compares its answers with theirs.
+pub fn check(project: &Project, side: &Side, entries: &[&Entry], extra: &Headers) -> Result<Outcome, Stop> {
+    let mut outcome = Outcome { rows: Vec::new(), bugs: Vec::new(), covered: Vec::new(), wrong: Vec::new() };
+    for rule in project.ignore.iter() {
+        let used = entries.iter().any(|e: &&Entry| e.unit == rule.unit);
+        outcome.covered.push(if used { Some(0) } else { None });
+    }
+    let mut cases: Vec<&Json> = Vec::new();
+    for &entry in entries.iter() {
+        cases.push(&entry.case);
+    }
+    let answers = answers(project, side, &cases, extra)?;
+    for (i, (&entry, got)) in entries.iter().zip(answers.iter()).enumerate() {
+        if add(project, &mut outcome, entry, got) {
+            outcome.wrong.push(i);
+        }
+    }
+    Ok(outcome)
+}
+
+fn add(project: &Project, outcome: &mut Outcome, entry: &Entry, got: &Json) -> bool {
+    let mut places: Vec<usize> = Vec::new();
+    let mut rules: Vec<&super::project::Rule> = Vec::new();
+    for (i, rule) in project.ignore.iter().enumerate() {
+        if rule.unit == entry.unit {
+            places.push(i);
+            rules.push(rule);
+        }
+    }
+    let found = compare(project, &entry.answer, got, &rules);
+    let mut ignored = 0u64;
+    for (place, count) in places.iter().zip(found.covered.iter()) {
+        ignored += *count;
+        if let Some(Some(total)) = outcome.covered.get_mut(*place) {
+            *total += *count;
+        }
+    }
+    let todo = got.get("todo").is_some() && entry.answer.get("todo").is_none();
+    let wrong = !todo && !found.differences.is_empty();
+    if let Some(row) = row_of(&mut outcome.rows, &entry.unit) {
+        row.recorded += 1;
+        row.ignored += ignored;
+        if found.differences.is_empty() {
+            row.matched += 1;
+        }
+        if todo {
+            row.todo += 1;
+        }
+    }
+    for d in found.differences {
+        let sort = sort_of(&d.path);
+        let mut known = false;
+        for bug in outcome.bugs.iter_mut() {
+            if bug.unit == entry.unit && sort_of(&bug.path) == sort {
+                bug.count += 1;
+                known = true;
+                break;
+            }
+        }
+        if !known {
+            outcome.bugs.push(Bug {
+                unit: entry.unit.clone(),
+                path: d.path,
+                expected: d.expected,
+                got: d.got,
+                case: shown(project, &entry.case),
+                count: 1,
+            });
+        }
+    }
+    wrong
+}

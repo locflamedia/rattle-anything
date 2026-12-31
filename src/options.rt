@@ -1,0 +1,93 @@
+//! The command line.
+
+use super::http::Headers;
+use super::project::{Stop, usage};
+
+pub struct Options {
+    values: Vec<(String, String)>,
+    flags: Vec<String>,
+    pub words: Vec<String>,
+    /// What follows `--`.
+    pub program: Vec<String>,
+}
+
+impl Options {
+    pub fn read() -> Result<Options, Stop> {
+        let mut options = Options { values: Vec::new(), flags: Vec::new(), words: Vec::new(), program: Vec::new() };
+        let mut args = std::env::args();
+        let _program = args.next();
+        while let Some(arg) = args.next() {
+            if arg == "--" {
+                options.program = args.collect();
+                break;
+            }
+            let (key, given) = if arg == "-C" {
+                (String::from("project"), None)
+            } else if arg == "-h" {
+                (String::from("help"), None)
+            } else if let Some(long) = arg.strip_prefix("--") {
+                match long.split_once('=') {
+                    Some((key, value)) => (String::from(key), Some(String::from(value))),
+                    None => (String::from(long), None),
+                }
+            } else {
+                options.words.push(arg);
+                continue;
+            };
+            match key.as_str() {
+                "write" | "keep-secrets" | "help" => options.flags.push(key),
+                "url" | "port" | "cases" | "count" | "seed" | "only" | "svg" | "header" | "project" | "python-module" => {
+                    match given {
+                        Some(value) => options.values.push((key, value)),
+                        None => match args.next() {
+                            Some(value) => options.values.push((key, value)),
+                            None => return usage(format!("--{} needs a value", key)),
+                        },
+                    }
+                }
+                _ => return usage(format!("unknown option: --{}", key)),
+            }
+        }
+        Ok(options)
+    }
+
+    pub fn get(&self, key: &str) -> Option<&String> {
+        self.values.iter().find(|e: &&(String, String)| e.0 == key).map(|e: &(String, String)| &e.1)
+    }
+
+    pub fn has(&self, flag: &str) -> bool {
+        self.flags.iter().any(|f: &String| f == flag)
+    }
+
+    pub fn number(&self, key: &str, usual: u64) -> Result<u64, Stop> {
+        match self.get(key) {
+            None => Ok(usual),
+            Some(text) => match text.parse::<u64>() {
+                Ok(number) => Ok(number),
+                Err(_) => usage(format!("--{} needs a number, got {}", key, text)),
+            },
+        }
+    }
+
+    pub fn port(&self, usual: u16) -> Result<u16, Stop> {
+        match u16::try_from(self.number("port", usual as u64)?) {
+            Ok(port) => Ok(port),
+            Err(_) => usage(String::from("--port needs a number below 65536")),
+        }
+    }
+
+    pub fn headers(&self) -> Result<Headers, Stop> {
+        let mut out: Headers = Vec::new();
+        for entry in self.values.iter() {
+            if entry.0 == "header" {
+                match entry.1.split_once(':') {
+                    Some((key, value)) if !key.trim().is_empty() => {
+                        out.push((key.trim().to_ascii_lowercase(), String::from(value.trim())));
+                    }
+                    _ => return usage(format!("--header needs \"name: value\", got {}", entry.1)),
+                }
+            }
+        }
+        Ok(out)
+    }
+}

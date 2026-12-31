@@ -1,6 +1,6 @@
-//! The rattle: one segment for each route.
+//! The rattle: one segment for each unit.
 
-use super::evidence::{Route, name};
+use super::evidence::{Unit, name};
 use super::text::cut;
 use verdict::State;
 
@@ -9,7 +9,7 @@ fn meaning(state: State) -> &'static str {
         State::Proved => "proved and matching",
         State::Matches => "matching",
         State::Differs => "answers differ",
-        State::Old => "still on the original",
+        State::Todo => "not ported",
     }
 }
 
@@ -18,7 +18,7 @@ fn order(state: State) -> usize {
         State::Proved => 0,
         State::Matches => 1,
         State::Differs => 2,
-        State::Old => 3,
+        State::Todo => 3,
     }
 }
 
@@ -81,20 +81,20 @@ const STYLE: &str = ":root{--ink:#17200F;--soft:#5C6650;--ground:#EEF0E4;--prove
 text{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:var(--ink)}
 .soft{fill:var(--soft)}.ground,.band{fill:var(--ground)}.tail{fill:var(--ink)}
 .proved{fill:var(--proved)}.matches{fill:var(--matches)}.differs{fill:var(--differs)}
-.old{fill:none;stroke:var(--soft);stroke-width:1.5;stroke-dasharray:4 3}";
+.todo{fill:none;stroke:var(--soft);stroke-width:1.5;stroke-dasharray:4 3}";
 
-pub fn figure(routes: &[Route]) -> String {
-    let mut sorted: Vec<&Route> = Vec::new();
+pub fn figure(units: &[Unit]) -> String {
+    let mut sorted: Vec<&Unit> = Vec::new();
     let mut counts: Vec<String> = Vec::new();
     for place in 0..4usize {
         let before = sorted.len();
-        for route in routes.iter() {
-            if order(route.state) == place {
-                sorted.push(route);
+        for unit in units.iter() {
+            if order(unit.state) == place {
+                sorted.push(unit);
             }
         }
-        if let Some(route) = sorted.get(before) {
-            counts.push(format!("{} {}", sorted.len() - before, meaning(route.state)));
+        if let Some(unit) = sorted.get(before) {
+            counts.push(format!("{} {}", sorted.len() - before, meaning(unit.state)));
         }
     }
     let summary = counts.join(", ");
@@ -107,10 +107,10 @@ pub fn figure(routes: &[Route]) -> String {
 
     let mut segments = String::new();
     let mut list = String::new();
-    for (i, route) in sorted.iter().enumerate() {
-        let class = name(route.state);
+    for (i, unit) in sorted.iter().enumerate() {
+        let class = name(unit.state);
         let w = 84.0 - 42.0 * (i as f64 / last);
-        let y = match route.state {
+        let y = match unit.state {
             State::Differs => if i % 2 == 1 { 105 } else { 79 },
             _ => 92,
         };
@@ -120,7 +120,7 @@ pub fn figure(routes: &[Route]) -> String {
             n(196.0 + i as f64 * step),
             y,
             lobe(w, step * 0.82),
-            escape(&format!("{}: {}", route.route, meaning(route.state))),
+            escape(&format!("{}: {}", unit.name, meaning(unit.state))),
         ));
         let x = if i < rows { 40 } else { 460 };
         let top = 218 + (i % rows) * 26;
@@ -133,11 +133,11 @@ pub fn figure(routes: &[Route]) -> String {
             lobe(17.0, 13.0),
             x + 28,
             top,
-            escape(&cut(&route.route, 32)),
+            escape(&cut(&unit.name, 32)),
             x + 380,
             top,
-            route.matched,
-            route.recorded,
+            unit.matched,
+            unit.recorded,
         ));
     }
     format!(

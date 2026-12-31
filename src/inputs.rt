@@ -1,0 +1,260 @@
+//! Cases that nobody wrote: the edges of each type, and then random ones. The same seed gives the same cases.
+
+use super::json::{self, Json};
+use super::sha256::sha256;
+
+#[derive(Clone)]
+pub enum Type {
+    Bool,
+    Int,
+    Nat,
+    Float,
+    Str,
+    Any,
+    List(Box<Type>),
+    Maybe(Box<Type>),
+}
+
+pub fn parse_type(text: &str) -> Option<Type> {
+    let text = text.trim();
+    if let Some(inner) = text.strip_suffix('?') {
+        return Some(Type::Maybe(Box::new(parse_type(inner)?)));
+    }
+    if let Some(inner) = text.strip_prefix("list ") {
+        return Some(Type::List(Box::new(parse_type(inner)?)));
+    }
+    match text {
+        "bool" => Some(Type::Bool),
+        "int" => Some(Type::Int),
+        "nat" => Some(Type::Nat),
+        "float" => Some(Type::Float),
+        "str" => Some(Type::Str),
+        "any" => Some(Type::Any),
+        _ => None,
+    }
+}
+
+const INTS: [i64; 32] = [
+    0, 1, -1, 2, -2, 3, 4, 7, 10, 12, 13, 28, 31, 60, 99, 100, 255, 256, 365, 400, 1000, 1900, 2000, 2024, 9999, 10000,
+    -4, -100, 2147483647, -2147483648, 4294967296, 9007199254740991,
+];
+
+const FLOATS: [&str; 20] = [
+    "0.0", "-0.0", "1.0", "-1.0", "0.5", "-2.5", "0.1", "0.30000000000000004", "1.5", "2.5", "100.0", "255.0", "1e21",
+    "1e-7", "3.141592653589793", "5e-324", "1.7976931348623157e308", "nan", "inf", "-inf",
+];
+
+const TEXTS: [&str; 28] = [
+    "", " ", "a", "A", "ab", "abc", "Hello, World", "  padded  ", "a-b_c", "a.b.c", "one two  three", "tab\there",
+    "line\nbreak", "\r\n", "0", "-1", "3.14", "007", "\"quoted\"", "back\\slash", "a,b;c", "../x", "Đường Láng", "straße",
+    "İstanbul", "日本語", "😀👍🏽", "e\u{301}",
+];
+
+pub struct Random {
+    state: u64,
+}
+
+impl Random {
+    pub fn new(seed: u64) -> Random {
+        Random { state: seed }
+    }
+
+    /// SplitMix64.
+    fn next(&mut self) -> u64 {
+        self.state = self.state.wrapping_add(0x9e3779b97f4a7c15);
+        let mut z = self.state;
+        z = (z ^ (z >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94d049bb133111eb);
+        z ^ (z >> 31)
+    }
+
+    pub fn below(&mut self, limit: usize) -> usize {
+        if limit == 0 { 0 } else { (self.next() % (limit as u64)) as usize }
+    }
+}
+
+/// A seed that belongs to a name, so that recording again gives the same tape.
+pub fn seed_of(name: &str) -> u64 {
+    u64::from_str_radix(sha256(name.as_bytes()).get(..16).unwrap_or("0"), 16).unwrap_or(0)
+}
+
+pub fn float(value: &str) -> Json {
+    match value {
+        "nan" | "inf" | "-inf" => Json::object().with("$float", json::text(value)),
+        _ => Json::Num(String::from(value)),
+    }
+}
+
+fn edges(of: &Type) -> Vec<Json> {
+    let mut out: Vec<Json> = Vec::new();
+    match of {
+        Type::Bool => out.extend([Json::Bool(false), Json::Bool(true)]),
+        Type::Int | Type::Nat => {
+            for n in INTS {
+                if n >= 0 || matches!(of, Type::Int) {
+                    out.push(Json::Num(format!("{}", n)));
+                }
+            }
+        }
+        Type::Float => {
+            for value in FLOATS {
+                out.push(float(value));
+            }
+        }
+        Type::Str => {
+            for value in TEXTS {
+                out.push(json::text(value));
+            }
+        }
+        Type::Any => {
+            out.extend([Json::Null, Json::Bool(true), json::number(0), json::text(""), json::text("x")]);
+            out.extend([float("1.5"), Json::Arr(Vec::new()), Json::object(), Json::object().with("a", json::number(1))]);
+        }
+        Type::List(inner) => {
+            out.push(Json::Arr(Vec::new()));
+            let all = edges(inner);
+            for value in all.iter().take(6) {
+                out.push(Json::Arr(vec![value.clone()]));
+            }
+            out.push(Json::Arr(all));
+        }
+        Type::Maybe(inner) => {
+            out.push(Json::Null);
+            out.extend(edges(inner));
+        }
+    }
+    out
+}
+
+pub fn random_text(random: &mut Random) -> String {
+    let mut out = String::new();
+    for _ in 0..random.below(4) {
+        if random.below(2) == 0 {
+            out.push_str(TEXTS[random.below(TEXTS.len())]);
+        } else {
+            for _ in 0..random.below(9) {
+                out.push((32 + random.below(95) as u8) as char);
+            }
+        }
+    }
+    out
+}
+
+fn random_int(random: &mut Random) -> i64 {
+    let size = match random.below(8) {
+        0 | 1 | 2 => 20,
+        3 | 4 => 400,
+        5 | 6 => 12000,
+        _ => 1usize << 53,
+    };
+    random.below(size) as i64
+}
+
+fn draw(of: &Type, random: &mut Random) -> Json {
+    match of {
+        Type::Bool => Json::Bool(random.below(2) == 1),
+        Type::Nat => Json::Num(format!("{}", random_int(random))),
+        Type::Int => {
+            let n = random_int(random);
+            Json::Num(format!("{}", if random.below(4) == 0 { -n } else { n }))
+        }
+        Type::Float => {
+            if random.below(8) == 0 {
+                return float(FLOATS[random.below(FLOATS.len())]);
+            }
+            let sign = if random.below(3) == 0 { "-" } else { "" };
+            Json::Num(format!("{}{}.{}", sign, random_int(random), random.below(1000)))
+        }
+        Type::Str => Json::Str(random_text(random)),
+        Type::Any => {
+            let kinds = [Type::Bool, Type::Int, Type::Float, Type::Str, Type::List(Box::new(Type::Int)), Type::List(Box::new(Type::Str))];
+            draw(&kinds[random.below(kinds.len())], random)
+        }
+        Type::List(inner) => {
+            let mut items: Vec<Json> = Vec::new();
+            for _ in 0..random.below(6) {
+                items.push(draw(inner, random));
+            }
+            Json::Arr(items)
+        }
+        Type::Maybe(inner) => if random.below(4) == 0 { Json::Null } else { draw(inner, random) },
+    }
+}
+
+pub fn call(name: &str, args: Vec<Json>) -> Json {
+    Json::object().with("fn", json::text(name)).with("args", Json::Arr(args))
+}
+
+/// Every edge of each parameter, with random values for the others.
+pub fn edge_calls(name: &str, types: &[Type], random: &mut Random) -> Vec<Json> {
+    let mut out: Vec<Json> = Vec::new();
+    if types.is_empty() {
+        out.push(call(name, Vec::new()));
+    }
+    for (i, of) in types.iter().enumerate() {
+        for edge in edges(of) {
+            let mut args: Vec<Json> = Vec::new();
+            for (j, other) in types.iter().enumerate() {
+                args.push(if i == j { edge.clone() } else { draw(other, random) });
+            }
+            out.push(call(name, args));
+        }
+    }
+    out
+}
+
+pub fn random_call(name: &str, types: &[Type], random: &mut Random) -> Json {
+    let mut args: Vec<Json> = Vec::new();
+    for of in types.iter() {
+        args.push(draw(of, random));
+    }
+    call(name, args)
+}
+
+/// Standard input that is like this one, but isn't it.
+pub fn change(text: &[u8], random: &mut Random) -> Vec<u8> {
+    let mut out = Vec::from(text);
+    for _ in 0..1 + random.below(3) {
+        let at = random.below(out.len() + 1);
+        let rest = out.split_off(at);
+        match random.below(5) {
+            0 => out.extend_from_slice(random_text(random).as_bytes()),
+            1 => out.push(random.below(256) as u8),
+            2 => out.push(b'\n'),
+            3 => {
+                let skipped = random.below(rest.len() + 1);
+                out.extend_from_slice(rest.get(skipped..).unwrap_or(&[]));
+                continue;
+            }
+            _ => {
+                let again = out.clone();
+                out.extend_from_slice(&again);
+            }
+        }
+        out.extend_from_slice(&rest);
+        out.truncate(1 << 16);
+    }
+    out
+}
+
+#[test]
+fn a_seed_fixes_the_cases() {
+    let types = [parse_type("list int?").unwrap(), parse_type("str").unwrap()];
+    let draw_all = |seed: u64| {
+        let mut random = Random::new(seed);
+        let mut all = String::new();
+        for _ in 0..50 {
+            all.push_str(&random_call("f", &types, &mut random).compact());
+        }
+        all
+    };
+    assert!(draw_all(7) == draw_all(7) && draw_all(7) != draw_all(8));
+}
+
+#[test]
+fn every_edge_is_a_case() {
+    let types = [Type::Int, Type::Bool];
+    assert!(edge_calls("f", &types, &mut Random::new(1)).len() == INTS.len() + 2);
+    assert!(edge_calls("f", &[], &mut Random::new(1)).len() == 1);
+    assert!(parse_type("number").is_none());
+}

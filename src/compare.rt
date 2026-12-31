@@ -1,9 +1,8 @@
 //! Two answers, and where they differ. Only `verdict::same` decides that two pieces are equal.
 
-use super::http::{Headers, Response, header};
 use super::json::{self, Json, quote};
-use super::project::Rule;
-use super::tape::Exchange;
+use super::project::{Kind, Project, Rule};
+use super::tape::{unpack_body, unpack_headers};
 use super::text::cut;
 use verdict::same;
 
@@ -15,7 +14,7 @@ pub struct Difference {
 
 pub struct Found {
     pub differences: Vec<Difference>,
-    /// For each rule, how many fields it covered.
+    /// For each rule, how many values it hid.
     pub covered: Vec<u64>,
 }
 
@@ -97,6 +96,25 @@ fn at_key(path: &str, key: &str) -> String {
     if plain { format!("{}.{}", path, key) } else { format!("{}[{}]", path, quote(key)) }
 }
 
+/// A float as its bits, so that 1e3 is 1000.0. An integer stays as it is written, so that 1 is not 1.0.
+fn canonical(value: &Json) -> String {
+    if let Json::Num(text) = value {
+        if text.bytes().any(|b| matches!(b, b'.' | b'e' | b'E')) {
+            if let Ok(float) = text.parse::<f64>() {
+                return format!("float {:016x}", float.to_bits());
+            }
+        }
+    }
+    value.compact()
+}
+
+fn line_of(text: &[u8], at: usize) -> String {
+    match text.split(|b: &u8| *b == b'\n').nth(at) {
+        Some(line) => cut(&quote(&String::from_utf8_lossy(line)), 60),
+        None => String::from("(no such line)"),
+    }
+}
+
 struct Walk<'a> {
     rules: &'a [&'a Rule],
     found: Found,
@@ -107,20 +125,38 @@ impl<'a> Walk<'a> {
         self.found.differences.push(Difference { path: String::from(path), expected, got });
     }
 
-    fn leaf(&mut self, path: &str, expected: &Json, got: &Json) {
-        if !same(expected.compact().as_bytes(), got.compact().as_bytes()) {
-            self.differ(path, show(Some(expected)), show(Some(got)));
-        }
-    }
-
-    fn value(&mut self, path: &str, expected: Option<&Json>, got: Option<&Json>) {
+    fn hidden(&mut self, path: &str) -> bool {
         for (i, rule) in self.rules.iter().enumerate() {
             if covers(&rule.path, path) {
                 if let Some(count) = self.found.covered.get_mut(i) {
                     *count += 1;
                 }
-                return;
+                return true;
             }
+        }
+        false
+    }
+
+    fn text(&mut self, path: &str, expected: &str, got: &str) {
+        if !self.hidden(path) && !same(expected.as_bytes(), got.as_bytes()) {
+            self.differ(path, cut(expected, 100), cut(got, 100));
+        }
+    }
+
+    fn bytes(&mut self, path: &str, expected: &[u8], got: &[u8]) {
+        if self.hidden(path) || same(expected, got) {
+            return;
+        }
+        let mut at = 0usize;
+        while line_at(expected, at) == line_at(got, at) {
+            at += 1;
+        }
+        self.differ(&format!("{} line {}", path, at + 1), line_of(expected, at), line_of(got, at));
+    }
+
+    fn value(&mut self, path: &str, expected: Option<&Json>, got: Option<&Json>) {
+        if self.hidden(path) {
+            return;
         }
         match (expected, got) {
             (Some(Json::Obj(a)), Some(Json::Obj(b))) => {
@@ -142,14 +178,22 @@ impl<'a> Walk<'a> {
                     self.value(&format!("{}[{}]", path, i), Some(left), Some(right));
                 }
             }
-            (Some(a), Some(b)) => self.leaf(path, a, b),
+            (Some(a), Some(b)) => {
+                if !same(canonical(a).as_bytes(), canonical(b).as_bytes()) {
+                    self.differ(path, show(expected), show(got));
+                }
+            }
             _ => self.differ(path, show(expected), show(got)),
         }
     }
 }
 
-fn normal(value: Option<&str>) -> String {
-    let value = match value {
+fn line_at(text: &[u8], at: usize) -> Option<&[u8]> {
+    text.split(|b: &u8| *b == b'\n').nth(at)
+}
+
+fn header_of(answer: &Json, name: &str) -> String {
+    let value = match answer.get("headers").and_then(|h: &Json| h.get(name)).and_then(|v: &Json| v.as_str()) {
         Some(value) => value,
         None => return String::from(MISSING),
     };
@@ -163,8 +207,9 @@ fn normal(value: Option<&str>) -> String {
     out
 }
 
-fn as_json(headers: &Headers, body: &[u8]) -> Option<Json> {
-    let kind = header(headers, "content-type")?.to_ascii_lowercase();
+fn as_json(answer: &Json, body: &[u8]) -> Option<Json> {
+    let headers = unpack_headers(answer.get("headers"));
+    let kind = super::http::header(&headers, "content-type")?.to_ascii_lowercase();
     let media = match kind.split_once(';') {
         Some((media, _)) => media.trim(),
         None => kind.trim(),
@@ -175,34 +220,54 @@ fn as_json(headers: &Headers, body: &[u8]) -> Option<Json> {
     json::parse(std::str::from_utf8(body).ok()?)
 }
 
-fn near(body: &[u8], at: usize) -> String {
-    let end = body.len().min(at + 24);
-    quote(&String::from_utf8_lossy(body.get(at..end).unwrap_or(&[])))
+/// What stands in for an answer that never came, or `None` if there is one.
+fn no_answer(answer: &Json) -> Option<String> {
+    if let Some(code) = answer.get("crash") {
+        return Some(format!("it died ({})", code.compact()));
+    }
+    if let Some(seconds) = answer.get("timeout") {
+        return Some(format!("no answer in {} s", seconds.compact()));
+    }
+    if answer.get("todo").is_some() {
+        return Some(String::from("not ported"));
+    }
+    None
 }
 
-pub fn compare(expected: &Exchange, got: &Response, names: &[String], rules: &[&Rule]) -> Found {
+pub fn compare(project: &Project, expected: &Json, got: &Json, rules: &[&Rule]) -> Found {
     let mut walk = Walk { rules, found: Found { differences: Vec::new(), covered: vec![0; rules.len()] } };
-    let (status, other) = (format!("{}", expected.status), format!("{}", got.status));
-    if !same(status.as_bytes(), other.as_bytes()) {
-        walk.differ("status", status, other);
-    }
-    for name in names.iter() {
-        let (a, b) = (normal(header(&expected.headers, name)), normal(header(&got.headers, name)));
-        if !same(a.as_bytes(), b.as_bytes()) {
-            walk.differ(name, a, b);
+    if let Some(why) = no_answer(got) {
+        if got.get("todo").is_none() || expected.get("todo").is_none() {
+            walk.differ("answer", cut(&expected.compact(), 60), why);
+            return walk.found;
         }
     }
-    let left = as_json(&expected.headers, &expected.answer);
-    let right = as_json(&got.headers, &got.body);
-    match (left, right) {
-        (Some(left), Some(right)) => walk.value("$", Some(&left), Some(&right)),
-        _ => {
-            if !same(&expected.answer, &got.body) {
-                let mut at = 0usize;
-                while at < expected.answer.len() && expected.answer.get(at) == got.body.get(at) {
-                    at += 1;
-                }
-                walk.differ(&format!("body byte {}", at), near(&expected.answer, at), near(&got.body, at));
+    let body = |answer: &Json, key: &str| unpack_body(answer.get(key)).unwrap_or_default();
+    match project.kind {
+        Kind::Function => {
+            match (expected.get("ok"), got.get("ok")) {
+                (Some(a), Some(b)) => walk.value("$", Some(a), Some(b)),
+                (None, None) => walk.text("error", &expected.text_at("error"), &got.text_at("error")),
+                _ => walk.differ("answer", cut(&expected.compact(), 60), cut(&got.compact(), 60)),
+            }
+            walk.bytes("printed", expected.text_at("printed").as_bytes(), got.text_at("printed").as_bytes());
+        }
+        Kind::Command => {
+            walk.text("exit code", &show(expected.get("code")), &show(got.get("code")));
+            walk.bytes("stdout", &body(expected, "stdout"), &body(got, "stdout"));
+            if project.stderr {
+                walk.bytes("stderr", &body(expected, "stderr"), &body(got, "stderr"));
+            }
+        }
+        Kind::Server => {
+            walk.text("status", &show(expected.get("status")), &show(got.get("status")));
+            for name in project.headers.iter() {
+                walk.text(name, &header_of(expected, name), &header_of(got, name));
+            }
+            let (a, b) = (body(expected, "body"), body(got, "body"));
+            match (as_json(expected, &a), as_json(got, &b)) {
+                (Some(left), Some(right)) => walk.value("$", Some(&left), Some(&right)),
+                _ => walk.bytes("body", &a, &b),
             }
         }
     }
@@ -210,56 +275,66 @@ pub fn compare(expected: &Exchange, got: &Response, names: &[String], rules: &[&
 }
 
 #[cfg(test)]
-fn differences(a: &str, b: &str, kind: &str, rules: &[&Rule]) -> Vec<String> {
-    let headers = |kind: &str| vec![(String::from("content-type"), String::from(kind))];
-    let expected = Exchange {
-        route: String::new(),
-        method: String::new(),
-        path: String::new(),
-        sent: Vec::new(),
-        body: Vec::new(),
-        status: 200,
-        headers: headers(kind),
-        answer: Vec::from(a.as_bytes()),
+fn differences(kind: &str, a: &str, b: &str, rules: &[&Rule]) -> Vec<String> {
+    let config = json::parse(&format!("{{\"kind\":\"{}\"}}", kind)).unwrap();
+    let project = match Project::from(".", config) {
+        Ok(project) => project,
+        Err(_) => return Vec::new(),
     };
-    let got = Response { status: 200, headers: headers(kind), body: Vec::from(b.as_bytes()) };
-    let names = [String::from("content-type")];
     let mut out: Vec<String> = Vec::new();
-    for d in compare(&expected, &got, &names, rules).differences {
+    for d in compare(&project, &json::parse(a).unwrap(), &json::parse(b).unwrap(), rules).differences {
         out.push(format!("{} {} {}", d.path, d.expected, d.got));
     }
     out
 }
 
 #[test]
-fn order_and_spacing_do_not_matter() {
-    assert!(differences("{\"a\":1,\"b\":[2]}", "{ \"b\": [2], \"a\": 1 }", "application/json", &[]).is_empty());
+fn values_are_compared_as_values() {
+    let same = |a: &str, b: &str| differences("function", a, b, &[]).is_empty();
+    assert!(same("{\"ok\":{\"a\":1,\"b\":[2]}}", "{\"ok\":{ \"b\": [2], \"a\": 1 }}"));
+    assert!(same("{\"ok\":1e3}", "{\"ok\":1000.0}"));
+    assert!(!same("{\"ok\":1}", "{\"ok\":1.0}"));
+    assert!(!same("{\"ok\":0.0}", "{\"ok\":-0.0}"));
+    assert!(!same("{\"ok\":9007199254740993}", "{\"ok\":9007199254740992}"));
 }
 
 #[test]
-fn numbers_keys_types_and_lengths_do() {
-    let json = "application/problem+json; charset=utf-8";
-    assert!(differences("{\"a\":1}", "{\"a\":1.0}", json, &[]) == ["$.a 1 1.0"]);
-    assert!(differences("[9007199254740993]", "[9007199254740992]", json, &[]) == ["$[0] 9007199254740993 9007199254740992"]);
-    assert!(differences("{\"a\":null}", "{}", json, &[]) == ["$.a null (missing)"]);
-    assert!(differences("{}", "{\"a b\":1}", json, &[]) == ["$[\"a b\"] (missing) 1"]);
-    assert!(differences("[1,2]", "[1]", json, &[]) == ["$.length 2 1"]);
-    assert!(differences("\"1\"", "1", json, &[]) == ["$ \"1\" 1"]);
-    assert!(differences("[]", "{}", json, &[]) == ["$ [] {}"]);
+fn says_where_values_differ() {
+    let f = |a: &str, b: &str| differences("function", a, b, &[]);
+    assert!(f("{\"ok\":{\"a\":null}}", "{\"ok\":{}}") == ["$.a null (missing)"]);
+    assert!(f("{\"ok\":{}}", "{\"ok\":{\"a b\":1}}") == ["$[\"a b\"] (missing) 1"]);
+    assert!(f("{\"ok\":[1,2]}", "{\"ok\":[1]}") == ["$.length 2 1"]);
+    assert!(f("{\"error\":\"E: a\"}", "{\"error\":\"E: b\"}") == ["error E: a E: b"]);
+    assert!(f("{\"error\":\"E: a\"}", "{\"ok\":1}") == ["answer {\"error\":\"E: a\"} {\"ok\":1}"]);
+    assert!(f("{\"ok\":1,\"printed\":\"x\\ny\"}", "{\"ok\":1,\"printed\":\"x\\nz\"}") == ["printed line 2 \"y\" \"z\""]);
 }
 
 #[test]
-fn other_bodies_are_bytes() {
-    assert!(differences("abc", "abd", "text/plain", &[]) == ["body byte 2 \"c\" \"d\""]);
-    assert!(differences("{\"a\":1", "{\"a\": 1", "application/json", &[]).len() == 1);
+fn no_answer_is_never_equal() {
+    for kind in ["function", "command", "server"] {
+        for word in ["{\"crash\":134}", "{\"timeout\":10}"] {
+            assert!(differences(kind, word, word, &[]).len() == 1);
+        }
+        assert!(differences(kind, "{\"ok\":1}", "{\"todo\":true}", &[]) == ["answer {\"ok\":1} not ported"]);
+    }
+}
+
+#[test]
+fn commands_are_bytes() {
+    let a = "{\"code\":0,\"stdout\":{\"text\":\"1\\n2\\n\"},\"stderr\":null}";
+    let b = "{\"code\":1,\"stdout\":{\"text\":\"1\\n2\"},\"stderr\":null}";
+    assert!(differences("command", a, b, &[]) == ["exit code 0 1", "stdout line 3 \"\" (no such line)"]);
+    let c = "{\"code\":0,\"stdout\":{\"base64\":\"/w==\"}}";
+    let d = "{\"code\":0,\"stdout\":{\"base64\":\"/g==\"}}";
+    assert!(differences("command", c, d, &[]).len() == 1);
 }
 
 #[test]
 fn a_rule_covers_every_index() {
-    let rule = Rule { route: String::new(), path: String::from("$.items[*].at"), why: String::new() };
-    let a = "{\"items\":[{\"at\":1,\"n\":1},{\"at\":2,\"n\":2}]}";
-    let b = "{\"items\":[{\"at\":9,\"n\":1},{\"at\":{},\"n\":3}]}";
-    assert!(differences(a, b, "application/json", &[&rule]) == ["$.items[1].n 2 3"]);
+    let rule = Rule { unit: String::new(), path: String::from("$.items[*].at"), why: String::new() };
+    let a = "{\"ok\":{\"items\":[{\"at\":1,\"n\":1},{\"at\":2,\"n\":2}]}}";
+    let b = "{\"ok\":{\"items\":[{\"at\":9,\"n\":1},{\"at\":{},\"n\":3}]}}";
+    assert!(differences("function", a, b, &[&rule]) == ["$.items[1].n 2 3"]);
     assert!(!covers("$.items[*]", "$.items[1].n") && !covers("$.a", "$.ab") && covers("$[*][*]", "$[1][22]"));
     assert!(any_index("$.a[12].b[\"3\"][4]") == "$.a[*].b[\"3\"][*]");
 }

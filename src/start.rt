@@ -1,0 +1,154 @@
+//! `init`: the config of a project, a driver for its functions, and the Rattle side.
+
+use super::drivers::{Driver, PYTHON, driver_for};
+use super::inputs::parse_type;
+use super::json::{self, Json};
+use super::options::Options;
+use super::project::{Kind, Project, Stop, usage, write};
+use super::run::describe;
+use super::{init, text::plural};
+
+fn list(words: &[String]) -> Json {
+    let mut out: Vec<Json> = Vec::new();
+    for word in words.iter() {
+        out.push(json::text(word));
+    }
+    Json::Arr(out)
+}
+
+/// `path/to/text.py` as `text`.
+fn stem(path: &str) -> String {
+    let file = match path.rsplit_once('/') {
+        Some((_, file)) => file,
+        None => path,
+    };
+    match file.rsplit_once('.') {
+        Some((stem, _)) if !stem.is_empty() => String::from(stem),
+        _ => String::from(file),
+    }
+}
+
+/// `isleap:int` or `isleap`, which keeps the types that the driver found.
+fn wanted(word: &str, found: &Json) -> Result<(String, Json), Stop> {
+    let (name, types) = match word.split_once(':') {
+        Some((name, types)) => (name, Some(types)),
+        None => (word, None),
+    };
+    let known = match found.get(name) {
+        Some(known) => known.clone(),
+        None => return usage(format!("there is no function {} in it", name)),
+    };
+    let types = match types {
+        None => return Ok((String::from(name), known)),
+        Some(types) => types,
+    };
+    let mut out: Vec<Json> = Vec::new();
+    for of in types.split(',').filter(|t: &&str| !t.is_empty()) {
+        if parse_type(of).is_none() {
+            return usage(format!("{} is not a type. Use bool, int, nat, float, str, any, \"list T\" or \"T?\".", of));
+        }
+        out.push(json::text(of.trim()));
+    }
+    Ok((String::from(name), Json::Arr(out)))
+}
+
+fn function(root: &str, options: &Options, config: Json) -> Result<Json, Stop> {
+    let (driver, source, names) = match options.get("python-module") {
+        Some(module) => (PYTHON, module.clone(), options.words.get(2..).unwrap_or(&[])),
+        None => match options.words.get(2) {
+            Some(file) => match driver_for(file) {
+                Some(driver) => (driver, file.clone(), options.words.get(3..).unwrap_or(&[])),
+                None => return usage(format!("{}: there is no driver for this language. docs/contract.md says how to write one.", file)),
+            },
+            None => return usage(String::from("init function needs a file")),
+        },
+    };
+    let Driver { file, runtime, text } = driver;
+    let path = format!(".rattle-anything/{}", file);
+    write(&format!("{}/{}", root, path), text.as_bytes())?;
+    let run = [String::from(runtime), path, source.clone()];
+    let config = config
+        .with("name", Json::Str(stem(&source)))
+        .with("original", Json::object().with("run", list(&run)))
+        .with("port", Json::object().with("run", list(&[String::from("rattle/out/port")])));
+
+    let found = describe(&Project::from(root, config.clone())?)?;
+    let mut functions = Json::object();
+    for word in names.iter() {
+        let (name, types) = wanted(word, &found)?;
+        functions.set(&name, types);
+    }
+    if names.is_empty() {
+        functions = found;
+    }
+    if functions.fields().is_empty() {
+        return usage(format!("{} has no function to port", source));
+    }
+    Ok(config.with("functions", functions))
+}
+
+fn command(options: &Options, config: Json) -> Result<Json, Stop> {
+    let last = match options.program.last() {
+        Some(last) => last,
+        None => return usage(String::from("init command needs a program: init command -- PROGRAM ARGS..")),
+    };
+    Ok(config
+        .with("name", Json::Str(stem(last)))
+        .with("original", Json::object().with("run", list(&options.program)))
+        .with("port", Json::object().with("run", list(&[String::from("rattle/out/port")]))))
+}
+
+fn server(options: &Options, config: Json) -> Result<Json, Stop> {
+    let url = match options.get("url") {
+        Some(url) => url,
+        None => return usage(String::from("init server needs --url URL")),
+    };
+    if let Err(why) = super::http::address(url) {
+        return usage(why);
+    }
+    let port = Json::object()
+        .with("run", list(&[String::from("rattle/out/port")]))
+        .with("url", json::text("http://127.0.0.1:4260"));
+    Ok(config
+        .with("name", json::text("server"))
+        .with("original", Json::object().with("run", list(&options.program)).with("url", json::text(url)))
+        .with("port", port)
+        .with("headers", list(&[String::from("content-type")]))
+        .with("units", Json::Arr(Vec::new())))
+}
+
+pub fn init(root: &str, options: &Options) -> Result<u8, Stop> {
+    let path = format!("{}/.rattle-anything/config.json", root);
+    if std::fs::metadata(path.as_str()).is_ok() {
+        return usage(format!("{} is there already", path));
+    }
+    let word = options.words.get(1).cloned().unwrap_or_default();
+    let config = Json::object().with("name", Json::Null).with("kind", json::text(&word));
+    let config = match word.as_str() {
+        "function" => function(root, options, config)?,
+        "command" => command(options, config)?,
+        "server" => server(options, config)?,
+        _ => return usage(String::from("init needs function, command or server")),
+    };
+    let config = config.with("seconds", json::number(10)).with("ignore", Json::Arr(Vec::new()));
+    let project = Project::from(root, config)?;
+    project.save("config.json", &project.config)?;
+    println!("wrote  .rattle-anything/config.json");
+    init::files(root, project.kind)?;
+    if project.kind == Kind::Function {
+        let mut names: Vec<String> = Vec::new();
+        for (name, types) in project.functions.iter() {
+            println!("found  {}({})", name, types.join(", "));
+            names.push(name.clone());
+        }
+        let added = init::stubs(&project, &names)?;
+        println!("       {} in rattle/port/src/main.rt", plural(added as u64, "stub"));
+    }
+    println!();
+    println!("Next: {}", match project.kind {
+        Kind::Function => "correct the types in config.json where they say any, then run record.",
+        Kind::Command => "write cases.jsonl, one {\"args\": [], \"stdin\": \"\"} on each line, then run record.",
+        Kind::Server => "run record and use the service through it, then run stubs.",
+    });
+    Ok(0)
+}

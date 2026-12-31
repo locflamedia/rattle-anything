@@ -286,6 +286,13 @@ impl Json {
         }
     }
 
+    pub fn fields(&self) -> &[(String, Json)] {
+        match self {
+            Json::Obj(fields) => fields.as_slice(),
+            _ => &[],
+        }
+    }
+
     /// The text at `key`, or nothing.
     pub fn text_at(&self, key: &str) -> String {
         String::from(self.get(key).and_then(|v: &Json| v.as_str()).unwrap_or(""))

@@ -1,10 +1,10 @@
 #![targets("x86_64-linux")]
 
-//! The only code that may call two answers equal, or a route matching or proved.
+//! The only code that may call two answers equal, or a unit matching or proved.
 
 #[derive(Clone, Copy)]
 pub enum State {
-    Old,
+    Todo,
     Differs,
     Matches,
     Proved,
@@ -19,13 +19,13 @@ pub fn same(a: &[u8], b: &[u8]) -> bool
 }
 
 #[total]
-pub fn state(recorded: u64, matched: u64, unported: u64, proof: bool) -> State
+pub fn state(recorded: u64, matched: u64, todo: u64, proof: bool) -> State
     ensures proved_needs { result ≡ types.Proved → (0 < recorded) × (matched ≡ recorded) × (proof ≡ true) }
     ensures matches_needs { result ≡ types.Matches → (0 < recorded) × (matched ≡ recorded) }
-    ensures old_needs { result ≡ types.Old → unported ≡ recorded }
+    ensures todo_needs { result ≡ types.Todo → todo ≡ recorded }
 {
-    if unported == recorded {
-        State::Old
+    if todo == recorded {
+        State::Todo
     } else if matched != recorded {
         State::Differs
     } else if recorded == 0 {
@@ -37,27 +37,27 @@ pub fn state(recorded: u64, matched: u64, unported: u64, proof: bool) -> State
     }
 }
 
-/// Whether the front door may send this route to the port.
+/// Whether the front door may send this unit to the port.
 #[total]
 pub fn ready(state: State) -> bool
     ensures { result ≡ true → (state ≡ types.Matches) ⊎ (state ≡ types.Proved) }
 {
     match state {
-        State::Old => false,
+        State::Todo => false,
         State::Differs => false,
         State::Matches => true,
         State::Proved => true,
     }
 }
 
-/// Whether `replay` exits with 0. `idle` counts ignore rules that matched no field.
+/// Whether `check` exits with 0. `idle` counts ignore rules that hid nothing.
 #[total]
-pub fn passes(routes: u64, matching: u64, idle: u64) -> bool
-    ensures { result ≡ true → (0 < routes) × (matching ≡ routes) × (idle ≡ 0) }
+pub fn passes(units: u64, matching: u64, idle: u64) -> bool
+    ensures { result ≡ true → (0 < units) × (matching ≡ units) × (idle ≡ 0) }
 {
-    if routes == 0 {
+    if units == 0 {
         false
-    } else if matching != routes {
+    } else if matching != units {
         false
     } else {
         idle == 0

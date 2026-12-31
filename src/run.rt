@@ -1,0 +1,215 @@
+//! Puts cases to the original or to the port, and gives an answer for each.
+
+use super::http::{self, Headers, send};
+use super::json::{self, Json};
+use super::process::{Running, background, run};
+use super::project::{Kind, Project, Side, Stop, usage};
+use super::tape::{REDACTED, answer_of, pack_body, request_of, unpack_body, unpack_headers};
+use super::text::cut;
+use std::time::{Duration, Instant};
+
+/// A side stops after this many calls that took too long. The rest count as too long as well.
+const PATIENCE: usize = 3;
+
+fn unreachable<T>(message: String) -> Result<T, Stop> {
+    Err(Stop::Unreachable(message))
+}
+
+fn tail(stderr: &[u8]) -> String {
+    let text = String::from_utf8_lossy(stderr);
+    let lines: Vec<&str> = text.trim().split('\n').collect();
+    let mut out = String::new();
+    for line in lines.iter().skip(lines.len().saturating_sub(4)) {
+        out.push_str("\n  ");
+        out.push_str(&cut(line, 160));
+    }
+    out
+}
+
+/// Whether the program gave an answer of its own, and didn't die or take too long.
+pub fn is_answer(answer: &Json) -> bool {
+    answer.get("crash").is_none() && answer.get("timeout").is_none()
+}
+
+fn calls(project: &Project, side: &Side, cases: &[&Json]) -> Result<Vec<Json>, Stop> {
+    let scratch = project.scratch()?;
+    let name = side.words.join(" ");
+    let mut answers: Vec<Json> = Vec::new();
+    let mut slow = 0usize;
+    while answers.len() < cases.len() {
+        let slow_answer = Json::object().with("timeout", json::number(project.seconds));
+        if slow == PATIENCE {
+            answers.push(slow_answer);
+            continue;
+        }
+        let mut stdin: Vec<u8> = Vec::new();
+        for case in cases.iter().skip(answers.len()) {
+            stdin.extend_from_slice(case.compact().as_bytes());
+            stdin.push(b'\n');
+        }
+        let ended = match run(&project.program(&side.words, &project.env), &stdin, project.seconds, &scratch) {
+            Ok(ended) => ended,
+            Err(why) => return unreachable(why),
+        };
+        let nothing_yet = answers.is_empty();
+        let whole = match ended.stdout.iter().rposition(|b: &u8| *b == b'\n') {
+            Some(at) => ended.stdout.get(..at).unwrap_or(&[]),
+            None => &[],
+        };
+        if !whole.is_empty() {
+            for line in whole.split(|b: &u8| *b == b'\n') {
+                match std::str::from_utf8(line).ok().and_then(|l: &str| json::parse(l)) {
+                    Some(Json::Obj(fields)) => answers.push(Json::Obj(fields)),
+                    _ => {
+                        let line = cut(&String::from_utf8_lossy(line), 80);
+                        return usage(format!("{} wrote a line that is not an answer: {}", name, line));
+                    }
+                }
+            }
+        }
+        if answers.len() > cases.len() {
+            return usage(format!("{} wrote more answers than it got calls", name));
+        }
+        if answers.len() < cases.len() {
+            if ended.timed_out {
+                slow += 1;
+                answers.push(slow_answer);
+            } else if ended.code == 0 {
+                return usage(format!("{} gave {} answers to {} calls", name, answers.len(), cases.len()));
+            } else if nothing_yet && answers.is_empty() && ended.code < 128 {
+                return unreachable(format!("{} ended with {} before its first answer{}", name, ended.code, tail(&ended.stderr)));
+            } else {
+                answers.push(Json::object().with("crash", json::number(ended.code as u64)));
+            }
+        }
+    }
+    Ok(answers)
+}
+
+fn command(project: &Project, side: &Side, case: &Json, scratch: &str) -> Result<Json, Stop> {
+    let mut words = side.words.clone();
+    for arg in case.get("args").map(|a: &Json| a.items()).unwrap_or(&[]) {
+        words.push(String::from(arg.as_str().unwrap_or("")));
+    }
+    let mut env = project.env.clone();
+    for field in case.get("env").map(|e: &Json| e.fields()).unwrap_or(&[]) {
+        env.push((field.0.clone(), String::from(field.1.as_str().unwrap_or(""))));
+    }
+    let stdin = unpack_body(case.get("stdin")).unwrap_or_default();
+    let ended = match run(&project.program(&words, &env), &stdin, project.seconds, scratch) {
+        Ok(ended) => ended,
+        Err(why) => return unreachable(why),
+    };
+    if ended.timed_out {
+        return Ok(Json::object().with("timeout", json::number(project.seconds)));
+    }
+    if ended.code == 70 && ended.stderr.starts_with(b"not ported") {
+        return Ok(Json::object().with("todo", Json::Bool(true)));
+    }
+    Ok(Json::object()
+        .with("code", json::number(ended.code as u64))
+        .with("stdout", pack_body(&ended.stdout))
+        .with("stderr", pack_body(&ended.stderr)))
+}
+
+fn listens(url: &str) -> Result<bool, Stop> {
+    match http::address(url) {
+        Ok((host, port)) => Ok(std::net::TcpStream::connect((host.as_str(), port)).is_ok()),
+        Err(why) => usage(why),
+    }
+}
+
+/// Starts the server of a side, unless it has no program and is running already.
+pub fn up(project: &Project, side: &Side) -> Result<Option<Running>, Stop> {
+    let listening = listens(&side.url)?;
+    if side.words.is_empty() {
+        return if listening { Ok(None) } else { unreachable(format!("nothing answers at {}", side.url)) };
+    }
+    if listening {
+        return unreachable(format!("something else already answers at {}", side.url));
+    }
+    let log = format!("{}/server", project.scratch()?);
+    let mut running = match background(&project.program(&side.words, &project.env), &log) {
+        Ok(running) => running,
+        Err(why) => return unreachable(why),
+    };
+    let began = Instant::now();
+    while !listens(&side.url)? {
+        let gone = running.ended();
+        if gone.is_some() || began.elapsed() > Duration::from_secs(project.seconds) {
+            let errors = std::fs::read(format!("{}.err", log).as_str()).unwrap_or_default();
+            return unreachable(format!("{} does not answer at {}{}", side.words.join(" "), side.url, tail(&errors)));
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    Ok(Some(running))
+}
+
+fn exchange(side: &Side, case: &Json, extra: &Headers) -> Result<Json, Stop> {
+    let mut request = request_of(case);
+    let mut headers: Headers = Vec::new();
+    for entry in unpack_headers(case.get("headers")).iter() {
+        if entry.1 != REDACTED && !extra.iter().any(|e: &(String, String)| e.0 == entry.0) {
+            headers.push(entry.clone());
+        }
+    }
+    for entry in extra.iter() {
+        headers.push(entry.clone());
+    }
+    request.headers = headers;
+    match send(&side.url, &request) {
+        Ok(response) => {
+            if response.status == 501 {
+                return Ok(answer_of(&response).with("todo", Json::Bool(true)));
+            }
+            Ok(answer_of(&response))
+        }
+        Err(failure) if failure.refused => unreachable(failure.message),
+        Err(_) => Ok(Json::object().with("crash", json::number(0))),
+    }
+}
+
+/// One answer for each case, in the same order.
+pub fn answers(project: &Project, side: &Side, cases: &[&Json], extra: &Headers) -> Result<Vec<Json>, Stop> {
+    if project.kind == Kind::Function {
+        return calls(project, side, cases);
+    }
+    let mut out: Vec<Json> = Vec::new();
+    if project.kind == Kind::Command {
+        let scratch = project.scratch()?;
+        let mut slow = 0usize;
+        for &case in cases.iter() {
+            if slow == PATIENCE {
+                out.push(Json::object().with("timeout", json::number(project.seconds)));
+                continue;
+            }
+            let answer = command(project, side, case, &scratch)?;
+            if answer.get("timeout").is_some() {
+                slow += 1;
+            }
+            out.push(answer);
+        }
+        return Ok(out);
+    }
+    let running = up(project, side)?;
+    for &case in cases.iter() {
+        out.push(exchange(side, case, extra)?);
+    }
+    drop(running);
+    Ok(out)
+}
+
+/// The functions that the driver of a project finds, with the types of their parameters.
+pub fn describe(project: &Project) -> Result<Json, Stop> {
+    let mut words = project.original.words.clone();
+    words.push(String::from("--describe"));
+    let ended = match run(&project.program(&words, &project.env), b"", project.seconds, &project.scratch()?) {
+        Ok(ended) => ended,
+        Err(why) => return unreachable(why),
+    };
+    let answer = std::str::from_utf8(&ended.stdout).ok().and_then(|t: &str| json::parse(t));
+    match answer.as_ref().and_then(|a: &Json| a.get("functions")) {
+        Some(functions) if ended.code == 0 => Ok(functions.clone()),
+        _ => unreachable(format!("{} did not list its functions{}", project.original.words.join(" "), tail(&ended.stderr))),
+    }
+}

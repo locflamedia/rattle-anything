@@ -1,6 +1,8 @@
 //! Runs other programs. Rattle's own library can't start one, so this asks libc.
 
 use std::ffi::{c_char, c_int};
+use std::signal::{Signal, Signals};
+use std::sync::atomic::{AtomicI32, Ordering};
 use std::time::{Duration, Instant};
 
 unsafe extern "C" {
@@ -27,17 +29,49 @@ unsafe extern "C" {
     fn posix_spawnattr_setflags(attributes: *mut u64, flags: i16) -> c_int;
     fn posix_spawnattr_setpgroup(attributes: *mut u64, group: c_int) -> c_int;
     fn posix_spawnattr_setsigdefault(attributes: *mut u64, signals: *const u64) -> c_int;
+    fn posix_spawnattr_setsigmask(attributes: *mut u64, signals: *const u64) -> c_int;
     fn waitpid(pid: c_int, status: &mut c_int, options: c_int) -> c_int;
     fn kill(pid: c_int, signal: c_int) -> c_int;
 }
 
 const NEW_GROUP: i16 = 2;
 const DEFAULT_SIGNALS: i16 = 4;
+const SIGNAL_MASK: i16 = 8;
 const SIGPIPE: u64 = 1 << 12;
 const SIGKILL: c_int = 9;
 const NO_WAIT: c_int = 1;
 const READ: c_int = 0;
 const WRITE: c_int = 0o1101;
+
+/// The process groups to stop when this program is stopped.
+static GROUPS: [AtomicI32; 4] = [AtomicI32::new(0), AtomicI32::new(0), AtomicI32::new(0), AtomicI32::new(0)];
+
+fn swap_group(from: i32, to: i32) {
+    for slot in GROUPS.iter() {
+        if slot.compare_exchange(from, to, Ordering::SeqCst, Ordering::SeqCst).is_ok() {
+            return;
+        }
+    }
+}
+
+/// Makes Ctrl-C stop what this program started too. Call it before anything starts a thread.
+pub fn stop_together() {
+    let signals = match Signals::new(&[Signal::Interrupt, Signal::Terminate, Signal::Hangup]) {
+        Ok(signals) => signals,
+        Err(_) => return,
+    };
+    let _ = std::thread::spawn(move || {
+        if let Ok(signal) = signals.wait() {
+            for slot in GROUPS.iter() {
+                let group = slot.load(Ordering::SeqCst);
+                if group != 0 {
+                    let _ = unsafe { kill(-group, SIGKILL) };
+                }
+            }
+            std::process::exit(128 + signal.number() as i32);
+        }
+    });
+}
 
 /// A program, its arguments, and where it runs.
 pub struct Program<'a> {
@@ -103,6 +137,7 @@ fn start(program: &Program, input: &str, output: &str, errors: &str) -> Result<R
     // Both structs are smaller than this in glibc (80 and 336 bytes) and in musl.
     let mut actions = [0u64; 64];
     let mut attributes = [0u64; 64];
+    let none = [0u64; 16];
     let mut signals = [0u64; 16];
     signals[0] = SIGPIPE;
     let mut pid: c_int = 0;
@@ -115,9 +150,10 @@ fn start(program: &Program, input: &str, output: &str, errors: &str) -> Result<R
         failed |= posix_spawn_file_actions_addopen(a, 1, paths[1].as_ptr() as *const c_char, WRITE, 0o600);
         failed |= posix_spawn_file_actions_addopen(a, 2, paths[2].as_ptr() as *const c_char, WRITE, 0o600);
         failed |= posix_spawn_file_actions_addchdir_np(a, folder.as_ptr() as *const c_char);
-        failed |= posix_spawnattr_setflags(b, NEW_GROUP | DEFAULT_SIGNALS);
+        failed |= posix_spawnattr_setflags(b, NEW_GROUP | DEFAULT_SIGNALS | SIGNAL_MASK);
         failed |= posix_spawnattr_setpgroup(b, 0);
         failed |= posix_spawnattr_setsigdefault(b, signals.as_ptr());
+        failed |= posix_spawnattr_setsigmask(b, none.as_ptr());
         if failed == 0 {
             failed = posix_spawnp(
                 &mut pid,
@@ -135,6 +171,7 @@ fn start(program: &Program, input: &str, output: &str, errors: &str) -> Result<R
     if failed != 0 {
         return Err(format!("cannot start {}: {}", name, std::io::Error::from_raw_os_error(failed)));
     }
+    swap_group(0, pid);
     Ok(Running { pid })
 }
 
@@ -156,6 +193,7 @@ impl Running {
                 let _ = kill(-self.pid, SIGKILL);
                 let _ = waitpid(self.pid, &mut status, 0);
             }
+            swap_group(self.pid, 0);
             self.pid = 0;
         }
     }

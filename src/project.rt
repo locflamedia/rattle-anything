@@ -1,6 +1,7 @@
 //! The `.rattle-anything` folder of a project.
 
 use super::json::{self, Json};
+use super::process::Program;
 use super::sha256::sha256;
 
 pub enum Stop {
@@ -12,8 +13,21 @@ pub fn usage<T>(message: String) -> Result<T, Stop> {
     Err(Stop::Usage(message))
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    Function,
+    Command,
+    Server,
+}
+
+/// The original or the port.
+pub struct Side {
+    pub words: Vec<String>,
+    pub url: String,
+}
+
 pub struct Rule {
-    pub route: String,
+    pub unit: String,
     pub path: String,
     pub why: String,
 }
@@ -21,12 +35,20 @@ pub struct Rule {
 pub struct Project {
     pub root: String,
     pub config: Json,
+    pub name: String,
+    pub kind: Kind,
+    pub original: Side,
+    pub port: Side,
+    pub functions: Vec<(String, Vec<String>)>,
+    pub env: Vec<(String, String)>,
+    pub seconds: u64,
+    pub stderr: bool,
     pub headers: Vec<String>,
-    pub routes: Vec<String>,
+    pub units: Vec<String>,
     pub ignore: Vec<Rule>,
 }
 
-fn texts(value: Option<&Json>) -> Vec<String> {
+pub fn texts(value: Option<&Json>) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     if let Some(list) = value {
         for item in list.items() {
@@ -36,38 +58,66 @@ fn texts(value: Option<&Json>) -> Vec<String> {
     out
 }
 
+fn side(config: &Json, key: &str) -> Side {
+    let value = config.get(key);
+    Side { words: texts(value.and_then(|v: &Json| v.get("run"))), url: value.map(|v: &Json| v.text_at("url")).unwrap_or_default() }
+}
+
 impl Project {
     pub fn open(root: &str) -> Result<Project, Stop> {
-        let mut config = Json::object()
-            .with("old", Json::Null)
-            .with("new", json::text("http://127.0.0.1:4260"))
-            .with("headers", Json::Arr(vec![json::text("content-type")]))
-            .with("routes", Json::Arr(Vec::new()))
-            .with("ignore", Json::Arr(Vec::new()));
         let path = format!("{}/.rattle-anything/config.json", root);
-        if let Ok(text) = std::fs::read_to_string(path.as_str()) {
-            match json::parse(&text) {
-                Some(Json::Obj(fields)) => {
-                    for field in fields {
-                        config.set(&field.0, field.1);
-                    }
-                }
-                _ => return usage(format!("{} is not a JSON object", path)),
-            }
-        }
+        let config = match std::fs::read_to_string(path.as_str()) {
+            Ok(text) => match json::parse(&text) {
+                Some(config) => config,
+                None => return usage(format!("{} is not JSON", path)),
+            },
+            Err(_) => return usage(format!("there is no {}: run init first", path)),
+        };
+        Project::from(root, config)
+    }
+
+    pub fn from(root: &str, config: Json) -> Result<Project, Stop> {
+        let kind = match config.text_at("kind").as_str() {
+            "function" => Kind::Function,
+            "command" => Kind::Command,
+            "server" => Kind::Server,
+            other => return usage(format!("kind is function, command or server, not \"{}\"", other)),
+        };
         let mut ignore: Vec<Rule> = Vec::new();
-        if let Some(rules) = config.get("ignore") {
-            for rule in rules.items() {
-                let read = Rule { route: rule.text_at("route"), path: rule.text_at("path"), why: rule.text_at("why") };
-                if read.route.is_empty() || read.path.is_empty() || read.why.is_empty() {
-                    return usage(format!("ignore rule needs route, path and why: {}", rule.compact()));
-                }
-                ignore.push(read);
+        for rule in config.get("ignore").map(|r: &Json| r.items()).unwrap_or(&[]) {
+            let read = Rule { unit: rule.text_at("unit"), path: rule.text_at("path"), why: rule.text_at("why") };
+            if read.unit.is_empty() || read.path.is_empty() || read.why.is_empty() {
+                return usage(format!("an ignore rule needs unit, path and why: {}", rule.compact()));
             }
+            ignore.push(read);
         }
-        let headers = texts(config.get("headers"));
-        let routes = texts(config.get("routes"));
-        Ok(Project { root: String::from(root), config, headers, routes, ignore })
+        let mut functions: Vec<(String, Vec<String>)> = Vec::new();
+        for field in config.get("functions").map(|f: &Json| f.fields()).unwrap_or(&[]) {
+            functions.push((field.0.clone(), texts(Some(&field.1))));
+        }
+        let mut env: Vec<(String, String)> = Vec::new();
+        for field in config.get("env").map(|f: &Json| f.fields()).unwrap_or(&[]) {
+            env.push((field.0.clone(), String::from(field.1.as_str().unwrap_or(""))));
+        }
+        let mut headers = texts(config.get("headers"));
+        if config.get("headers").is_none() {
+            headers.push(String::from("content-type"));
+        }
+        Ok(Project {
+            root: String::from(root),
+            name: config.text_at("name"),
+            kind,
+            original: side(&config, "original"),
+            port: side(&config, "port"),
+            functions,
+            env,
+            seconds: config.get("seconds").and_then(|s: &Json| s.as_u64()).unwrap_or(10),
+            stderr: !matches!(config.get("stderr"), Some(Json::Bool(false))),
+            headers,
+            units: texts(config.get("units")),
+            ignore,
+            config,
+        })
     }
 
     pub fn path(&self, name: &str) -> String {
@@ -78,31 +128,33 @@ impl Project {
         json::parse(&std::fs::read_to_string(self.path(name).as_str()).ok()?)
     }
 
-    pub fn make_folder(&self) -> Result<(), Stop> {
-        let folder = format!("{}/.rattle-anything", self.root);
-        match std::fs::create_dir_all(folder.as_str()) {
-            Ok(()) => Ok(()),
-            Err(error) => usage(format!("cannot make {}: {}", folder, error)),
-        }
-    }
-
     pub fn save(&self, name: &str, value: &Json) -> Result<(), Stop> {
-        self.make_folder()?;
         write(&self.path(name), value.pretty().as_bytes())
     }
 
-    pub fn old(&self, given: Option<&String>, message: &str) -> Result<String, Stop> {
-        if let Some(url) = given {
-            return Ok(url.clone());
-        }
-        match self.config.get("old").and_then(|v: &Json| v.as_str()) {
-            Some(url) => Ok(String::from(url)),
-            None => usage(String::from(message)),
-        }
+    /// The folder for the input and output of what runs.
+    pub fn scratch(&self) -> Result<String, Stop> {
+        let folder = self.path("run");
+        make_folder(&folder)?;
+        Ok(folder)
+    }
+
+    pub fn program<'a>(&'a self, words: &'a [String], env: &'a [(String, String)]) -> Program<'a> {
+        Program { words, env, folder: &self.root }
+    }
+}
+
+pub fn make_folder(folder: &str) -> Result<(), Stop> {
+    match std::fs::create_dir_all(folder) {
+        Ok(()) => Ok(()),
+        Err(error) => usage(format!("cannot make {}: {}", folder, error)),
     }
 }
 
 pub fn write(path: &str, bytes: &[u8]) -> Result<(), Stop> {
+    if let Some((folder, _)) = path.rsplit_once('/') {
+        make_folder(folder)?;
+    }
     match std::fs::write(path, bytes) {
         Ok(()) => Ok(()),
         Err(error) => usage(format!("cannot write {}: {}", path, error)),

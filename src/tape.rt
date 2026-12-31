@@ -1,8 +1,8 @@
-//! The recorded exchanges.
+//! The recorded cases and the original's answers.
 
 use super::http::{Headers, Request, Response};
 use super::json::{self, Json};
-use super::project::{Project, Stop, usage};
+use super::project::{Kind, Project, Stop, usage};
 use super::routes::{NOT_FOUND, route_of};
 use super::sha256::sha256;
 use super::text::{from_base64, to_base64};
@@ -10,19 +10,14 @@ use std::io::Write;
 
 pub const REDACTED: &str = "[redacted]";
 
-pub struct Exchange {
-    pub route: String,
-    pub method: String,
-    pub path: String,
-    pub sent: Headers,
-    pub body: Vec<u8>,
-    pub status: u16,
-    pub headers: Headers,
-    pub answer: Vec<u8>,
+pub struct Entry {
+    pub unit: String,
+    pub case: Json,
+    pub answer: Json,
 }
 
 pub struct Tape {
-    pub exchanges: Vec<Exchange>,
+    pub entries: Vec<Entry>,
     pub sha256: String,
 }
 
@@ -37,36 +32,29 @@ fn is_dropped(name: &str) -> bool {
     )
 }
 
-fn pack_headers(headers: &Headers, keep_secrets: bool) -> Json {
+pub fn pack_headers(headers: &Headers) -> Json {
     let mut out = Json::object();
     for entry in headers.iter() {
-        if is_dropped(&entry.0) {
-            continue;
-        }
-        let value = if is_secret(&entry.0) && !keep_secrets {
-            String::from(REDACTED)
-        } else {
-            match out.get(&entry.0).and_then(|v: &Json| v.as_str()) {
+        if !is_dropped(&entry.0) {
+            let value = match out.get(&entry.0).and_then(|v: &Json| v.as_str()) {
                 Some(before) => format!("{}, {}", before, entry.1),
                 None => entry.1.clone(),
-            }
-        };
-        out.set(&entry.0, Json::Str(value));
-    }
-    out
-}
-
-fn unpack_headers(value: Option<&Json>) -> Headers {
-    let mut out: Headers = Vec::new();
-    if let Some(Json::Obj(fields)) = value {
-        for field in fields.iter() {
-            out.push((field.0.clone(), String::from(field.1.as_str().unwrap_or(""))));
+            };
+            out.set(&entry.0, Json::Str(value));
         }
     }
     out
 }
 
-fn pack_body(body: &[u8]) -> Json {
+pub fn unpack_headers(value: Option<&Json>) -> Headers {
+    let mut out: Headers = Vec::new();
+    for field in value.map(|v: &Json| v.fields()).unwrap_or(&[]) {
+        out.push((field.0.to_ascii_lowercase(), String::from(field.1.as_str().unwrap_or(""))));
+    }
+    out
+}
+
+pub fn pack_body(body: &[u8]) -> Json {
     if body.is_empty() {
         return Json::Null;
     }
@@ -76,60 +64,162 @@ fn pack_body(body: &[u8]) -> Json {
     }
 }
 
-fn unpack_body(value: Option<&Json>) -> Option<Vec<u8>> {
+/// `None` for a body that is none of the forms in docs/contract.md.
+pub fn unpack_body(value: Option<&Json>) -> Option<Vec<u8>> {
     match value {
         None | Some(Json::Null) => Some(Vec::new()),
-        Some(body) => {
-            if let Some(text) = body.get("text").and_then(|v: &Json| v.as_str()) {
-                return Some(Vec::from(text.as_bytes()));
+        Some(Json::Str(text)) => Some(Vec::from(text.as_bytes())),
+        Some(body) => match body.get("text").and_then(|v: &Json| v.as_str()) {
+            Some(text) => Some(Vec::from(text.as_bytes())),
+            None => from_base64(body.get("base64").and_then(|v: &Json| v.as_str())?),
+        },
+    }
+}
+
+pub fn request_of(case: &Json) -> Request {
+    Request {
+        method: case.text_at("method"),
+        path: case.text_at("path"),
+        headers: unpack_headers(case.get("headers")),
+        body: unpack_body(case.get("body")).unwrap_or_default(),
+    }
+}
+
+pub fn case_of(request: &Request) -> Json {
+    Json::object()
+        .with("method", json::text(&request.method))
+        .with("path", json::text(&request.path))
+        .with("headers", pack_headers(&request.headers))
+        .with("body", pack_body(&request.body))
+}
+
+pub fn answer_of(response: &Response) -> Json {
+    Json::object()
+        .with("status", json::number(response.status as u64))
+        .with("headers", pack_headers(&response.headers))
+        .with("body", pack_body(&response.body))
+}
+
+/// A line of a file of cases in the one form that the tape has.
+fn normal(project: &Project, line: &str) -> Option<Json> {
+    let value = json::parse(line)?;
+    let case = value.get("case").cloned().unwrap_or(value);
+    let mut out = Json::object();
+    match project.kind {
+        Kind::Function => {
+            out.set("fn", json::text(case.get("fn")?.as_str()?));
+            out.set("args", Json::Arr(Vec::from(case.get("args")?.items())));
+        }
+        Kind::Command => {
+            let mut args: Vec<Json> = Vec::new();
+            for arg in case.get("args").map(|a: &Json| a.items()).unwrap_or(&[]) {
+                args.push(json::text(arg.as_str()?));
             }
-            from_base64(body.get("base64").and_then(|v: &Json| v.as_str())?)
+            out.set("args", Json::Arr(args));
+            out.set("stdin", pack_body(&unpack_body(case.get("stdin"))?));
+            if let Some(env) = case.get("env") {
+                out.set("env", env.clone());
+            }
+        }
+        Kind::Server => {
+            let mut request = request_of(&case);
+            let _ = case.get("path")?.as_str()?;
+            if request.method.is_empty() {
+                request.method = String::from("GET");
+            }
+            if let Some(body) = case.get("json") {
+                request.body = body.compact().into_bytes();
+                if super::http::header(&request.headers, "content-type").is_none() {
+                    request.headers.push((String::from("content-type"), String::from("application/json")));
+                }
+            } else {
+                let _ = unpack_body(case.get("body"))?;
+            }
+            out = case_of(&request);
+        }
+    }
+    Some(out)
+}
+
+pub fn read_cases(project: &Project, file: &str) -> Result<Vec<Json>, Stop> {
+    let text = match std::fs::read_to_string(file) {
+        Ok(text) => text,
+        Err(error) => return usage(format!("cannot read {}: {}", file, error)),
+    };
+    let mut cases: Vec<Json> = Vec::new();
+    for (i, line) in text.split('\n').enumerate() {
+        if line.trim().is_empty() {
+            continue;
+        }
+        match normal(project, line) {
+            Some(case) => cases.push(case),
+            None => return usage(format!("line {} of {} is not a case: {}", i + 1, file, line)),
+        }
+    }
+    Ok(cases)
+}
+
+pub fn unit_of(project: &Project, case: &Json) -> String {
+    match project.kind {
+        Kind::Function => case.text_at("fn"),
+        Kind::Server => route_of(&case.text_at("method"), &case.text_at("path"), &project.units),
+        Kind::Command => {
+            let mut unit = project.name.clone();
+            for arg in case.get("args").map(|a: &Json| a.items()).unwrap_or(&[]) {
+                let arg = arg.as_str().unwrap_or("");
+                if arg == "--" {
+                    break;
+                }
+                if arg.len() > 1 && arg.starts_with('-') {
+                    unit.push(' ');
+                    unit.push_str(match arg.split_once('=') {
+                        Some((flag, _)) => flag,
+                        None => arg,
+                    });
+                }
+            }
+            unit
         }
     }
 }
 
+fn hide_secrets(value: &Json) -> Json {
+    let mut out = value.clone();
+    let mut headers = Json::object();
+    for field in value.get("headers").map(|h: &Json| h.fields()).unwrap_or(&[]) {
+        headers.set(&field.0, if is_secret(&field.0) { json::text(REDACTED) } else { field.1.clone() });
+    }
+    out.set("headers", headers);
+    out
+}
+
 pub struct Recorder {
     path: String,
-    routes: Vec<String>,
+    units: Vec<String>,
     keep_secrets: bool,
     count: usize,
 }
 
 impl Recorder {
     pub fn open(project: &Project, keep_secrets: bool, fresh: bool) -> Result<Recorder, Stop> {
-        project.make_folder()?;
+        let path = project.path("tape.jsonl");
         let count = if fresh {
-            super::project::write(&project.path("tape.jsonl"), b"")?;
+            super::project::write(&path, b"")?;
             0
         } else {
-            read(project)?.exchanges.len()
+            read(project)?.entries.len()
         };
-        Ok(Recorder { path: project.path("tape.jsonl"), routes: project.routes.clone(), keep_secrets, count })
+        Ok(Recorder { path, units: project.units.clone(), keep_secrets, count })
     }
 
-    /// Appends an exchange and gives its number and route.
-    pub fn add(&mut self, request: &Request, response: &Response) -> Result<(String, String), String> {
+    pub fn add(&mut self, unit: &str, case: &Json, answer: &Json) -> Result<(), Stop> {
         self.count += 1;
-        let id = format!("{:04}", self.count);
-        let route = route_of(&request.method, &request.path, &self.routes);
+        let hide = !self.keep_secrets && case.get("headers").is_some();
         let line = Json::object()
-            .with("id", json::text(&id))
-            .with("route", json::text(&route))
-            .with(
-                "request",
-                Json::object()
-                    .with("method", json::text(&request.method))
-                    .with("path", json::text(&request.path))
-                    .with("headers", pack_headers(&request.headers, self.keep_secrets))
-                    .with("body", pack_body(&request.body)),
-            )
-            .with(
-                "response",
-                Json::object()
-                    .with("status", json::number(response.status as u64))
-                    .with("headers", pack_headers(&response.headers, self.keep_secrets))
-                    .with("body", pack_body(&response.body)),
-            );
+            .with("id", json::text(&format!("{:04}", self.count)))
+            .with("unit", json::text(unit))
+            .with("case", if hide { hide_secrets(case) } else { case.clone() })
+            .with("answer", if hide { hide_secrets(answer) } else { answer.clone() });
         let mut bytes = line.compact().into_bytes();
         bytes.push(b'\n');
         let written = std::fs::OpenOptions::new()
@@ -138,57 +228,49 @@ impl Recorder {
             .open(self.path.as_str())
             .and_then(|mut file| file.write_all(&bytes));
         match written {
-            Ok(()) => Ok((id, route)),
-            Err(error) => Err(format!("cannot write {}: {}", self.path, error)),
+            Ok(()) => Ok(()),
+            Err(error) => usage(format!("cannot write {}: {}", self.path, error)),
         }
+    }
+
+    pub fn exchange(&mut self, request: &Request, response: &Response) -> Result<String, Stop> {
+        let unit = route_of(&request.method, &request.path, &self.units);
+        self.add(&unit, &case_of(request), &answer_of(response))?;
+        Ok(unit)
     }
 }
 
-fn exchange(line: &str) -> Option<Exchange> {
-    let value = json::parse(line)?;
-    let request = value.get("request")?;
-    let response = value.get("response")?;
-    Some(Exchange {
-        route: value.text_at("route"),
-        method: request.text_at("method"),
-        path: request.text_at("path"),
-        sent: unpack_headers(request.get("headers")),
-        body: unpack_body(request.get("body"))?,
-        status: u16::try_from(response.get("status")?.as_u64()?).ok()?,
-        headers: unpack_headers(response.get("headers")),
-        answer: unpack_body(response.get("body"))?,
-    })
-}
-
 pub fn read(project: &Project) -> Result<Tape, Stop> {
-    let raw = match std::fs::read(project.path("tape.jsonl").as_str()) {
-        Ok(raw) => raw,
-        Err(_) => return Ok(Tape { exchanges: Vec::new(), sha256: String::new() }),
-    };
+    let raw = std::fs::read(project.path("tape.jsonl").as_str()).unwrap_or_default();
     let text = match std::str::from_utf8(&raw) {
         Ok(text) => text,
         Err(_) => return usage(String::from("the tape is not UTF-8")),
     };
-    let mut exchanges: Vec<Exchange> = Vec::new();
+    let mut entries: Vec<Entry> = Vec::new();
     for (i, line) in text.split('\n').enumerate() {
         if line.is_empty() {
             continue;
         }
-        match exchange(line) {
-            Some(exchange) => exchanges.push(exchange),
+        let read = json::parse(line).and_then(|v: Json| {
+            Some(Entry { unit: v.text_at("unit"), case: v.get("case")?.clone(), answer: v.get("answer")?.clone() })
+        });
+        match read {
+            Some(entry) => entries.push(entry),
             None => return usage(format!("line {} of the tape can't be read", i + 1)),
         }
     }
-    let mut answered: Vec<String> = Vec::new();
-    for e in exchanges.iter() {
-        if e.status != 404 && !answered.contains(&e.route) {
-            answered.push(e.route.clone());
+    if project.kind == Kind::Server {
+        let mut answered: Vec<String> = Vec::new();
+        for e in entries.iter() {
+            if e.answer.number_at("status") != 404 && !answered.contains(&e.unit) {
+                answered.push(e.unit.clone());
+            }
+        }
+        for e in entries.iter_mut() {
+            if !answered.contains(&e.unit) {
+                e.unit = String::from(NOT_FOUND);
+            }
         }
     }
-    for e in exchanges.iter_mut() {
-        if !answered.contains(&e.route) {
-            e.route = String::from(NOT_FOUND);
-        }
-    }
-    Ok(Tape { exchanges, sha256: sha256(&raw) })
+    Ok(Tape { entries, sha256: sha256(&raw) })
 }

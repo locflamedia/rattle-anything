@@ -1,0 +1,319 @@
+//! Programs that call the original's functions, one for each language. They follow the driver protocol of docs/contract.md.
+
+/// The file of a driver, what runs it, and its text.
+pub struct Driver {
+    pub file: &'static str,
+    pub runtime: &'static str,
+    pub text: &'static str,
+}
+
+pub fn driver_for(file: &str) -> Option<Driver> {
+    let (_, extension) = file.rsplit_once('.')?;
+    match extension {
+        "py" => Some(PYTHON),
+        "js" | "mjs" | "cjs" | "ts" | "mts" => Some(Driver { file: "driver.mjs", runtime: "node", text: JAVASCRIPT }),
+        "php" => Some(Driver { file: "driver.php", runtime: "php", text: PHP }),
+        "rb" => Some(Driver { file: "driver.rb", runtime: "ruby", text: RUBY }),
+        _ => None,
+    }
+}
+
+pub const PYTHON: Driver = Driver { file: "driver.py", runtime: "python3", text: PYTHON_TEXT };
+
+const PYTHON_TEXT: &str = r##"import base64, contextlib, importlib, importlib.util, inspect, io, json, math, os, sys
+
+sys.dont_write_bytecode = True
+
+
+def load(name):
+    if not name.endswith(".py"):
+        return importlib.import_module(name)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(name)))
+    spec = importlib.util.spec_from_file_location(os.path.basename(name)[:-3], name)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def encode(value):
+    if value is None or isinstance(value, bool):
+        return value
+    if isinstance(value, int):
+        return int(value)
+    if isinstance(value, float):
+        return float(value) if math.isfinite(value) else {"$float": str(float(value))}
+    if isinstance(value, str):
+        try:
+            value.encode()
+            return str(value)
+        except UnicodeEncodeError:
+            return {"$repr": repr(value)}
+    if isinstance(value, (bytes, bytearray)):
+        return {"$bytes": base64.b64encode(value).decode()}
+    if isinstance(value, (list, tuple)):
+        return [encode(item) for item in value]
+    if isinstance(value, dict):
+        return {str(key): encode(item) for key, item in value.items()}
+    return {"$repr": repr(value)}
+
+
+def decode(value):
+    if isinstance(value, list):
+        return [decode(item) for item in value]
+    if isinstance(value, dict):
+        if list(value) == ["$float"]:
+            return float(value["$float"])
+        if list(value) == ["$bytes"]:
+            return base64.b64decode(value["$bytes"])
+        return {key: decode(item) for key, item in value.items()}
+    return value
+
+
+def type_name(annotation):
+    if isinstance(annotation, str):
+        annotation = {"bool": bool, "int": int, "float": float, "str": str}.get(annotation)
+    if annotation in (bool, int, float, str):
+        return annotation.__name__
+    origin, args = getattr(annotation, "__origin__", None), getattr(annotation, "__args__", ())
+    if origin is list and args:
+        return "list " + type_name(args[0])
+    if len(args) == 2 and args[1] is type(None):
+        return type_name(args[0]) + "?"
+    return "any"
+
+
+def describe(module):
+    functions = {}
+    for name, function in vars(module).items():
+        if name.startswith("_") or not inspect.isfunction(function) or function.__module__ != module.__name__:
+            continue
+        parameters = inspect.signature(function).parameters.values()
+        named = [p for p in parameters if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)]
+        functions[name] = [type_name(p.annotation) for p in named]
+    return {"functions": functions}
+
+
+def answer(module, case):
+    printed = io.StringIO()
+    with contextlib.redirect_stdout(printed):
+        try:
+            result = {"ok": encode(getattr(module, case["fn"])(*decode(case["args"])))}
+        except (Exception, SystemExit) as error:
+            result = {"error": f"{type(error).__name__}: {error}"}
+    if printed.getvalue():
+        result["printed"] = printed.getvalue()
+    return result
+
+
+with contextlib.redirect_stdout(io.StringIO()):
+    module = load(sys.argv[1])
+if sys.argv[2:] == ["--describe"]:
+    print(json.dumps(describe(module)))
+else:
+    for line in sys.stdin:
+        print(json.dumps(answer(module, json.loads(line))), flush=True)
+"##;
+
+const JAVASCRIPT: &str = r##"import { readFileSync, writeSync } from "node:fs";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+let printed = "";
+process.stdout.write = (chunk) => {
+  printed += chunk;
+  return true;
+};
+
+const loaded = await import(pathToFileURL(resolve(process.argv[2])).href);
+const all = { ...loaded };
+const main = loaded.default;
+if (main && typeof main === "object") Object.assign(all, main);
+if (typeof main === "function") all[main.name || "default"] = main;
+
+function encode(value) {
+  if (value === undefined) return '{"$undefined":true}';
+  if (typeof value === "bigint") return String(value);
+  if (typeof value === "number") {
+    if (Number.isNaN(value)) return '{"$float":"nan"}';
+    if (!Number.isFinite(value)) return value > 0 ? '{"$float":"inf"}' : '{"$float":"-inf"}';
+    return Object.is(value, -0) ? "-0.0" : String(value);
+  }
+  if (typeof value === "function" || typeof value === "symbol") return `{"$repr":${JSON.stringify(String(value))}}`;
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (value instanceof Uint8Array) return `{"$bytes":"${Buffer.from(value).toString("base64")}"}`;
+  if (value instanceof Date) return `{"$date":${JSON.stringify(Number.isNaN(+value) ? "invalid" : value.toISOString())}}`;
+  if (value instanceof Set) return encode([...value]);
+  if (value instanceof Map) return encode(Object.fromEntries(value));
+  if (Array.isArray(value)) return `[${Array.from(value, encode).join(",")}]`;
+  return `{${Object.entries(value).map(([key, item]) => `${JSON.stringify(key)}:${encode(item)}`).join(",")}}`;
+}
+
+function decode(value) {
+  if (Array.isArray(value)) return value.map(decode);
+  if (value === null || typeof value !== "object") return value;
+  if ("$float" in value) return { nan: NaN, inf: Infinity, "-inf": -Infinity }[value.$float];
+  if ("$bytes" in value) return new Uint8Array(Buffer.from(value.$bytes, "base64"));
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, decode(item)]));
+}
+
+if (process.argv[3] === "--describe") {
+  const functions = {};
+  for (const [name, value] of Object.entries(all)) {
+    if (typeof value === "function" && name !== "default") functions[name] = Array(value.length).fill("any");
+  }
+  writeSync(1, `${JSON.stringify({ functions })}\n`);
+} else {
+  for (const line of readFileSync(0, "utf8").split("\n")) {
+    if (!line) continue;
+    const { fn, args } = JSON.parse(line);
+    printed = "";
+    let result;
+    try {
+      result = `"ok":${encode(await all[fn](...decode(args)))}`;
+    } catch (error) {
+      result = `"error":${JSON.stringify(error instanceof Error ? `${error.name}: ${error.message}` : String(error))}`;
+    }
+    writeSync(1, `{${result}${printed ? `,"printed":${JSON.stringify(printed)}` : ""}}\n`);
+  }
+}
+process.exit(0);
+"##;
+
+const PHP: &str = r##"<?php
+ini_set('display_errors', 'stderr');
+$before = get_defined_functions()['user'];
+ob_start();
+require_once $argv[1];
+ob_end_clean();
+
+function rattle_anything_encode($value) {
+    if (is_float($value) && !is_finite($value)) {
+        return ['$float' => is_nan($value) ? 'nan' : ($value > 0 ? 'inf' : '-inf')];
+    }
+    if (is_string($value) && !preg_match('//u', $value)) {
+        return ['$bytes' => base64_encode($value)];
+    }
+    if (is_array($value)) {
+        $all = array_map('rattle_anything_encode', $value);
+        return array_is_list($value) ? $all : (object) $all;
+    }
+    if (is_object($value)) {
+        return ['$repr' => get_class($value) . ' ' . json_encode($value)];
+    }
+    return $value;
+}
+
+function rattle_anything_decode($value) {
+    if (!is_array($value)) {
+        return $value;
+    }
+    if (array_keys($value) === ['$float']) {
+        return ['nan' => NAN, 'inf' => INF, '-inf' => -INF][$value['$float']];
+    }
+    if (array_keys($value) === ['$bytes']) {
+        return base64_decode($value['$bytes']);
+    }
+    return array_map('rattle_anything_decode', $value);
+}
+
+function rattle_anything_write($value) {
+    $flags = JSON_PRESERVE_ZERO_FRACTION | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR;
+    fwrite(STDOUT, json_encode($value, $flags) . "\n");
+}
+
+if (($argv[2] ?? '') === '--describe') {
+    $types = ['int' => 'int', 'float' => 'float', 'string' => 'str', 'bool' => 'bool', 'array' => 'list any'];
+    $functions = [];
+    foreach (array_diff(get_defined_functions()['user'], $before) as $name) {
+        $function = new ReflectionFunction($name);
+        if (str_starts_with($name, 'rattle_anything_') || str_starts_with($name, '_') || $function->getFileName() !== realpath($argv[1])) {
+            continue;
+        }
+        $functions[$function->getName()] = array_map(function ($parameter) use ($types) {
+            $type = $parameter->getType();
+            if (!$type instanceof ReflectionNamedType || !isset($types[$type->getName()])) {
+                return 'any';
+            }
+            return $types[$type->getName()] . ($type->allowsNull() ? '?' : '');
+        }, $function->getParameters());
+    }
+    rattle_anything_write(['functions' => (object) $functions]);
+    exit;
+}
+while (($line = fgets(STDIN)) !== false) {
+    $case = json_decode($line, true);
+    ob_start();
+    try {
+        $result = ['ok' => rattle_anything_encode($case['fn'](...array_map('rattle_anything_decode', $case['args'])))];
+    } catch (Throwable $error) {
+        $result = ['error' => get_class($error) . ': ' . $error->getMessage()];
+    }
+    $printed = ob_get_clean();
+    if ($printed !== '') {
+        $result['printed'] = $printed;
+    }
+    rattle_anything_write($result);
+}
+"##;
+
+const RUBY: &str = r##"require "json"
+require "stringio"
+
+before = Object.private_instance_methods(false)
+out = $stdout
+$stdout = StringIO.new
+require File.expand_path(ARGV[0])
+names = (Object.private_instance_methods(false) - before).reject { |name| name.to_s.start_with?("_") }
+
+encode = lambda do |value|
+  case value
+  when nil, true, false, Integer then value
+  when Float
+    if value.finite? then value else { "$float" => value.nan? ? "nan" : (value > 0 ? "inf" : "-inf") } end
+  when Symbol then { "$symbol" => value.to_s }
+  when String
+    text = value.dup.force_encoding("UTF-8")
+    text.valid_encoding? ? text : { "$bytes" => [value].pack("m0") }
+  when Array then value.map(&encode)
+  when Hash then value.to_h { |key, item| [key.to_s, encode.(item)] }
+  else { "$repr" => value.inspect }
+  end
+end
+
+decode = lambda do |value|
+  case value
+  when Array then value.map(&decode)
+  when Hash
+    if value.keys == ["$float"]
+      { "nan" => Float::NAN, "inf" => Float::INFINITY, "-inf" => -Float::INFINITY }[value["$float"]]
+    elsif value.keys == ["$bytes"]
+      value["$bytes"].unpack1("m0")
+    else
+      value.transform_values(&decode)
+    end
+  else value
+  end
+end
+
+if ARGV[1] == "--describe"
+  functions = names.to_h do |name|
+    named = Object.instance_method(name).parameters.count { |kind, _| %i[req opt].include?(kind) }
+    [name, ["any"] * named]
+  end
+  out.puts JSON.generate({ "functions" => functions })
+else
+  STDIN.each_line do |line|
+    call = JSON.parse(line)
+    $stdout = StringIO.new
+    begin
+      result = { "ok" => encode.(Object.new.send(call["fn"], *decode.(call["args"]))) }
+    rescue StandardError, NotImplementedError => error
+      result = { "error" => "#{error.class}: #{error.message}" }
+    end
+    result["printed"] = $stdout.string unless $stdout.string.empty?
+    out.puts JSON.generate(result)
+    out.flush
+  end
+end
+"##;
