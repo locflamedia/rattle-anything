@@ -1,0 +1,134 @@
+{
+  "tapeSha256": "150c8bffd9d0815910146bf049125fa006d5750564690db7d34cfd7e2f45fe78",
+  "at": "2026-12-31T09:33:16Z",
+  "units": [
+    {
+      "unit": "wc",
+      "recorded": 24,
+      "matched": 24,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 153
+    },
+    {
+      "unit": "wc -l",
+      "recorded": 13,
+      "matched": 13,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 83
+    },
+    {
+      "unit": "wc -w",
+      "recorded": 12,
+      "matched": 12,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 69
+    },
+    {
+      "unit": "wc -c",
+      "recorded": 12,
+      "matched": 12,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 82
+    },
+    {
+      "unit": "wc -lw",
+      "recorded": 1,
+      "matched": 1,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 7
+    },
+    {
+      "unit": "wc -lc",
+      "recorded": 1,
+      "matched": 1,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 5
+    },
+    {
+      "unit": "wc -wc",
+      "recorded": 1,
+      "matched": 1,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 5
+    },
+    {
+      "unit": "wc -lwc",
+      "recorded": 1,
+      "matched": 1,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 2
+    },
+    {
+      "unit": "wc -c -l",
+      "recorded": 1,
+      "matched": 1,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 2
+    },
+    {
+      "unit": "wc --lines",
+      "recorded": 1,
+      "matched": 1,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 7
+    },
+    {
+      "unit": "wc --words",
+      "recorded": 1,
+      "matched": 1,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 6
+    },
+    {
+      "unit": "wc --bytes",
+      "recorded": 1,
+      "matched": 1,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 6
+    },
+    {
+      "unit": "wc -l -l",
+      "recorded": 1,
+      "matched": 1,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 9
+    },
+    {
+      "unit": "wc -x",
+      "recorded": 1,
+      "matched": 1,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 5
+    },
+    {
+      "unit": "wc -lx",
+      "recorded": 1,
+      "matched": 1,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 5
+    },
+    {
+      "unit": "wc --nope",
+      "recorded": 1,
+      "matched": 1,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 2
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "tapeSha256": "03c041e71266ffaff9b3072bab5d390a74d1cc030802b2fe9ea9ef90a7323a51",
+  "at": "2026-12-31T09:33:15Z",
+  "units": [
+    {
+      "unit": "isleap",
+      "recorded": 115,
+      "matched": 115,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 305
+    },
+    {
+      "unit": "monthrange",
+      "recorded": 217,
+      "matched": 217,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 497
+    },
+    {
+      "unit": "weekday",
+      "recorded": 210,
+      "matched": 210,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 500
+    },
+    {
+      "unit": "leapdays",
+      "recorded": 172,
+      "matched": 172,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 495
+    }
+  ]
+}

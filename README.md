@@ -26,14 +26,12 @@ in Rattle itself.
 
 ## Try it
 
-You need x86-64 Linux with AVX2, because that is the only place where Rattle runs. Build the tool from a clone. The first
-script downloads a compiler and checks its SHA-256.
+Rattle runs on x86-64 Linux with AVX2, and so does this tool.
 
 ```sh
-git clone https://github.com/locflamedia/rattle-anything && cd rattle-anything
-src/template/common/rattle/toolchain /tmp/toolchain
-TOOLCHAIN=/tmp/toolchain ./build
-export PATH=$PWD/out:$PATH
+curl -fsSLO https://github.com/locflamedia/rattle-anything/releases/download/v0.1.0/rattle-anything-x86_64-linux
+curl -fsSL https://github.com/locflamedia/rattle-anything/releases/download/v0.1.0/SHA256SUMS | sha256sum --check
+install -D rattle-anything-x86_64-linux ~/.local/bin/rattle-anything
 ```
 
 Then go to your own project. Pick the line that fits:
@@ -44,25 +42,56 @@ rattle-anything init command -- python3 slug.py
 rattle-anything init server --url http://127.0.0.1:8000 -- php -S 127.0.0.1:8000 index.php
 ```
 
-This writes a Rattle project in `rattle/`, with a stub for each function. The rest is the same for all three:
+This writes a Rattle project in `rattle/`, with a stub for each function, and a workflow that proves, builds and checks it on
+GitHub. The rest is the same for all three:
 
 ```sh
 rattle-anything record     # run the original, keep its answers on a tape
 rattle-anything settle     # what changes by itself, such as a clock?
-TOOLCHAIN=/tmp/toolchain rattle/build
+rattle/toolchain /tmp/toolchain                # once: a Rattle compiler, checked against its SHA-256
+TOOLCHAIN=/tmp/toolchain rattle/build          # after each change of your port
 rattle-anything check      # run the tape on the port
 rattle-anything try        # new cases, on both
 rattle-anything status
 ```
 
-`check` names the unit, the place and the case:
+## What it found in our own ports
+
+These are the first versions of the ports in [examples](examples), and what the tool said about them.
+
+**Python's `calendar`.** The rule for leap years was proved at the first try. `leapdays`, which uses the same rule, was wrong:
+Rattle rounds a division towards zero, and Python rounds it down.
 
 ```text
-GET /shipping  $.fee
-  expected 3500
-  got      3501
-  GET /shipping?grams=2001, and 3 more cases
+leapdays  $
+  expected 194
+  got      193
+  leapdays(-401, 400), and 48 more cases
 ```
+
+**GNU `wc`.** The port took every byte that isn't a space as part of a word. In the C locale, `wc` starts a word only at a
+printable ASCII character.
+
+```text
+wc  stdout line 1
+  expected " 2  2 31"
+  got      " 2  4 31"
+  wc <<< "Đường Láng\n日本語 😀\n", and 2 more cases
+```
+
+**A shop in PHP.** A discount was proved to add up: for every total and percentage, `off + pay = total`. It still gave a wrong answer
+to a request with `total` twice in its JSON. PHP keeps the last one, and the port's JSON library found the first. The sum was
+right, for the wrong order.
+
+After the fixes:
+
+| Example | Original | On the tape | New cases from `try` | Proved |
+|---|---|---:|---:|---|
+| [calendar-python](examples/calendar-python) | 4 functions of CPython 3.12 | 714 / 714 | 1,797 / 1,797 | `isleap`, days of a month |
+| [wc](examples/wc) | GNU coreutils 9.4 | 73 / 73 | 448 / 448 | nothing |
+| [shop-php](examples/shop-php) | 6 HTTP endpoints | 86 / 86 | not for servers | price, discount, shipping |
+
+[The workflow](.github/workflows/example.yml) runs all of this on every change.
 
 ## What it can check
 
@@ -87,14 +116,17 @@ nothing, whatever they are written in.
 
 If the tape or the rules change, these go back until you check or prove again.
 
-A proof and a match are different things, and the tool never adds them up. The first port of
-[the example shop](examples/shop-php) had a proved discount: for every total and percentage, `off + pay = total`. It still gave
-a wrong answer to one recorded request, which had `total` twice in its JSON. PHP keeps the last one, and the port's JSON library
-found the first. The sum was right, for the wrong order.
+A proof and a match are different things, and the tool never adds them up. `monthrange` is proved for the number of days in a
+month, and only compared for the weekday that it starts on. `status` says which contract stands behind a unit.
 
 <p align="center"><img src="examples/shop-php/rattle.svg" width="760" alt="The example shop: seven units, three of them proved"></p>
 
-The figure is drawn by `rattle-anything status --svg`.
+`rattle-anything status --svg` draws this for your port. Each unit is a segment of the rattle.
+
+## With a coding agent
+
+[skills/rattle-anything/SKILL.md](skills/rattle-anything/SKILL.md) tells an agent how to port with this tool, and what it must not do
+to get a pass. For Claude Code, copy the folder to `.claude/skills/`. For another agent, point it at the file.
 
 ## What nobody proves
 
@@ -106,8 +138,8 @@ The figure is drawn by `rattle-anything status --svg`.
 - Files, databases and mail that the original touches. `check` compares answers. A server that writes needs a test copy.
 
 The part of this tool that calls two answers equal, or a unit matching or proved, is [a small crate](verdict/src/lib.rt) with
-contracts of its own. The rest of the tool is tested, not proved. The example workflow also plants mistakes, one of them in that
-crate, and fails unless Rattle refuses them all.
+contracts of its own. The rest of the tool is tested, not proved. The example workflow also plants four mistakes, one of them in
+that crate, and fails unless Rattle refuses them all.
 
 ## Your data
 
@@ -123,7 +155,7 @@ by OMNET Systems. Others who port to Rattle: [fatihuzuntas/rattle-anything](http
 
 ## More
 
-[Formats and rules](docs/contract.md) · [Example](examples/shop-php) · [Brand kit](docs/brand) · [Contributing](CONTRIBUTING.md) ·
+[Formats and rules](docs/contract.md) · [Examples](examples) · [Brand kit](docs/brand) · [Contributing](CONTRIBUTING.md) ·
 [Security](SECURITY.md)
 
 Code under [MIT](LICENSE), brand kit under CC BY 4.0, other people's work in [NOTICE](NOTICE). Your port is yours.

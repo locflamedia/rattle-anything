@@ -1,0 +1,714 @@
+{"id":"0001","unit":"isleap","case":{"fn":"isleap","args":[-401]},"answer":{"ok":false}}
+{"id":"0002","unit":"monthrange","case":{"fn":"monthrange","args":[-401,1]},"answer":{"ok":[4,31]}}
+{"id":"0003","unit":"monthrange","case":{"fn":"monthrange","args":[-401,2]},"answer":{"ok":[0,28]}}
+{"id":"0004","unit":"monthrange","case":{"fn":"monthrange","args":[-401,12]},"answer":{"ok":[2,31]}}
+{"id":"0005","unit":"isleap","case":{"fn":"isleap","args":[-400]},"answer":{"ok":true}}
+{"id":"0006","unit":"monthrange","case":{"fn":"monthrange","args":[-400,1]},"answer":{"ok":[5,31]}}
+{"id":"0007","unit":"monthrange","case":{"fn":"monthrange","args":[-400,2]},"answer":{"ok":[1,29]}}
+{"id":"0008","unit":"monthrange","case":{"fn":"monthrange","args":[-400,12]},"answer":{"ok":[4,31]}}
+{"id":"0009","unit":"isleap","case":{"fn":"isleap","args":[-100]},"answer":{"ok":false}}
+{"id":"0010","unit":"monthrange","case":{"fn":"monthrange","args":[-100,1]},"answer":{"ok":[0,31]}}
+{"id":"0011","unit":"monthrange","case":{"fn":"monthrange","args":[-100,2]},"answer":{"ok":[3,28]}}
+{"id":"0012","unit":"monthrange","case":{"fn":"monthrange","args":[-100,12]},"answer":{"ok":[5,31]}}
+{"id":"0013","unit":"isleap","case":{"fn":"isleap","args":[-4]},"answer":{"ok":true}}
+{"id":"0014","unit":"monthrange","case":{"fn":"monthrange","args":[-4,1]},"answer":{"ok":[0,31]}}
+{"id":"0015","unit":"monthrange","case":{"fn":"monthrange","args":[-4,2]},"answer":{"ok":[3,29]}}
+{"id":"0016","unit":"monthrange","case":{"fn":"monthrange","args":[-4,12]},"answer":{"ok":[6,31]}}
+{"id":"0017","unit":"isleap","case":{"fn":"isleap","args":[-1]},"answer":{"ok":false}}
+{"id":"0018","unit":"monthrange","case":{"fn":"monthrange","args":[-1,1]},"answer":{"ok":[4,31]}}
+{"id":"0019","unit":"monthrange","case":{"fn":"monthrange","args":[-1,2]},"answer":{"ok":[0,28]}}
+{"id":"0020","unit":"monthrange","case":{"fn":"monthrange","args":[-1,12]},"answer":{"ok":[2,31]}}
+{"id":"0021","unit":"isleap","case":{"fn":"isleap","args":[0]},"answer":{"ok":true}}
+{"id":"0022","unit":"monthrange","case":{"fn":"monthrange","args":[0,1]},"answer":{"ok":[5,31]}}
+{"id":"0023","unit":"monthrange","case":{"fn":"monthrange","args":[0,2]},"answer":{"ok":[1,29]}}
+{"id":"0024","unit":"monthrange","case":{"fn":"monthrange","args":[0,12]},"answer":{"ok":[4,31]}}
+{"id":"0025","unit":"isleap","case":{"fn":"isleap","args":[1]},"answer":{"ok":false}}
+{"id":"0026","unit":"monthrange","case":{"fn":"monthrange","args":[1,1]},"answer":{"ok":[0,31]}}
+{"id":"0027","unit":"monthrange","case":{"fn":"monthrange","args":[1,2]},"answer":{"ok":[3,28]}}
+{"id":"0028","unit":"monthrange","case":{"fn":"monthrange","args":[1,12]},"answer":{"ok":[5,31]}}
+{"id":"0029","unit":"isleap","case":{"fn":"isleap","args":[1582]},"answer":{"ok":false}}
+{"id":"0030","unit":"monthrange","case":{"fn":"monthrange","args":[1582,1]},"answer":{"ok":[4,31]}}
+{"id":"0031","unit":"monthrange","case":{"fn":"monthrange","args":[1582,2]},"answer":{"ok":[0,28]}}
+{"id":"0032","unit":"monthrange","case":{"fn":"monthrange","args":[1582,12]},"answer":{"ok":[2,31]}}
+{"id":"0033","unit":"isleap","case":{"fn":"isleap","args":[1600]},"answer":{"ok":true}}
+{"id":"0034","unit":"monthrange","case":{"fn":"monthrange","args":[1600,1]},"answer":{"ok":[5,31]}}
+{"id":"0035","unit":"monthrange","case":{"fn":"monthrange","args":[1600,2]},"answer":{"ok":[1,29]}}
+{"id":"0036","unit":"monthrange","case":{"fn":"monthrange","args":[1600,12]},"answer":{"ok":[4,31]}}
+{"id":"0037","unit":"isleap","case":{"fn":"isleap","args":[1900]},"answer":{"ok":false}}
+{"id":"0038","unit":"monthrange","case":{"fn":"monthrange","args":[1900,1]},"answer":{"ok":[0,31]}}
+{"id":"0039","unit":"monthrange","case":{"fn":"monthrange","args":[1900,2]},"answer":{"ok":[3,28]}}
+{"id":"0040","unit":"monthrange","case":{"fn":"monthrange","args":[1900,12]},"answer":{"ok":[5,31]}}
+{"id":"0041","unit":"isleap","case":{"fn":"isleap","args":[1970]},"answer":{"ok":false}}
+{"id":"0042","unit":"monthrange","case":{"fn":"monthrange","args":[1970,1]},"answer":{"ok":[3,31]}}
+{"id":"0043","unit":"monthrange","case":{"fn":"monthrange","args":[1970,2]},"answer":{"ok":[6,28]}}
+{"id":"0044","unit":"monthrange","case":{"fn":"monthrange","args":[1970,12]},"answer":{"ok":[1,31]}}
+{"id":"0045","unit":"isleap","case":{"fn":"isleap","args":[2000]},"answer":{"ok":true}}
+{"id":"0046","unit":"monthrange","case":{"fn":"monthrange","args":[2000,1]},"answer":{"ok":[5,31]}}
+{"id":"0047","unit":"monthrange","case":{"fn":"monthrange","args":[2000,2]},"answer":{"ok":[1,29]}}
+{"id":"0048","unit":"monthrange","case":{"fn":"monthrange","args":[2000,12]},"answer":{"ok":[4,31]}}
+{"id":"0049","unit":"isleap","case":{"fn":"isleap","args":[2023]},"answer":{"ok":false}}
+{"id":"0050","unit":"monthrange","case":{"fn":"monthrange","args":[2023,1]},"answer":{"ok":[6,31]}}
+{"id":"0051","unit":"monthrange","case":{"fn":"monthrange","args":[2023,2]},"answer":{"ok":[2,28]}}
+{"id":"0052","unit":"monthrange","case":{"fn":"monthrange","args":[2023,12]},"answer":{"ok":[4,31]}}
+{"id":"0053","unit":"isleap","case":{"fn":"isleap","args":[2024]},"answer":{"ok":true}}
+{"id":"0054","unit":"monthrange","case":{"fn":"monthrange","args":[2024,1]},"answer":{"ok":[0,31]}}
+{"id":"0055","unit":"monthrange","case":{"fn":"monthrange","args":[2024,2]},"answer":{"ok":[3,29]}}
+{"id":"0056","unit":"monthrange","case":{"fn":"monthrange","args":[2024,12]},"answer":{"ok":[6,31]}}
+{"id":"0057","unit":"isleap","case":{"fn":"isleap","args":[2100]},"answer":{"ok":false}}
+{"id":"0058","unit":"monthrange","case":{"fn":"monthrange","args":[2100,1]},"answer":{"ok":[4,31]}}
+{"id":"0059","unit":"monthrange","case":{"fn":"monthrange","args":[2100,2]},"answer":{"ok":[0,28]}}
+{"id":"0060","unit":"monthrange","case":{"fn":"monthrange","args":[2100,12]},"answer":{"ok":[2,31]}}
+{"id":"0061","unit":"isleap","case":{"fn":"isleap","args":[9999]},"answer":{"ok":false}}
+{"id":"0062","unit":"monthrange","case":{"fn":"monthrange","args":[9999,1]},"answer":{"ok":[4,31]}}
+{"id":"0063","unit":"monthrange","case":{"fn":"monthrange","args":[9999,2]},"answer":{"ok":[0,28]}}
+{"id":"0064","unit":"monthrange","case":{"fn":"monthrange","args":[9999,12]},"answer":{"ok":[2,31]}}
+{"id":"0065","unit":"isleap","case":{"fn":"isleap","args":[10000]},"answer":{"ok":true}}
+{"id":"0066","unit":"monthrange","case":{"fn":"monthrange","args":[10000,1]},"answer":{"ok":[5,31]}}
+{"id":"0067","unit":"monthrange","case":{"fn":"monthrange","args":[10000,2]},"answer":{"ok":[1,29]}}
+{"id":"0068","unit":"monthrange","case":{"fn":"monthrange","args":[10000,12]},"answer":{"ok":[4,31]}}
+{"id":"0069","unit":"isleap","case":{"fn":"isleap","args":[10400]},"answer":{"ok":true}}
+{"id":"0070","unit":"monthrange","case":{"fn":"monthrange","args":[10400,1]},"answer":{"ok":[5,31]}}
+{"id":"0071","unit":"monthrange","case":{"fn":"monthrange","args":[10400,2]},"answer":{"ok":[1,29]}}
+{"id":"0072","unit":"monthrange","case":{"fn":"monthrange","args":[10400,12]},"answer":{"ok":[4,31]}}
+{"id":"0073","unit":"weekday","case":{"fn":"weekday","args":[2024,2,29]},"answer":{"ok":3}}
+{"id":"0074","unit":"weekday","case":{"fn":"weekday","args":[2023,2,29]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0075","unit":"weekday","case":{"fn":"weekday","args":[1900,2,29]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0076","unit":"weekday","case":{"fn":"weekday","args":[2000,2,29]},"answer":{"ok":1}}
+{"id":"0077","unit":"weekday","case":{"fn":"weekday","args":[2026,12,31]},"answer":{"ok":3}}
+{"id":"0078","unit":"weekday","case":{"fn":"weekday","args":[1970,1,1]},"answer":{"ok":3}}
+{"id":"0079","unit":"weekday","case":{"fn":"weekday","args":[1,1,1]},"answer":{"ok":0}}
+{"id":"0080","unit":"weekday","case":{"fn":"weekday","args":[9999,12,31]},"answer":{"ok":4}}
+{"id":"0081","unit":"weekday","case":{"fn":"weekday","args":[0,1,1]},"answer":{"ok":5}}
+{"id":"0082","unit":"weekday","case":{"fn":"weekday","args":[10000,1,1]},"answer":{"ok":5}}
+{"id":"0083","unit":"weekday","case":{"fn":"weekday","args":[2024,0,1]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0084","unit":"weekday","case":{"fn":"weekday","args":[2024,13,1]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0085","unit":"weekday","case":{"fn":"weekday","args":[2024,4,31]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0086","unit":"weekday","case":{"fn":"weekday","args":[2024,1,0]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0087","unit":"leapdays","case":{"fn":"leapdays","args":[2000,2100]},"answer":{"ok":25}}
+{"id":"0088","unit":"leapdays","case":{"fn":"leapdays","args":[1,1]},"answer":{"ok":0}}
+{"id":"0089","unit":"leapdays","case":{"fn":"leapdays","args":[2100,2000]},"answer":{"ok":-25}}
+{"id":"0090","unit":"leapdays","case":{"fn":"leapdays","args":[-401,400]},"answer":{"ok":194}}
+{"id":"0091","unit":"leapdays","case":{"fn":"leapdays","args":[0,1]},"answer":{"ok":1}}
+{"id":"0092","unit":"leapdays","case":{"fn":"leapdays","args":[-4,5]},"answer":{"ok":3}}
+{"id":"0093","unit":"leapdays","case":{"fn":"leapdays","args":[1900,1901]},"answer":{"ok":0}}
+{"id":"0094","unit":"leapdays","case":{"fn":"leapdays","args":[2000,2001]},"answer":{"ok":1}}
+{"id":"0095","unit":"isleap","case":{"fn":"isleap","args":[2]},"answer":{"ok":false}}
+{"id":"0096","unit":"isleap","case":{"fn":"isleap","args":[-2]},"answer":{"ok":false}}
+{"id":"0097","unit":"isleap","case":{"fn":"isleap","args":[3]},"answer":{"ok":false}}
+{"id":"0098","unit":"isleap","case":{"fn":"isleap","args":[4]},"answer":{"ok":true}}
+{"id":"0099","unit":"isleap","case":{"fn":"isleap","args":[7]},"answer":{"ok":false}}
+{"id":"0100","unit":"isleap","case":{"fn":"isleap","args":[10]},"answer":{"ok":false}}
+{"id":"0101","unit":"isleap","case":{"fn":"isleap","args":[12]},"answer":{"ok":true}}
+{"id":"0102","unit":"isleap","case":{"fn":"isleap","args":[13]},"answer":{"ok":false}}
+{"id":"0103","unit":"isleap","case":{"fn":"isleap","args":[28]},"answer":{"ok":true}}
+{"id":"0104","unit":"isleap","case":{"fn":"isleap","args":[31]},"answer":{"ok":false}}
+{"id":"0105","unit":"isleap","case":{"fn":"isleap","args":[60]},"answer":{"ok":true}}
+{"id":"0106","unit":"isleap","case":{"fn":"isleap","args":[99]},"answer":{"ok":false}}
+{"id":"0107","unit":"isleap","case":{"fn":"isleap","args":[100]},"answer":{"ok":false}}
+{"id":"0108","unit":"isleap","case":{"fn":"isleap","args":[255]},"answer":{"ok":false}}
+{"id":"0109","unit":"isleap","case":{"fn":"isleap","args":[256]},"answer":{"ok":true}}
+{"id":"0110","unit":"isleap","case":{"fn":"isleap","args":[365]},"answer":{"ok":false}}
+{"id":"0111","unit":"isleap","case":{"fn":"isleap","args":[400]},"answer":{"ok":true}}
+{"id":"0112","unit":"isleap","case":{"fn":"isleap","args":[1000]},"answer":{"ok":false}}
+{"id":"0113","unit":"isleap","case":{"fn":"isleap","args":[2147483647]},"answer":{"ok":false}}
+{"id":"0114","unit":"isleap","case":{"fn":"isleap","args":[-2147483648]},"answer":{"ok":true}}
+{"id":"0115","unit":"isleap","case":{"fn":"isleap","args":[4294967296]},"answer":{"ok":true}}
+{"id":"0116","unit":"isleap","case":{"fn":"isleap","args":[9007199254740991]},"answer":{"ok":false}}
+{"id":"0117","unit":"isleap","case":{"fn":"isleap","args":[15]},"answer":{"ok":false}}
+{"id":"0118","unit":"isleap","case":{"fn":"isleap","args":[114289815115817]},"answer":{"ok":false}}
+{"id":"0119","unit":"isleap","case":{"fn":"isleap","args":[7858]},"answer":{"ok":false}}
+{"id":"0120","unit":"isleap","case":{"fn":"isleap","args":[-14]},"answer":{"ok":false}}
+{"id":"0121","unit":"isleap","case":{"fn":"isleap","args":[4395]},"answer":{"ok":false}}
+{"id":"0122","unit":"isleap","case":{"fn":"isleap","args":[6]},"answer":{"ok":false}}
+{"id":"0123","unit":"isleap","case":{"fn":"isleap","args":[-5325069169106998]},"answer":{"ok":false}}
+{"id":"0124","unit":"isleap","case":{"fn":"isleap","args":[17]},"answer":{"ok":false}}
+{"id":"0125","unit":"isleap","case":{"fn":"isleap","args":[-3619142417252298]},"answer":{"ok":false}}
+{"id":"0126","unit":"isleap","case":{"fn":"isleap","args":[-7809]},"answer":{"ok":false}}
+{"id":"0127","unit":"isleap","case":{"fn":"isleap","args":[19]},"answer":{"ok":false}}
+{"id":"0128","unit":"isleap","case":{"fn":"isleap","args":[304]},"answer":{"ok":true}}
+{"id":"0129","unit":"isleap","case":{"fn":"isleap","args":[398]},"answer":{"ok":false}}
+{"id":"0130","unit":"isleap","case":{"fn":"isleap","args":[11]},"answer":{"ok":false}}
+{"id":"0131","unit":"isleap","case":{"fn":"isleap","args":[16]},"answer":{"ok":true}}
+{"id":"0132","unit":"isleap","case":{"fn":"isleap","args":[8082]},"answer":{"ok":false}}
+{"id":"0133","unit":"isleap","case":{"fn":"isleap","args":[-794]},"answer":{"ok":false}}
+{"id":"0134","unit":"isleap","case":{"fn":"isleap","args":[359]},"answer":{"ok":false}}
+{"id":"0135","unit":"isleap","case":{"fn":"isleap","args":[206]},"answer":{"ok":false}}
+{"id":"0136","unit":"isleap","case":{"fn":"isleap","args":[858410546813194]},"answer":{"ok":false}}
+{"id":"0137","unit":"isleap","case":{"fn":"isleap","args":[188]},"answer":{"ok":true}}
+{"id":"0138","unit":"isleap","case":{"fn":"isleap","args":[-44]},"answer":{"ok":true}}
+{"id":"0139","unit":"isleap","case":{"fn":"isleap","args":[-16]},"answer":{"ok":true}}
+{"id":"0140","unit":"isleap","case":{"fn":"isleap","args":[54]},"answer":{"ok":false}}
+{"id":"0141","unit":"isleap","case":{"fn":"isleap","args":[6611996462561720]},"answer":{"ok":true}}
+{"id":"0142","unit":"isleap","case":{"fn":"isleap","args":[7368150586487000]},"answer":{"ok":false}}
+{"id":"0143","unit":"isleap","case":{"fn":"isleap","args":[6542878355685350]},"answer":{"ok":false}}
+{"id":"0144","unit":"isleap","case":{"fn":"isleap","args":[267451236187810]},"answer":{"ok":false}}
+{"id":"0145","unit":"isleap","case":{"fn":"isleap","args":[8]},"answer":{"ok":true}}
+{"id":"0146","unit":"isleap","case":{"fn":"isleap","args":[14]},"answer":{"ok":false}}
+{"id":"0147","unit":"isleap","case":{"fn":"isleap","args":[3589]},"answer":{"ok":false}}
+{"id":"0148","unit":"isleap","case":{"fn":"isleap","args":[18]},"answer":{"ok":false}}
+{"id":"0149","unit":"isleap","case":{"fn":"isleap","args":[4980]},"answer":{"ok":true}}
+{"id":"0150","unit":"isleap","case":{"fn":"isleap","args":[-7946955525089840]},"answer":{"ok":true}}
+{"id":"0151","unit":"isleap","case":{"fn":"isleap","args":[4575]},"answer":{"ok":false}}
+{"id":"0152","unit":"isleap","case":{"fn":"isleap","args":[8811]},"answer":{"ok":false}}
+{"id":"0153","unit":"isleap","case":{"fn":"isleap","args":[-1683]},"answer":{"ok":false}}
+{"id":"0154","unit":"isleap","case":{"fn":"isleap","args":[236]},"answer":{"ok":true}}
+{"id":"0155","unit":"isleap","case":{"fn":"isleap","args":[-7826]},"answer":{"ok":false}}
+{"id":"0156","unit":"isleap","case":{"fn":"isleap","args":[-353]},"answer":{"ok":false}}
+{"id":"0157","unit":"isleap","case":{"fn":"isleap","args":[-7634]},"answer":{"ok":false}}
+{"id":"0158","unit":"isleap","case":{"fn":"isleap","args":[982578025783403]},"answer":{"ok":false}}
+{"id":"0159","unit":"isleap","case":{"fn":"isleap","args":[5138]},"answer":{"ok":false}}
+{"id":"0160","unit":"isleap","case":{"fn":"isleap","args":[3898447408507180]},"answer":{"ok":true}}
+{"id":"0161","unit":"isleap","case":{"fn":"isleap","args":[5]},"answer":{"ok":false}}
+{"id":"0162","unit":"isleap","case":{"fn":"isleap","args":[2483795778085717]},"answer":{"ok":false}}
+{"id":"0163","unit":"isleap","case":{"fn":"isleap","args":[119]},"answer":{"ok":false}}
+{"id":"0164","unit":"isleap","case":{"fn":"isleap","args":[240]},"answer":{"ok":true}}
+{"id":"0165","unit":"isleap","case":{"fn":"isleap","args":[9]},"answer":{"ok":false}}
+{"id":"0166","unit":"isleap","case":{"fn":"isleap","args":[254]},"answer":{"ok":false}}
+{"id":"0167","unit":"isleap","case":{"fn":"isleap","args":[2491]},"answer":{"ok":false}}
+{"id":"0168","unit":"isleap","case":{"fn":"isleap","args":[11317]},"answer":{"ok":false}}
+{"id":"0169","unit":"isleap","case":{"fn":"isleap","args":[-3623627747572202]},"answer":{"ok":false}}
+{"id":"0170","unit":"isleap","case":{"fn":"isleap","args":[-333]},"answer":{"ok":false}}
+{"id":"0171","unit":"isleap","case":{"fn":"isleap","args":[288]},"answer":{"ok":true}}
+{"id":"0172","unit":"isleap","case":{"fn":"isleap","args":[-3595]},"answer":{"ok":false}}
+{"id":"0173","unit":"isleap","case":{"fn":"isleap","args":[1888719825339250]},"answer":{"ok":false}}
+{"id":"0174","unit":"isleap","case":{"fn":"isleap","args":[-17]},"answer":{"ok":false}}
+{"id":"0175","unit":"isleap","case":{"fn":"isleap","args":[178]},"answer":{"ok":false}}
+{"id":"0176","unit":"isleap","case":{"fn":"isleap","args":[7395217828318361]},"answer":{"ok":false}}
+{"id":"0177","unit":"isleap","case":{"fn":"isleap","args":[3885]},"answer":{"ok":false}}
+{"id":"0178","unit":"isleap","case":{"fn":"isleap","args":[223]},"answer":{"ok":false}}
+{"id":"0179","unit":"isleap","case":{"fn":"isleap","args":[91]},"answer":{"ok":false}}
+{"id":"0180","unit":"isleap","case":{"fn":"isleap","args":[1802]},"answer":{"ok":false}}
+{"id":"0181","unit":"isleap","case":{"fn":"isleap","args":[8083]},"answer":{"ok":false}}
+{"id":"0182","unit":"isleap","case":{"fn":"isleap","args":[-15]},"answer":{"ok":false}}
+{"id":"0183","unit":"isleap","case":{"fn":"isleap","args":[71]},"answer":{"ok":false}}
+{"id":"0184","unit":"isleap","case":{"fn":"isleap","args":[2437]},"answer":{"ok":false}}
+{"id":"0185","unit":"isleap","case":{"fn":"isleap","args":[6110]},"answer":{"ok":false}}
+{"id":"0186","unit":"isleap","case":{"fn":"isleap","args":[3803]},"answer":{"ok":false}}
+{"id":"0187","unit":"isleap","case":{"fn":"isleap","args":[163]},"answer":{"ok":false}}
+{"id":"0188","unit":"isleap","case":{"fn":"isleap","args":[3007164412242322]},"answer":{"ok":false}}
+{"id":"0189","unit":"isleap","case":{"fn":"isleap","args":[1374555391466862]},"answer":{"ok":false}}
+{"id":"0190","unit":"isleap","case":{"fn":"isleap","args":[-19]},"answer":{"ok":false}}
+{"id":"0191","unit":"isleap","case":{"fn":"isleap","args":[-267]},"answer":{"ok":false}}
+{"id":"0192","unit":"leapdays","case":{"fn":"leapdays","args":[0,18]},"answer":{"ok":5}}
+{"id":"0193","unit":"leapdays","case":{"fn":"leapdays","args":[1,4915161511281225]},"answer":{"ok":1191926666485697}}
+{"id":"0194","unit":"leapdays","case":{"fn":"leapdays","args":[-1,1211585358157442]},"answer":{"ok":293809449353180}}
+{"id":"0195","unit":"leapdays","case":{"fn":"leapdays","args":[2,18]},"answer":{"ok":4}}
+{"id":"0196","unit":"leapdays","case":{"fn":"leapdays","args":[-2,17]},"answer":{"ok":5}}
+{"id":"0197","unit":"leapdays","case":{"fn":"leapdays","args":[3,-9]},"answer":{"ok":-3}}
+{"id":"0198","unit":"leapdays","case":{"fn":"leapdays","args":[4,-9]},"answer":{"ok":-3}}
+{"id":"0199","unit":"leapdays","case":{"fn":"leapdays","args":[7,-8]},"answer":{"ok":-4}}
+{"id":"0200","unit":"leapdays","case":{"fn":"leapdays","args":[10,19]},"answer":{"ok":2}}
+{"id":"0201","unit":"leapdays","case":{"fn":"leapdays","args":[12,7722]},"answer":{"ok":1870}}
+{"id":"0202","unit":"leapdays","case":{"fn":"leapdays","args":[13,192]},"answer":{"ok":43}}
+{"id":"0203","unit":"leapdays","case":{"fn":"leapdays","args":[28,53]},"answer":{"ok":7}}
+{"id":"0204","unit":"leapdays","case":{"fn":"leapdays","args":[31,13]},"answer":{"ok":-4}}
+{"id":"0205","unit":"leapdays","case":{"fn":"leapdays","args":[60,2361]},"answer":{"ok":558}}
+{"id":"0206","unit":"leapdays","case":{"fn":"leapdays","args":[99,1605061120177573]},"answer":{"ok":389227321643037}}
+{"id":"0207","unit":"leapdays","case":{"fn":"leapdays","args":[100,8254]},"answer":{"ok":1977}}
+{"id":"0208","unit":"leapdays","case":{"fn":"leapdays","args":[255,10859]},"answer":{"ok":2572}}
+{"id":"0209","unit":"leapdays","case":{"fn":"leapdays","args":[256,7599]},"answer":{"ok":1781}}
+{"id":"0210","unit":"leapdays","case":{"fn":"leapdays","args":[365,19]},"answer":{"ok":-84}}
+{"id":"0211","unit":"leapdays","case":{"fn":"leapdays","args":[400,-14]},"answer":{"ok":-100}}
+{"id":"0212","unit":"leapdays","case":{"fn":"leapdays","args":[1000,2866647218523784]},"answer":{"ok":695161950491775}}
+{"id":"0213","unit":"leapdays","case":{"fn":"leapdays","args":[1900,-7658]},"answer":{"ok":-2318}}
+{"id":"0214","unit":"leapdays","case":{"fn":"leapdays","args":[2000,16]},"answer":{"ok":-481}}
+{"id":"0215","unit":"leapdays","case":{"fn":"leapdays","args":[2024,-43]},"answer":{"ok":-501}}
+{"id":"0216","unit":"leapdays","case":{"fn":"leapdays","args":[9999,180]},"answer":{"ok":-2381}}
+{"id":"0217","unit":"leapdays","case":{"fn":"leapdays","args":[10000,3]},"answer":{"ok":-2424}}
+{"id":"0218","unit":"leapdays","case":{"fn":"leapdays","args":[-4,293]},"answer":{"ok":73}}
+{"id":"0219","unit":"leapdays","case":{"fn":"leapdays","args":[-100,6779428838098734]},"answer":{"ok":1644011493238967}}
+{"id":"0220","unit":"leapdays","case":{"fn":"leapdays","args":[2147483647,359]},"answer":{"ok":-520764698}}
+{"id":"0221","unit":"leapdays","case":{"fn":"leapdays","args":[-2147483648,2670]},"answer":{"ok":520765433}}
+{"id":"0222","unit":"leapdays","case":{"fn":"leapdays","args":[4294967296,-3872527370118649]},"answer":{"ok":-939088928783342}}
+{"id":"0223","unit":"leapdays","case":{"fn":"leapdays","args":[9007199254740991,-7664]},"answer":{"ok":-2184245819276550}}
+{"id":"0224","unit":"leapdays","case":{"fn":"leapdays","args":[9,0]},"answer":{"ok":-3}}
+{"id":"0225","unit":"leapdays","case":{"fn":"leapdays","args":[338,1]},"answer":{"ok":-81}}
+{"id":"0226","unit":"leapdays","case":{"fn":"leapdays","args":[3,-1]},"answer":{"ok":-1}}
+{"id":"0227","unit":"leapdays","case":{"fn":"leapdays","args":[164,2]},"answer":{"ok":-39}}
+{"id":"0228","unit":"leapdays","case":{"fn":"leapdays","args":[1614188141914087,-2]},"answer":{"ok":-391440624414167}}
+{"id":"0229","unit":"leapdays","case":{"fn":"leapdays","args":[7,3]},"answer":{"ok":-1}}
+{"id":"0230","unit":"leapdays","case":{"fn":"leapdays","args":[50,4]},"answer":{"ok":-12}}
+{"id":"0231","unit":"leapdays","case":{"fn":"leapdays","args":[15,7]},"answer":{"ok":-2}}
+{"id":"0232","unit":"leapdays","case":{"fn":"leapdays","args":[5,10]},"answer":{"ok":1}}
+{"id":"0233","unit":"leapdays","case":{"fn":"leapdays","args":[394,12]},"answer":{"ok":-93}}
+{"id":"0234","unit":"leapdays","case":{"fn":"leapdays","args":[202,13]},"answer":{"ok":-45}}
+{"id":"0235","unit":"leapdays","case":{"fn":"leapdays","args":[1674,28]},"answer":{"ok":-400}}
+{"id":"0236","unit":"leapdays","case":{"fn":"leapdays","args":[2128,31]},"answer":{"ok":-508}}
+{"id":"0237","unit":"leapdays","case":{"fn":"leapdays","args":[6,60]},"answer":{"ok":13}}
+{"id":"0238","unit":"leapdays","case":{"fn":"leapdays","args":[-17,99]},"answer":{"ok":29}}
+{"id":"0239","unit":"leapdays","case":{"fn":"leapdays","args":[14,100]},"answer":{"ok":21}}
+{"id":"0240","unit":"leapdays","case":{"fn":"leapdays","args":[-152,255]},"answer":{"ok":99}}
+{"id":"0241","unit":"leapdays","case":{"fn":"leapdays","args":[19,256]},"answer":{"ok":57}}
+{"id":"0242","unit":"leapdays","case":{"fn":"leapdays","args":[17,365]},"answer":{"ok":84}}
+{"id":"0243","unit":"leapdays","case":{"fn":"leapdays","args":[6995,400]},"answer":{"ok":-1600}}
+{"id":"0244","unit":"leapdays","case":{"fn":"leapdays","args":[987,1000]},"answer":{"ok":3}}
+{"id":"0245","unit":"leapdays","case":{"fn":"leapdays","args":[5536841659027151,1900]},"answer":{"ok":-1342684102313623}}
+{"id":"0246","unit":"leapdays","case":{"fn":"leapdays","args":[9568,2000]},"answer":{"ok":-1835}}
+{"id":"0247","unit":"leapdays","case":{"fn":"leapdays","args":[175,2024]},"answer":{"ok":448}}
+{"id":"0248","unit":"leapdays","case":{"fn":"leapdays","args":[6675066549546102,9999]},"answer":{"ok":-1618703638262505}}
+{"id":"0249","unit":"leapdays","case":{"fn":"leapdays","args":[2969,10000]},"answer":{"ok":1704}}
+{"id":"0250","unit":"leapdays","case":{"fn":"leapdays","args":[-537271762357875,-4]},"answer":{"ok":130288402371783}}
+{"id":"0251","unit":"leapdays","case":{"fn":"leapdays","args":[-5,-100]},"answer":{"ok":-23}}
+{"id":"0252","unit":"leapdays","case":{"fn":"leapdays","args":[3,2147483647]},"answer":{"ok":520764784}}
+{"id":"0253","unit":"leapdays","case":{"fn":"leapdays","args":[234,-2147483648]},"answer":{"ok":-520764842}}
+{"id":"0254","unit":"leapdays","case":{"fn":"leapdays","args":[1483,4294967296]},"answer":{"ok":1041529210}}
+{"id":"0255","unit":"leapdays","case":{"fn":"leapdays","args":[322,9007199254740991]},"answer":{"ok":2184245819274613}}
+{"id":"0256","unit":"leapdays","case":{"fn":"leapdays","args":[188,5362]},"answer":{"ok":1255}}
+{"id":"0257","unit":"leapdays","case":{"fn":"leapdays","args":[187,5171053449332016]},"answer":{"ok":1253980461462968}}
+{"id":"0258","unit":"leapdays","case":{"fn":"leapdays","args":[-82,1994042131420792]},"answer":{"ok":483555216869562}}
+{"id":"0259","unit":"leapdays","case":{"fn":"leapdays","args":[-1,-112]},"answer":{"ok":-27}}
+{"id":"0260","unit":"leapdays","case":{"fn":"leapdays","args":[15,-7025062093660371]},"answer":{"ok":-1703577557712643}}
+{"id":"0261","unit":"leapdays","case":{"fn":"leapdays","args":[6103105464917325,345]},"answer":{"ok":-1480003075242368}}
+{"id":"0262","unit":"leapdays","case":{"fn":"leapdays","args":[6,-1080841559352614]},"answer":{"ok":-262104078143010}}
+{"id":"0263","unit":"leapdays","case":{"fn":"leapdays","args":[6,13]},"answer":{"ok":2}}
+{"id":"0264","unit":"leapdays","case":{"fn":"leapdays","args":[8,16]},"answer":{"ok":2}}
+{"id":"0265","unit":"leapdays","case":{"fn":"leapdays","args":[-15,3206]},"answer":{"ok":781}}
+{"id":"0266","unit":"leapdays","case":{"fn":"leapdays","args":[192,9400]},"answer":{"ok":2233}}
+{"id":"0267","unit":"leapdays","case":{"fn":"leapdays","args":[108,-1602215913770800]},"answer":{"ok":-388537359089445}}
+{"id":"0268","unit":"leapdays","case":{"fn":"leapdays","args":[167,67]},"answer":{"ok":-24}}
+{"id":"0269","unit":"leapdays","case":{"fn":"leapdays","args":[305,-9797]},"answer":{"ok":-2450}}
+{"id":"0270","unit":"leapdays","case":{"fn":"leapdays","args":[-35,-15]},"answer":{"ok":5}}
+{"id":"0271","unit":"leapdays","case":{"fn":"leapdays","args":[11,10613]},"answer":{"ok":2571}}
+{"id":"0272","unit":"leapdays","case":{"fn":"leapdays","args":[18,-10007]},"answer":{"ok":-2431}}
+{"id":"0273","unit":"leapdays","case":{"fn":"leapdays","args":[17,-742922067476091]},"answer":{"ok":-180158601362957}}
+{"id":"0274","unit":"leapdays","case":{"fn":"leapdays","args":[3017,324]},"answer":{"ok":-654}}
+{"id":"0275","unit":"leapdays","case":{"fn":"leapdays","args":[323,-5163]},"answer":{"ok":-1329}}
+{"id":"0276","unit":"leapdays","case":{"fn":"leapdays","args":[19,-5]},"answer":{"ok":-6}}
+{"id":"0277","unit":"leapdays","case":{"fn":"leapdays","args":[2308,32]},"answer":{"ok":-551}}
+{"id":"0278","unit":"leapdays","case":{"fn":"leapdays","args":[168,0]},"answer":{"ok":-41}}
+{"id":"0279","unit":"leapdays","case":{"fn":"leapdays","args":[8637711393587753,-17]},"answer":{"ok":-2094645012945035}}
+{"id":"0280","unit":"leapdays","case":{"fn":"leapdays","args":[18,9]},"answer":{"ok":-2}}
+{"id":"0281","unit":"leapdays","case":{"fn":"leapdays","args":[-313,17]},"answer":{"ok":80}}
+{"id":"0282","unit":"leapdays","case":{"fn":"leapdays","args":[2600617839610118,196]},"answer":{"ok":-630649826105406}}
+{"id":"0283","unit":"leapdays","case":{"fn":"leapdays","args":[5,-11]},"answer":{"ok":-4}}
+{"id":"0284","unit":"leapdays","case":{"fn":"leapdays","args":[210,2738]},"answer":{"ok":613}}
+{"id":"0285","unit":"leapdays","case":{"fn":"leapdays","args":[260,2356]},"answer":{"ok":508}}
+{"id":"0286","unit":"leapdays","case":{"fn":"leapdays","args":[390,0]},"answer":{"ok":-95}}
+{"id":"0287","unit":"leapdays","case":{"fn":"leapdays","args":[2048586750253082,278]},"answer":{"ok":-496782286936305}}
+{"id":"0288","unit":"leapdays","case":{"fn":"leapdays","args":[19,6966]},"answer":{"ok":1685}}
+{"id":"0289","unit":"leapdays","case":{"fn":"leapdays","args":[94,0]},"answer":{"ok":-24}}
+{"id":"0290","unit":"leapdays","case":{"fn":"leapdays","args":[6237170184783636,-19]},"answer":{"ok":-1512513769810036}}
+{"id":"0291","unit":"leapdays","case":{"fn":"leapdays","args":[139,195]},"answer":{"ok":14}}
+{"id":"0292","unit":"leapdays","case":{"fn":"leapdays","args":[8558,-9]},"answer":{"ok":-2078}}
+{"id":"0293","unit":"leapdays","case":{"fn":"leapdays","args":[11,10]},"answer":{"ok":0}}
+{"id":"0294","unit":"leapdays","case":{"fn":"leapdays","args":[6574594826402060,4413]},"answer":{"ok":-1594339245401429}}
+{"id":"0295","unit":"leapdays","case":{"fn":"leapdays","args":[-15,11]},"answer":{"ok":6}}
+{"id":"0296","unit":"leapdays","case":{"fn":"leapdays","args":[9764,-313]},"answer":{"ok":-2443}}
+{"id":"0297","unit":"leapdays","case":{"fn":"leapdays","args":[3416,11797]},"answer":{"ok":2034}}
+{"id":"0298","unit":"leapdays","case":{"fn":"leapdays","args":[-6308,12]},"answer":{"ok":1532}}
+{"id":"0299","unit":"leapdays","case":{"fn":"leapdays","args":[-17,13]},"answer":{"ok":8}}
+{"id":"0300","unit":"leapdays","case":{"fn":"leapdays","args":[-7029,10707]},"answer":{"ok":4300}}
+{"id":"0301","unit":"leapdays","case":{"fn":"leapdays","args":[2,16]},"answer":{"ok":3}}
+{"id":"0302","unit":"leapdays","case":{"fn":"leapdays","args":[70,17]},"answer":{"ok":-13}}
+{"id":"0303","unit":"leapdays","case":{"fn":"leapdays","args":[355,77]},"answer":{"ok":-66}}
+{"id":"0304","unit":"leapdays","case":{"fn":"leapdays","args":[3288116605873248,11]},"answer":{"ok":-797368276924260}}
+{"id":"0305","unit":"leapdays","case":{"fn":"leapdays","args":[3367,14]},"answer":{"ok":-813}}
+{"id":"0306","unit":"leapdays","case":{"fn":"leapdays","args":[2138232269259267,1914183629497645]},"answer":{"ok":-54331795142193}}
+{"id":"0307","unit":"leapdays","case":{"fn":"leapdays","args":[1977578814196794,8]},"answer":{"ok":-479562862442721}}
+{"id":"0308","unit":"leapdays","case":{"fn":"leapdays","args":[6,15]},"answer":{"ok":2}}
+{"id":"0309","unit":"leapdays","case":{"fn":"leapdays","args":[271,7]},"answer":{"ok":-64}}
+{"id":"0310","unit":"leapdays","case":{"fn":"leapdays","args":[4331,-7]},"answer":{"ok":-1051}}
+{"id":"0311","unit":"leapdays","case":{"fn":"leapdays","args":[19,15]},"answer":{"ok":-1}}
+{"id":"0312","unit":"leapdays","case":{"fn":"leapdays","args":[5,19]},"answer":{"ok":3}}
+{"id":"0313","unit":"leapdays","case":{"fn":"leapdays","args":[-18,12]},"answer":{"ok":7}}
+{"id":"0314","unit":"leapdays","case":{"fn":"leapdays","args":[-11,1593]},"answer":{"ok":389}}
+{"id":"0315","unit":"leapdays","case":{"fn":"leapdays","args":[9670,322]},"answer":{"ok":-2268}}
+{"id":"0316","unit":"leapdays","case":{"fn":"leapdays","args":[-1032181260223120,-1894210367871338]},"answer":{"ok":-209042058604693}}
+{"id":"0317","unit":"leapdays","case":{"fn":"leapdays","args":[2,3476021198343133]},"answer":{"ok":842935140598209}}
+{"id":"0318","unit":"leapdays","case":{"fn":"leapdays","args":[-320,6]},"answer":{"ok":79}}
+{"id":"0319","unit":"leapdays","case":{"fn":"leapdays","args":[399,9096]},"answer":{"ok":2109}}
+{"id":"0320","unit":"leapdays","case":{"fn":"leapdays","args":[109,12]},"answer":{"ok":-24}}
+{"id":"0321","unit":"leapdays","case":{"fn":"leapdays","args":[12,317]},"answer":{"ok":74}}
+{"id":"0322","unit":"leapdays","case":{"fn":"leapdays","args":[12,-3778]},"answer":{"ok":-919}}
+{"id":"0323","unit":"leapdays","case":{"fn":"leapdays","args":[9105,-7379]},"answer":{"ok":-3997}}
+{"id":"0324","unit":"leapdays","case":{"fn":"leapdays","args":[1952,4154]},"answer":{"ok":535}}
+{"id":"0325","unit":"leapdays","case":{"fn":"leapdays","args":[7497,-10229]},"answer":{"ok":-4299}}
+{"id":"0326","unit":"leapdays","case":{"fn":"leapdays","args":[-7,2294]},"answer":{"ok":558}}
+{"id":"0327","unit":"leapdays","case":{"fn":"leapdays","args":[283,355]},"answer":{"ok":17}}
+{"id":"0328","unit":"leapdays","case":{"fn":"leapdays","args":[19,13]},"answer":{"ok":-1}}
+{"id":"0329","unit":"leapdays","case":{"fn":"leapdays","args":[904,-7879]},"answer":{"ok":-2129}}
+{"id":"0330","unit":"leapdays","case":{"fn":"leapdays","args":[3,-13]},"answer":{"ok":-4}}
+{"id":"0331","unit":"leapdays","case":{"fn":"leapdays","args":[2,7007]},"answer":{"ok":1698}}
+{"id":"0332","unit":"leapdays","case":{"fn":"leapdays","args":[4210,6014]},"answer":{"ok":438}}
+{"id":"0333","unit":"leapdays","case":{"fn":"leapdays","args":[5017,189]},"answer":{"ok":-1170}}
+{"id":"0334","unit":"leapdays","case":{"fn":"leapdays","args":[8308,2955990087445316]},"answer":{"ok":716827596203475}}
+{"id":"0335","unit":"leapdays","case":{"fn":"leapdays","args":[123,138]},"answer":{"ok":4}}
+{"id":"0336","unit":"leapdays","case":{"fn":"leapdays","args":[-6964,17]},"answer":{"ok":1694}}
+{"id":"0337","unit":"leapdays","case":{"fn":"leapdays","args":[-201,-6425]},"answer":{"ok":-1510}}
+{"id":"0338","unit":"leapdays","case":{"fn":"leapdays","args":[11,-1774]},"answer":{"ok":-433}}
+{"id":"0339","unit":"leapdays","case":{"fn":"leapdays","args":[9488,6884]},"answer":{"ok":-631}}
+{"id":"0340","unit":"leapdays","case":{"fn":"leapdays","args":[704632113101391,-129]},"answer":{"ok":-170873287427119}}
+{"id":"0341","unit":"leapdays","case":{"fn":"leapdays","args":[3,3782]},"answer":{"ok":917}}
+{"id":"0342","unit":"leapdays","case":{"fn":"leapdays","args":[-44,196]},"answer":{"ok":59}}
+{"id":"0343","unit":"leapdays","case":{"fn":"leapdays","args":[5176,11]},"answer":{"ok":-1252}}
+{"id":"0344","unit":"leapdays","case":{"fn":"leapdays","args":[-82,-5]},"answer":{"ok":19}}
+{"id":"0345","unit":"leapdays","case":{"fn":"leapdays","args":[11,17]},"answer":{"ok":2}}
+{"id":"0346","unit":"leapdays","case":{"fn":"leapdays","args":[2,-8883]},"answer":{"ok":-2155}}
+{"id":"0347","unit":"leapdays","case":{"fn":"leapdays","args":[314,11]},"answer":{"ok":-73}}
+{"id":"0348","unit":"leapdays","case":{"fn":"leapdays","args":[-18,0]},"answer":{"ok":4}}
+{"id":"0349","unit":"leapdays","case":{"fn":"leapdays","args":[7,12]},"answer":{"ok":1}}
+{"id":"0350","unit":"leapdays","case":{"fn":"leapdays","args":[15,156]},"answer":{"ok":34}}
+{"id":"0351","unit":"leapdays","case":{"fn":"leapdays","args":[-4,1]},"answer":{"ok":2}}
+{"id":"0352","unit":"leapdays","case":{"fn":"leapdays","args":[7,-7]},"answer":{"ok":-3}}
+{"id":"0353","unit":"leapdays","case":{"fn":"leapdays","args":[16,14]},"answer":{"ok":0}}
+{"id":"0354","unit":"leapdays","case":{"fn":"leapdays","args":[17,354]},"answer":{"ok":81}}
+{"id":"0355","unit":"leapdays","case":{"fn":"leapdays","args":[-1,98]},"answer":{"ok":25}}
+{"id":"0356","unit":"weekday","case":{"fn":"weekday","args":[0,5,-243]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0357","unit":"weekday","case":{"fn":"weekday","args":[1,1300,-100]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0358","unit":"weekday","case":{"fn":"weekday","args":[-1,3,-263]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0359","unit":"weekday","case":{"fn":"weekday","args":[2,2542168205794437,5554776993020525]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0360","unit":"weekday","case":{"fn":"weekday","args":[-2,335,3]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0361","unit":"weekday","case":{"fn":"weekday","args":[3,356,5275]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0362","unit":"weekday","case":{"fn":"weekday","args":[4,196,132]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0363","unit":"weekday","case":{"fn":"weekday","args":[7,17,6951814844530175]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0364","unit":"weekday","case":{"fn":"weekday","args":[10,6,10967]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0365","unit":"weekday","case":{"fn":"weekday","args":[12,11219,8]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0366","unit":"weekday","case":{"fn":"weekday","args":[13,-7232,12]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0367","unit":"weekday","case":{"fn":"weekday","args":[28,6654688625513963,247]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0368","unit":"weekday","case":{"fn":"weekday","args":[31,14,9]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0369","unit":"weekday","case":{"fn":"weekday","args":[60,-7106294453094734,-8848]},"answer":{"error":"OverflowError: signed integer is less than minimum"}}
+{"id":"0370","unit":"weekday","case":{"fn":"weekday","args":[99,-243,2147466350979829]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0371","unit":"weekday","case":{"fn":"weekday","args":[100,177,15]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0372","unit":"weekday","case":{"fn":"weekday","args":[255,371,805]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0373","unit":"weekday","case":{"fn":"weekday","args":[256,6151048482713019,379]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0374","unit":"weekday","case":{"fn":"weekday","args":[365,8606194906765590,730784357528015]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0375","unit":"weekday","case":{"fn":"weekday","args":[400,-8,2218]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0376","unit":"weekday","case":{"fn":"weekday","args":[1000,334,-2991257322148125]},"answer":{"error":"OverflowError: signed integer is less than minimum"}}
+{"id":"0377","unit":"weekday","case":{"fn":"weekday","args":[1900,12,126]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0378","unit":"weekday","case":{"fn":"weekday","args":[2000,13,381]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0379","unit":"weekday","case":{"fn":"weekday","args":[2024,4317,1]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0380","unit":"weekday","case":{"fn":"weekday","args":[9999,-13,96]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0381","unit":"weekday","case":{"fn":"weekday","args":[10000,53,19]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0382","unit":"weekday","case":{"fn":"weekday","args":[-4,13,-4143455579169859]},"answer":{"error":"OverflowError: signed integer is less than minimum"}}
+{"id":"0383","unit":"weekday","case":{"fn":"weekday","args":[-100,-31,2]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0384","unit":"weekday","case":{"fn":"weekday","args":[2147483647,-233,16]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0385","unit":"weekday","case":{"fn":"weekday","args":[-2147483648,359,6497]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0386","unit":"weekday","case":{"fn":"weekday","args":[4294967296,-376,-138]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0387","unit":"weekday","case":{"fn":"weekday","args":[9007199254740991,-4715,6]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0388","unit":"weekday","case":{"fn":"weekday","args":[2621,0,33]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0389","unit":"weekday","case":{"fn":"weekday","args":[1755,1,11471]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0390","unit":"weekday","case":{"fn":"weekday","args":[246,-1,0]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0391","unit":"weekday","case":{"fn":"weekday","args":[-169,2,7550]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0392","unit":"weekday","case":{"fn":"weekday","args":[0,-2,3]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0393","unit":"weekday","case":{"fn":"weekday","args":[2892,3,119]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0394","unit":"weekday","case":{"fn":"weekday","args":[3832,4,-1]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0395","unit":"weekday","case":{"fn":"weekday","args":[5,7,-355]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0396","unit":"weekday","case":{"fn":"weekday","args":[-10,10,17]},"answer":{"ok":2}}
+{"id":"0397","unit":"weekday","case":{"fn":"weekday","args":[-393,12,-7830027818358856]},"answer":{"error":"OverflowError: signed integer is less than minimum"}}
+{"id":"0398","unit":"weekday","case":{"fn":"weekday","args":[2283,13,6810026244253562]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0399","unit":"weekday","case":{"fn":"weekday","args":[6227263478943234,28,2229507445259548]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0400","unit":"weekday","case":{"fn":"weekday","args":[19,31,5]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0401","unit":"weekday","case":{"fn":"weekday","args":[13,60,13]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0402","unit":"weekday","case":{"fn":"weekday","args":[341,99,2]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0403","unit":"weekday","case":{"fn":"weekday","args":[1847,100,75]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0404","unit":"weekday","case":{"fn":"weekday","args":[6,255,86]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0405","unit":"weekday","case":{"fn":"weekday","args":[73,256,-46]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0406","unit":"weekday","case":{"fn":"weekday","args":[11,365,-1074]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0407","unit":"weekday","case":{"fn":"weekday","args":[11,400,294]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0408","unit":"weekday","case":{"fn":"weekday","args":[3430032448125290,1000,649]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0409","unit":"weekday","case":{"fn":"weekday","args":[1956,1900,-3760]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0410","unit":"weekday","case":{"fn":"weekday","args":[255424053985448,2000,375]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0411","unit":"weekday","case":{"fn":"weekday","args":[5,2024,-14]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0412","unit":"weekday","case":{"fn":"weekday","args":[-6,9999,6401374376901444]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0413","unit":"weekday","case":{"fn":"weekday","args":[-1425514460807630,10000,6950]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0414","unit":"weekday","case":{"fn":"weekday","args":[226,-4,15]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0415","unit":"weekday","case":{"fn":"weekday","args":[7686300631574984,-100,-4739]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0416","unit":"weekday","case":{"fn":"weekday","args":[1365,2147483647,8826]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0417","unit":"weekday","case":{"fn":"weekday","args":[3,-2147483648,10]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0418","unit":"weekday","case":{"fn":"weekday","args":[554,4294967296,10465]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0419","unit":"weekday","case":{"fn":"weekday","args":[304,9007199254740991,-6794281270456998]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0420","unit":"weekday","case":{"fn":"weekday","args":[-13,2890,0]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0421","unit":"weekday","case":{"fn":"weekday","args":[2444,-9,1]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0422","unit":"weekday","case":{"fn":"weekday","args":[796,4,-1]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0423","unit":"weekday","case":{"fn":"weekday","args":[1,-8963,2]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0424","unit":"weekday","case":{"fn":"weekday","args":[30,389,-2]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0425","unit":"weekday","case":{"fn":"weekday","args":[4619,240,3]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0426","unit":"weekday","case":{"fn":"weekday","args":[2368,-5,4]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0427","unit":"weekday","case":{"fn":"weekday","args":[295,12,7]},"answer":{"ok":5}}
+{"id":"0428","unit":"weekday","case":{"fn":"weekday","args":[3598,16,10]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0429","unit":"weekday","case":{"fn":"weekday","args":[16,399,12]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0430","unit":"weekday","case":{"fn":"weekday","args":[1803,16,13]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0431","unit":"weekday","case":{"fn":"weekday","args":[7,136,28]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0432","unit":"weekday","case":{"fn":"weekday","args":[7,0,31]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0433","unit":"weekday","case":{"fn":"weekday","args":[200,16,60]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0434","unit":"weekday","case":{"fn":"weekday","args":[5975351958665366,7960,99]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0435","unit":"weekday","case":{"fn":"weekday","args":[1,-7,100]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0436","unit":"weekday","case":{"fn":"weekday","args":[7398,2,255]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0437","unit":"weekday","case":{"fn":"weekday","args":[9,2,256]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0438","unit":"weekday","case":{"fn":"weekday","args":[0,777,365]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0439","unit":"weekday","case":{"fn":"weekday","args":[-6727,7800,400]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0440","unit":"weekday","case":{"fn":"weekday","args":[-1259,11,1000]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0441","unit":"weekday","case":{"fn":"weekday","args":[872,179,1900]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0442","unit":"weekday","case":{"fn":"weekday","args":[18,0,2000]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0443","unit":"weekday","case":{"fn":"weekday","args":[-16,6818942949716925,2024]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0444","unit":"weekday","case":{"fn":"weekday","args":[0,17,9999]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0445","unit":"weekday","case":{"fn":"weekday","args":[-257,12,10000]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0446","unit":"weekday","case":{"fn":"weekday","args":[351,212,-4]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0447","unit":"weekday","case":{"fn":"weekday","args":[1738,1,-100]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0448","unit":"weekday","case":{"fn":"weekday","args":[-102,1611981875852300,2147483647]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0449","unit":"weekday","case":{"fn":"weekday","args":[-5631049782319323,15,-2147483648]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0450","unit":"weekday","case":{"fn":"weekday","args":[2081787760768790,-940,4294967296]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0451","unit":"weekday","case":{"fn":"weekday","args":[3,7,9007199254740991]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0452","unit":"weekday","case":{"fn":"weekday","args":[328,-1,15]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0453","unit":"weekday","case":{"fn":"weekday","args":[0,6527,-4844068247683062]},"answer":{"error":"OverflowError: signed integer is less than minimum"}}
+{"id":"0454","unit":"weekday","case":{"fn":"weekday","args":[1225543658329525,2,8363029774854349]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0455","unit":"weekday","case":{"fn":"weekday","args":[-19,8961,-180]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0456","unit":"weekday","case":{"fn":"weekday","args":[5244,1562402934955734,11720]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0457","unit":"weekday","case":{"fn":"weekday","args":[-2619,-11,6020]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0458","unit":"weekday","case":{"fn":"weekday","args":[183,6108608561142725,2964]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0459","unit":"weekday","case":{"fn":"weekday","args":[2,7,-15]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0460","unit":"weekday","case":{"fn":"weekday","args":[8605,140,221]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0461","unit":"weekday","case":{"fn":"weekday","args":[298,315,-1216666879396288]},"answer":{"error":"OverflowError: signed integer is less than minimum"}}
+{"id":"0462","unit":"weekday","case":{"fn":"weekday","args":[-18,19,16]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0463","unit":"weekday","case":{"fn":"weekday","args":[31,10693,2249]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0464","unit":"weekday","case":{"fn":"weekday","args":[334,3810,15]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0465","unit":"weekday","case":{"fn":"weekday","args":[939,-81,-7]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0466","unit":"weekday","case":{"fn":"weekday","args":[6261790163775658,5392,5141]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0467","unit":"weekday","case":{"fn":"weekday","args":[-434773873926914,19,2116]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0468","unit":"weekday","case":{"fn":"weekday","args":[180,367,11384]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0469","unit":"weekday","case":{"fn":"weekday","args":[4,9,0]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0470","unit":"weekday","case":{"fn":"weekday","args":[6230,253,-10077]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0471","unit":"weekday","case":{"fn":"weekday","args":[-18,7541,19]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0472","unit":"weekday","case":{"fn":"weekday","args":[19,5163,7300]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0473","unit":"weekday","case":{"fn":"weekday","args":[4,15,124]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0474","unit":"weekday","case":{"fn":"weekday","args":[344,9796,17]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0475","unit":"weekday","case":{"fn":"weekday","args":[1129,7031,143]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0476","unit":"weekday","case":{"fn":"weekday","args":[336,14,11074]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0477","unit":"weekday","case":{"fn":"weekday","args":[6097,222,10786]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0478","unit":"weekday","case":{"fn":"weekday","args":[14,347,-1765]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0479","unit":"weekday","case":{"fn":"weekday","args":[855349807603253,-3758,3190]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0480","unit":"weekday","case":{"fn":"weekday","args":[110,1,-1]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0481","unit":"weekday","case":{"fn":"weekday","args":[8,-2,75]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0482","unit":"weekday","case":{"fn":"weekday","args":[-198,17,41]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0483","unit":"weekday","case":{"fn":"weekday","args":[7946,12,-7798]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0484","unit":"weekday","case":{"fn":"weekday","args":[-6784955950506482,7295,262]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0485","unit":"weekday","case":{"fn":"weekday","args":[-5,11647,16]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0486","unit":"weekday","case":{"fn":"weekday","args":[66,-628,2687351756675957]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0487","unit":"weekday","case":{"fn":"weekday","args":[2513903786957817,8220687330281882,6286]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0488","unit":"weekday","case":{"fn":"weekday","args":[19,9,2307]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0489","unit":"weekday","case":{"fn":"weekday","args":[-6887627013447303,4223,-8]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0490","unit":"weekday","case":{"fn":"weekday","args":[77,3138,-8]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0491","unit":"weekday","case":{"fn":"weekday","args":[5,84,2]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0492","unit":"weekday","case":{"fn":"weekday","args":[19,10,-6499095773784215]},"answer":{"error":"OverflowError: signed integer is less than minimum"}}
+{"id":"0493","unit":"weekday","case":{"fn":"weekday","args":[-317,5,4]},"answer":{"ok":1}}
+{"id":"0494","unit":"weekday","case":{"fn":"weekday","args":[4,-151,0]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0495","unit":"weekday","case":{"fn":"weekday","args":[7,11,3]},"answer":{"ok":5}}
+{"id":"0496","unit":"weekday","case":{"fn":"weekday","args":[3,9,9003]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0497","unit":"weekday","case":{"fn":"weekday","args":[7,3894,48]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0498","unit":"weekday","case":{"fn":"weekday","args":[7785995149200943,5,8]},"answer":{"ok":2}}
+{"id":"0499","unit":"weekday","case":{"fn":"weekday","args":[6307,220,-4712753110837277]},"answer":{"error":"OverflowError: signed integer is less than minimum"}}
+{"id":"0500","unit":"weekday","case":{"fn":"weekday","args":[6901148251868993,106,-299]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0501","unit":"weekday","case":{"fn":"weekday","args":[160,8737481685864265,6854]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0502","unit":"weekday","case":{"fn":"weekday","args":[47,-11,153]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0503","unit":"weekday","case":{"fn":"weekday","args":[3,14,8776677909765924]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0504","unit":"weekday","case":{"fn":"weekday","args":[-3,12,-346]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0505","unit":"weekday","case":{"fn":"weekday","args":[4,-298,-319]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0506","unit":"weekday","case":{"fn":"weekday","args":[-744,-5,-6067]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0507","unit":"weekday","case":{"fn":"weekday","args":[99,1,7334235869307554]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0508","unit":"weekday","case":{"fn":"weekday","args":[8246,16,378]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0509","unit":"weekday","case":{"fn":"weekday","args":[9,-14,-41]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0510","unit":"weekday","case":{"fn":"weekday","args":[-14,-18,-9567]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0511","unit":"weekday","case":{"fn":"weekday","args":[-10904,-48,15]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0512","unit":"weekday","case":{"fn":"weekday","args":[1559,1,2]},"answer":{"ok":4}}
+{"id":"0513","unit":"weekday","case":{"fn":"weekday","args":[8282,112,-7530354346821562]},"answer":{"error":"OverflowError: signed integer is less than minimum"}}
+{"id":"0514","unit":"weekday","case":{"fn":"weekday","args":[15,-66,198088565548805]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0515","unit":"weekday","case":{"fn":"weekday","args":[1899,11,-6]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0516","unit":"weekday","case":{"fn":"weekday","args":[86,15,-48]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0517","unit":"weekday","case":{"fn":"weekday","args":[3246,77,3422343638037680]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0518","unit":"weekday","case":{"fn":"weekday","args":[8913,-3,316]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0519","unit":"weekday","case":{"fn":"weekday","args":[-5209644991779951,6072985347600700,62]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0520","unit":"weekday","case":{"fn":"weekday","args":[6148433159017040,10,-3835416038022090]},"answer":{"error":"OverflowError: signed integer is less than minimum"}}
+{"id":"0521","unit":"weekday","case":{"fn":"weekday","args":[2,1,11465]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0522","unit":"weekday","case":{"fn":"weekday","args":[-4760,18,-8417]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0523","unit":"weekday","case":{"fn":"weekday","args":[-335,9033,0]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0524","unit":"weekday","case":{"fn":"weekday","args":[2,8423,4227]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0525","unit":"weekday","case":{"fn":"weekday","args":[11590,15,-9526]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0526","unit":"weekday","case":{"fn":"weekday","args":[2156,5,-280]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0527","unit":"weekday","case":{"fn":"weekday","args":[9,171,308]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0528","unit":"weekday","case":{"fn":"weekday","args":[1,-5,-184]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0529","unit":"weekday","case":{"fn":"weekday","args":[349,69,18]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0530","unit":"weekday","case":{"fn":"weekday","args":[5342,5146799331638673,3744]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0531","unit":"weekday","case":{"fn":"weekday","args":[-18,-18,43]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0532","unit":"weekday","case":{"fn":"weekday","args":[2217,98,-10353]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0533","unit":"weekday","case":{"fn":"weekday","args":[11833,4855,-1693625078495082]},"answer":{"error":"OverflowError: signed integer is less than minimum"}}
+{"id":"0534","unit":"weekday","case":{"fn":"weekday","args":[10103,1,-379]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0535","unit":"weekday","case":{"fn":"weekday","args":[10081,6,6809]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0536","unit":"weekday","case":{"fn":"weekday","args":[5712,206,16]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0537","unit":"weekday","case":{"fn":"weekday","args":[-250,19,0]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0538","unit":"weekday","case":{"fn":"weekday","args":[-5321,8206,1]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0539","unit":"weekday","case":{"fn":"weekday","args":[223,-11,379]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0540","unit":"weekday","case":{"fn":"weekday","args":[357,341,3414]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0541","unit":"weekday","case":{"fn":"weekday","args":[-11410,-1,12]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0542","unit":"weekday","case":{"fn":"weekday","args":[2,74,5926]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0543","unit":"weekday","case":{"fn":"weekday","args":[5635,-9273,1010608360573869]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0544","unit":"weekday","case":{"fn":"weekday","args":[2734223250876639,3,174]},"answer":{"error":"ValueError: day is out of range for month"}}
+{"id":"0545","unit":"weekday","case":{"fn":"weekday","args":[4971851143554377,86,-143]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0546","unit":"weekday","case":{"fn":"weekday","args":[1,-174,373]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0547","unit":"weekday","case":{"fn":"weekday","args":[168,303,233]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0548","unit":"weekday","case":{"fn":"weekday","args":[-6909,-6449815996041121,19]},"answer":{"error":"OverflowError: signed integer is less than minimum"}}
+{"id":"0549","unit":"weekday","case":{"fn":"weekday","args":[1,-15,5545481460003409]},"answer":{"error":"OverflowError: signed integer is greater than maximum"}}
+{"id":"0550","unit":"weekday","case":{"fn":"weekday","args":[7456,960,10]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0551","unit":"weekday","case":{"fn":"weekday","args":[88,16,2623]},"answer":{"error":"ValueError: month must be in 1..12"}}
+{"id":"0552","unit":"monthrange","case":{"fn":"monthrange","args":[0,-10924]},"answer":{"error":"IllegalMonthError: bad month number -10924; must be 1-12"}}
+{"id":"0553","unit":"monthrange","case":{"fn":"monthrange","args":[1,11]},"answer":{"ok":[3,30]}}
+{"id":"0554","unit":"monthrange","case":{"fn":"monthrange","args":[-1,19]},"answer":{"error":"IllegalMonthError: bad month number 19; must be 1-12"}}
+{"id":"0555","unit":"monthrange","case":{"fn":"monthrange","args":[2,6991]},"answer":{"error":"IllegalMonthError: bad month number 6991; must be 1-12"}}
+{"id":"0556","unit":"monthrange","case":{"fn":"monthrange","args":[-2,5052025645629617]},"answer":{"error":"IllegalMonthError: bad month number 5052025645629617; must be 1-12"}}
+{"id":"0557","unit":"monthrange","case":{"fn":"monthrange","args":[3,7]},"answer":{"ok":[1,31]}}
+{"id":"0558","unit":"monthrange","case":{"fn":"monthrange","args":[4,8582978017263061]},"answer":{"error":"IllegalMonthError: bad month number 8582978017263061; must be 1-12"}}
+{"id":"0559","unit":"monthrange","case":{"fn":"monthrange","args":[7,10445]},"answer":{"error":"IllegalMonthError: bad month number 10445; must be 1-12"}}
+{"id":"0560","unit":"monthrange","case":{"fn":"monthrange","args":[10,9619]},"answer":{"error":"IllegalMonthError: bad month number 9619; must be 1-12"}}
+{"id":"0561","unit":"monthrange","case":{"fn":"monthrange","args":[12,37]},"answer":{"error":"IllegalMonthError: bad month number 37; must be 1-12"}}
+{"id":"0562","unit":"monthrange","case":{"fn":"monthrange","args":[13,-3107226256076257]},"answer":{"error":"IllegalMonthError: bad month number -3107226256076257; must be 1-12"}}
+{"id":"0563","unit":"monthrange","case":{"fn":"monthrange","args":[28,3437976009366249]},"answer":{"error":"IllegalMonthError: bad month number 3437976009366249; must be 1-12"}}
+{"id":"0564","unit":"monthrange","case":{"fn":"monthrange","args":[31,-6947108367250232]},"answer":{"error":"IllegalMonthError: bad month number -6947108367250232; must be 1-12"}}
+{"id":"0565","unit":"monthrange","case":{"fn":"monthrange","args":[60,2161]},"answer":{"error":"IllegalMonthError: bad month number 2161; must be 1-12"}}
+{"id":"0566","unit":"monthrange","case":{"fn":"monthrange","args":[99,0]},"answer":{"error":"IllegalMonthError: bad month number 0; must be 1-12"}}
+{"id":"0567","unit":"monthrange","case":{"fn":"monthrange","args":[100,364]},"answer":{"error":"IllegalMonthError: bad month number 364; must be 1-12"}}
+{"id":"0568","unit":"monthrange","case":{"fn":"monthrange","args":[255,213]},"answer":{"error":"IllegalMonthError: bad month number 213; must be 1-12"}}
+{"id":"0569","unit":"monthrange","case":{"fn":"monthrange","args":[256,5]},"answer":{"ok":[3,31]}}
+{"id":"0570","unit":"monthrange","case":{"fn":"monthrange","args":[365,129]},"answer":{"error":"IllegalMonthError: bad month number 129; must be 1-12"}}
+{"id":"0571","unit":"monthrange","case":{"fn":"monthrange","args":[400,18]},"answer":{"error":"IllegalMonthError: bad month number 18; must be 1-12"}}
+{"id":"0572","unit":"monthrange","case":{"fn":"monthrange","args":[1000,7746685344666737]},"answer":{"error":"IllegalMonthError: bad month number 7746685344666737; must be 1-12"}}
+{"id":"0573","unit":"monthrange","case":{"fn":"monthrange","args":[1900,-9]},"answer":{"error":"IllegalMonthError: bad month number -9; must be 1-12"}}
+{"id":"0574","unit":"monthrange","case":{"fn":"monthrange","args":[2000,14]},"answer":{"error":"IllegalMonthError: bad month number 14; must be 1-12"}}
+{"id":"0575","unit":"monthrange","case":{"fn":"monthrange","args":[2024,10]},"answer":{"ok":[1,31]}}
+{"id":"0576","unit":"monthrange","case":{"fn":"monthrange","args":[9999,18]},"answer":{"error":"IllegalMonthError: bad month number 18; must be 1-12"}}
+{"id":"0577","unit":"monthrange","case":{"fn":"monthrange","args":[10000,163]},"answer":{"error":"IllegalMonthError: bad month number 163; must be 1-12"}}
+{"id":"0578","unit":"monthrange","case":{"fn":"monthrange","args":[-4,7055]},"answer":{"error":"IllegalMonthError: bad month number 7055; must be 1-12"}}
+{"id":"0579","unit":"monthrange","case":{"fn":"monthrange","args":[-100,148]},"answer":{"error":"IllegalMonthError: bad month number 148; must be 1-12"}}
+{"id":"0580","unit":"monthrange","case":{"fn":"monthrange","args":[2147483647,185]},"answer":{"error":"IllegalMonthError: bad month number 185; must be 1-12"}}
+{"id":"0581","unit":"monthrange","case":{"fn":"monthrange","args":[-2147483648,-4]},"answer":{"error":"IllegalMonthError: bad month number -4; must be 1-12"}}
+{"id":"0582","unit":"monthrange","case":{"fn":"monthrange","args":[4294967296,19]},"answer":{"error":"IllegalMonthError: bad month number 19; must be 1-12"}}
+{"id":"0583","unit":"monthrange","case":{"fn":"monthrange","args":[9007199254740991,274]},"answer":{"error":"IllegalMonthError: bad month number 274; must be 1-12"}}
+{"id":"0584","unit":"monthrange","case":{"fn":"monthrange","args":[4050642669047260,0]},"answer":{"error":"IllegalMonthError: bad month number 0; must be 1-12"}}
+{"id":"0585","unit":"monthrange","case":{"fn":"monthrange","args":[-18,1]},"answer":{"ok":[4,31]}}
+{"id":"0586","unit":"monthrange","case":{"fn":"monthrange","args":[9,-1]},"answer":{"error":"IllegalMonthError: bad month number -1; must be 1-12"}}
+{"id":"0587","unit":"monthrange","case":{"fn":"monthrange","args":[260,-2]},"answer":{"error":"IllegalMonthError: bad month number -2; must be 1-12"}}
+{"id":"0588","unit":"monthrange","case":{"fn":"monthrange","args":[2302,3]},"answer":{"ok":[5,31]}}
+{"id":"0589","unit":"monthrange","case":{"fn":"monthrange","args":[8700,4]},"answer":{"ok":[6,30]}}
+{"id":"0590","unit":"monthrange","case":{"fn":"monthrange","args":[9200,7]},"answer":{"ok":[5,31]}}
+{"id":"0591","unit":"monthrange","case":{"fn":"monthrange","args":[14,10]},"answer":{"ok":[2,31]}}
+{"id":"0592","unit":"monthrange","case":{"fn":"monthrange","args":[-9575,12]},"answer":{"ok":[0,31]}}
+{"id":"0593","unit":"monthrange","case":{"fn":"monthrange","args":[134,13]},"answer":{"error":"IllegalMonthError: bad month number 13; must be 1-12"}}
+{"id":"0594","unit":"monthrange","case":{"fn":"monthrange","args":[8,28]},"answer":{"error":"IllegalMonthError: bad month number 28; must be 1-12"}}
+{"id":"0595","unit":"monthrange","case":{"fn":"monthrange","args":[147,31]},"answer":{"error":"IllegalMonthError: bad month number 31; must be 1-12"}}
+{"id":"0596","unit":"monthrange","case":{"fn":"monthrange","args":[-87,60]},"answer":{"error":"IllegalMonthError: bad month number 60; must be 1-12"}}
+{"id":"0597","unit":"monthrange","case":{"fn":"monthrange","args":[6478701930954645,99]},"answer":{"error":"IllegalMonthError: bad month number 99; must be 1-12"}}
+{"id":"0598","unit":"monthrange","case":{"fn":"monthrange","args":[-95,100]},"answer":{"error":"IllegalMonthError: bad month number 100; must be 1-12"}}
+{"id":"0599","unit":"monthrange","case":{"fn":"monthrange","args":[-9,255]},"answer":{"error":"IllegalMonthError: bad month number 255; must be 1-12"}}
+{"id":"0600","unit":"monthrange","case":{"fn":"monthrange","args":[-18,256]},"answer":{"error":"IllegalMonthError: bad month number 256; must be 1-12"}}
+{"id":"0601","unit":"monthrange","case":{"fn":"monthrange","args":[19,365]},"answer":{"error":"IllegalMonthError: bad month number 365; must be 1-12"}}
+{"id":"0602","unit":"monthrange","case":{"fn":"monthrange","args":[5,400]},"answer":{"error":"IllegalMonthError: bad month number 400; must be 1-12"}}
+{"id":"0603","unit":"monthrange","case":{"fn":"monthrange","args":[3120858176822653,1000]},"answer":{"error":"IllegalMonthError: bad month number 1000; must be 1-12"}}
+{"id":"0604","unit":"monthrange","case":{"fn":"monthrange","args":[-191,1900]},"answer":{"error":"IllegalMonthError: bad month number 1900; must be 1-12"}}
+{"id":"0605","unit":"monthrange","case":{"fn":"monthrange","args":[4834,2000]},"answer":{"error":"IllegalMonthError: bad month number 2000; must be 1-12"}}
+{"id":"0606","unit":"monthrange","case":{"fn":"monthrange","args":[8,2024]},"answer":{"error":"IllegalMonthError: bad month number 2024; must be 1-12"}}
+{"id":"0607","unit":"monthrange","case":{"fn":"monthrange","args":[5565,9999]},"answer":{"error":"IllegalMonthError: bad month number 9999; must be 1-12"}}
+{"id":"0608","unit":"monthrange","case":{"fn":"monthrange","args":[0,10000]},"answer":{"error":"IllegalMonthError: bad month number 10000; must be 1-12"}}
+{"id":"0609","unit":"monthrange","case":{"fn":"monthrange","args":[12,-4]},"answer":{"error":"IllegalMonthError: bad month number -4; must be 1-12"}}
+{"id":"0610","unit":"monthrange","case":{"fn":"monthrange","args":[14,-100]},"answer":{"error":"IllegalMonthError: bad month number -100; must be 1-12"}}
+{"id":"0611","unit":"monthrange","case":{"fn":"monthrange","args":[10,2147483647]},"answer":{"error":"IllegalMonthError: bad month number 2147483647; must be 1-12"}}
+{"id":"0612","unit":"monthrange","case":{"fn":"monthrange","args":[-11,-2147483648]},"answer":{"error":"IllegalMonthError: bad month number -2147483648; must be 1-12"}}
+{"id":"0613","unit":"monthrange","case":{"fn":"monthrange","args":[247,4294967296]},"answer":{"error":"IllegalMonthError: bad month number 4294967296; must be 1-12"}}
+{"id":"0614","unit":"monthrange","case":{"fn":"monthrange","args":[-301,9007199254740991]},"answer":{"error":"IllegalMonthError: bad month number 9007199254740991; must be 1-12"}}
+{"id":"0615","unit":"monthrange","case":{"fn":"monthrange","args":[18,113]},"answer":{"error":"IllegalMonthError: bad month number 113; must be 1-12"}}
+{"id":"0616","unit":"monthrange","case":{"fn":"monthrange","args":[0,61]},"answer":{"error":"IllegalMonthError: bad month number 61; must be 1-12"}}
+{"id":"0617","unit":"monthrange","case":{"fn":"monthrange","args":[4120562381203319,-933089172342481]},"answer":{"error":"IllegalMonthError: bad month number -933089172342481; must be 1-12"}}
+{"id":"0618","unit":"monthrange","case":{"fn":"monthrange","args":[915,10]},"answer":{"ok":[1,31]}}
+{"id":"0619","unit":"monthrange","case":{"fn":"monthrange","args":[19,-6082883963709064]},"answer":{"error":"IllegalMonthError: bad month number -6082883963709064; must be 1-12"}}
+{"id":"0620","unit":"monthrange","case":{"fn":"monthrange","args":[-1,-17]},"answer":{"error":"IllegalMonthError: bad month number -17; must be 1-12"}}
+{"id":"0621","unit":"monthrange","case":{"fn":"monthrange","args":[327,-13]},"answer":{"error":"IllegalMonthError: bad month number -13; must be 1-12"}}
+{"id":"0622","unit":"monthrange","case":{"fn":"monthrange","args":[14,258]},"answer":{"error":"IllegalMonthError: bad month number 258; must be 1-12"}}
+{"id":"0623","unit":"monthrange","case":{"fn":"monthrange","args":[273,10]},"answer":{"ok":[2,31]}}
+{"id":"0624","unit":"monthrange","case":{"fn":"monthrange","args":[3,280]},"answer":{"error":"IllegalMonthError: bad month number 280; must be 1-12"}}
+{"id":"0625","unit":"monthrange","case":{"fn":"monthrange","args":[6,6150559909763736]},"answer":{"error":"IllegalMonthError: bad month number 6150559909763736; must be 1-12"}}
+{"id":"0626","unit":"monthrange","case":{"fn":"monthrange","args":[2,13]},"answer":{"error":"IllegalMonthError: bad month number 13; must be 1-12"}}
+{"id":"0627","unit":"monthrange","case":{"fn":"monthrange","args":[-8580,149]},"answer":{"error":"IllegalMonthError: bad month number 149; must be 1-12"}}
+{"id":"0628","unit":"monthrange","case":{"fn":"monthrange","args":[363,4980447980538975]},"answer":{"error":"IllegalMonthError: bad month number 4980447980538975; must be 1-12"}}
+{"id":"0629","unit":"monthrange","case":{"fn":"monthrange","args":[151,5]},"answer":{"ok":[5,31]}}
+{"id":"0630","unit":"monthrange","case":{"fn":"monthrange","args":[-195,15]},"answer":{"error":"IllegalMonthError: bad month number 15; must be 1-12"}}
+{"id":"0631","unit":"monthrange","case":{"fn":"monthrange","args":[2,-13]},"answer":{"error":"IllegalMonthError: bad month number -13; must be 1-12"}}
+{"id":"0632","unit":"monthrange","case":{"fn":"monthrange","args":[381,-13]},"answer":{"error":"IllegalMonthError: bad month number -13; must be 1-12"}}
+{"id":"0633","unit":"monthrange","case":{"fn":"monthrange","args":[279,2]},"answer":{"ok":[5,28]}}
+{"id":"0634","unit":"monthrange","case":{"fn":"monthrange","args":[980,-379]},"answer":{"error":"IllegalMonthError: bad month number -379; must be 1-12"}}
+{"id":"0635","unit":"monthrange","case":{"fn":"monthrange","args":[6378011168433905,-398]},"answer":{"error":"IllegalMonthError: bad month number -398; must be 1-12"}}
+{"id":"0636","unit":"monthrange","case":{"fn":"monthrange","args":[3152224730942673,398]},"answer":{"error":"IllegalMonthError: bad month number 398; must be 1-12"}}
+{"id":"0637","unit":"monthrange","case":{"fn":"monthrange","args":[7,2408]},"answer":{"error":"IllegalMonthError: bad month number 2408; must be 1-12"}}
+{"id":"0638","unit":"monthrange","case":{"fn":"monthrange","args":[6332,6339]},"answer":{"error":"IllegalMonthError: bad month number 6339; must be 1-12"}}
+{"id":"0639","unit":"monthrange","case":{"fn":"monthrange","args":[-2543,-12]},"answer":{"error":"IllegalMonthError: bad month number -12; must be 1-12"}}
+{"id":"0640","unit":"monthrange","case":{"fn":"monthrange","args":[-13,-97]},"answer":{"error":"IllegalMonthError: bad month number -97; must be 1-12"}}
+{"id":"0641","unit":"monthrange","case":{"fn":"monthrange","args":[-124,0]},"answer":{"error":"IllegalMonthError: bad month number 0; must be 1-12"}}
+{"id":"0642","unit":"monthrange","case":{"fn":"monthrange","args":[9227,208]},"answer":{"error":"IllegalMonthError: bad month number 208; must be 1-12"}}
+{"id":"0643","unit":"monthrange","case":{"fn":"monthrange","args":[13,-6448780067334055]},"answer":{"error":"IllegalMonthError: bad month number -6448780067334055; must be 1-12"}}
+{"id":"0644","unit":"monthrange","case":{"fn":"monthrange","args":[0,25]},"answer":{"error":"IllegalMonthError: bad month number 25; must be 1-12"}}
+{"id":"0645","unit":"monthrange","case":{"fn":"monthrange","args":[10,16]},"answer":{"error":"IllegalMonthError: bad month number 16; must be 1-12"}}
+{"id":"0646","unit":"monthrange","case":{"fn":"monthrange","args":[12,11774]},"answer":{"error":"IllegalMonthError: bad month number 11774; must be 1-12"}}
+{"id":"0647","unit":"monthrange","case":{"fn":"monthrange","args":[3,-327]},"answer":{"error":"IllegalMonthError: bad month number -327; must be 1-12"}}
+{"id":"0648","unit":"monthrange","case":{"fn":"monthrange","args":[17,6]},"answer":{"ok":[3,30]}}
+{"id":"0649","unit":"monthrange","case":{"fn":"monthrange","args":[19,-7]},"answer":{"error":"IllegalMonthError: bad month number -7; must be 1-12"}}
+{"id":"0650","unit":"monthrange","case":{"fn":"monthrange","args":[13,3578035598608445]},"answer":{"error":"IllegalMonthError: bad month number 3578035598608445; must be 1-12"}}
+{"id":"0651","unit":"monthrange","case":{"fn":"monthrange","args":[19,16]},"answer":{"error":"IllegalMonthError: bad month number 16; must be 1-12"}}
+{"id":"0652","unit":"monthrange","case":{"fn":"monthrange","args":[0,3763220454637521]},"answer":{"error":"IllegalMonthError: bad month number 3763220454637521; must be 1-12"}}
+{"id":"0653","unit":"monthrange","case":{"fn":"monthrange","args":[12,11646]},"answer":{"error":"IllegalMonthError: bad month number 11646; must be 1-12"}}
+{"id":"0654","unit":"monthrange","case":{"fn":"monthrange","args":[-765,223374554354386]},"answer":{"error":"IllegalMonthError: bad month number 223374554354386; must be 1-12"}}
+{"id":"0655","unit":"monthrange","case":{"fn":"monthrange","args":[279,73]},"answer":{"error":"IllegalMonthError: bad month number 73; must be 1-12"}}
+{"id":"0656","unit":"monthrange","case":{"fn":"monthrange","args":[-8339631918044133,132]},"answer":{"error":"IllegalMonthError: bad month number 132; must be 1-12"}}
+{"id":"0657","unit":"monthrange","case":{"fn":"monthrange","args":[115,10904]},"answer":{"error":"IllegalMonthError: bad month number 10904; must be 1-12"}}
+{"id":"0658","unit":"monthrange","case":{"fn":"monthrange","args":[-10,253]},"answer":{"error":"IllegalMonthError: bad month number 253; must be 1-12"}}
+{"id":"0659","unit":"monthrange","case":{"fn":"monthrange","args":[676533376345593,6]},"answer":{"ok":[1,30]}}
+{"id":"0660","unit":"monthrange","case":{"fn":"monthrange","args":[327,219]},"answer":{"error":"IllegalMonthError: bad month number 219; must be 1-12"}}
+{"id":"0661","unit":"monthrange","case":{"fn":"monthrange","args":[9360,-13]},"answer":{"error":"IllegalMonthError: bad month number -13; must be 1-12"}}
+{"id":"0662","unit":"monthrange","case":{"fn":"monthrange","args":[9591,14]},"answer":{"error":"IllegalMonthError: bad month number 14; must be 1-12"}}
+{"id":"0663","unit":"monthrange","case":{"fn":"monthrange","args":[8324,-6]},"answer":{"error":"IllegalMonthError: bad month number -6; must be 1-12"}}
+{"id":"0664","unit":"monthrange","case":{"fn":"monthrange","args":[15,15]},"answer":{"error":"IllegalMonthError: bad month number 15; must be 1-12"}}
+{"id":"0665","unit":"monthrange","case":{"fn":"monthrange","args":[9,9]},"answer":{"ok":[1,30]}}
+{"id":"0666","unit":"monthrange","case":{"fn":"monthrange","args":[7,11]},"answer":{"ok":[3,30]}}
+{"id":"0667","unit":"monthrange","case":{"fn":"monthrange","args":[-19,3]},"answer":{"ok":[6,31]}}
+{"id":"0668","unit":"monthrange","case":{"fn":"monthrange","args":[195,-1561]},"answer":{"error":"IllegalMonthError: bad month number -1561; must be 1-12"}}
+{"id":"0669","unit":"monthrange","case":{"fn":"monthrange","args":[-45,1409]},"answer":{"error":"IllegalMonthError: bad month number 1409; must be 1-12"}}
+{"id":"0670","unit":"monthrange","case":{"fn":"monthrange","args":[3,-8993]},"answer":{"error":"IllegalMonthError: bad month number -8993; must be 1-12"}}
+{"id":"0671","unit":"monthrange","case":{"fn":"monthrange","args":[-5458,41]},"answer":{"error":"IllegalMonthError: bad month number 41; must be 1-12"}}
+{"id":"0672","unit":"monthrange","case":{"fn":"monthrange","args":[8559861567387143,9]},"answer":{"ok":[2,30]}}
+{"id":"0673","unit":"monthrange","case":{"fn":"monthrange","args":[4,308]},"answer":{"error":"IllegalMonthError: bad month number 308; must be 1-12"}}
+{"id":"0674","unit":"monthrange","case":{"fn":"monthrange","args":[5424,7652305004488065]},"answer":{"error":"IllegalMonthError: bad month number 7652305004488065; must be 1-12"}}
+{"id":"0675","unit":"monthrange","case":{"fn":"monthrange","args":[1850,7844]},"answer":{"error":"IllegalMonthError: bad month number 7844; must be 1-12"}}
+{"id":"0676","unit":"monthrange","case":{"fn":"monthrange","args":[13,11515]},"answer":{"error":"IllegalMonthError: bad month number 11515; must be 1-12"}}
+{"id":"0677","unit":"monthrange","case":{"fn":"monthrange","args":[18,13]},"answer":{"error":"IllegalMonthError: bad month number 13; must be 1-12"}}
+{"id":"0678","unit":"monthrange","case":{"fn":"monthrange","args":[185,78]},"answer":{"error":"IllegalMonthError: bad month number 78; must be 1-12"}}
+{"id":"0679","unit":"monthrange","case":{"fn":"monthrange","args":[113,116]},"answer":{"error":"IllegalMonthError: bad month number 116; must be 1-12"}}
+{"id":"0680","unit":"monthrange","case":{"fn":"monthrange","args":[356,4131]},"answer":{"error":"IllegalMonthError: bad month number 4131; must be 1-12"}}
+{"id":"0681","unit":"monthrange","case":{"fn":"monthrange","args":[7739,17]},"answer":{"error":"IllegalMonthError: bad month number 17; must be 1-12"}}
+{"id":"0682","unit":"monthrange","case":{"fn":"monthrange","args":[-332,-111]},"answer":{"error":"IllegalMonthError: bad month number -111; must be 1-12"}}
+{"id":"0683","unit":"monthrange","case":{"fn":"monthrange","args":[4155266647425277,1]},"answer":{"ok":[4,31]}}
+{"id":"0684","unit":"monthrange","case":{"fn":"monthrange","args":[5,5117597820087565]},"answer":{"error":"IllegalMonthError: bad month number 5117597820087565; must be 1-12"}}
+{"id":"0685","unit":"monthrange","case":{"fn":"monthrange","args":[9,-467334585026133]},"answer":{"error":"IllegalMonthError: bad month number -467334585026133; must be 1-12"}}
+{"id":"0686","unit":"monthrange","case":{"fn":"monthrange","args":[278,-4]},"answer":{"error":"IllegalMonthError: bad month number -4; must be 1-12"}}
+{"id":"0687","unit":"monthrange","case":{"fn":"monthrange","args":[13,18]},"answer":{"error":"IllegalMonthError: bad month number 18; must be 1-12"}}
+{"id":"0688","unit":"monthrange","case":{"fn":"monthrange","args":[2249052201065357,6631225972865419]},"answer":{"error":"IllegalMonthError: bad month number 6631225972865419; must be 1-12"}}
+{"id":"0689","unit":"monthrange","case":{"fn":"monthrange","args":[9481,-113]},"answer":{"error":"IllegalMonthError: bad month number -113; must be 1-12"}}
+{"id":"0690","unit":"monthrange","case":{"fn":"monthrange","args":[9179,19]},"answer":{"error":"IllegalMonthError: bad month number 19; must be 1-12"}}
+{"id":"0691","unit":"monthrange","case":{"fn":"monthrange","args":[145,-76]},"answer":{"error":"IllegalMonthError: bad month number -76; must be 1-12"}}
+{"id":"0692","unit":"monthrange","case":{"fn":"monthrange","args":[-6008,361]},"answer":{"error":"IllegalMonthError: bad month number 361; must be 1-12"}}
+{"id":"0693","unit":"monthrange","case":{"fn":"monthrange","args":[-2386,-180]},"answer":{"error":"IllegalMonthError: bad month number -180; must be 1-12"}}
+{"id":"0694","unit":"monthrange","case":{"fn":"monthrange","args":[-3048470590077055,11411]},"answer":{"error":"IllegalMonthError: bad month number 11411; must be 1-12"}}
+{"id":"0695","unit":"monthrange","case":{"fn":"monthrange","args":[5,3638]},"answer":{"error":"IllegalMonthError: bad month number 3638; must be 1-12"}}
+{"id":"0696","unit":"monthrange","case":{"fn":"monthrange","args":[302,-361]},"answer":{"error":"IllegalMonthError: bad month number -361; must be 1-12"}}
+{"id":"0697","unit":"monthrange","case":{"fn":"monthrange","args":[-249,8148]},"answer":{"error":"IllegalMonthError: bad month number 8148; must be 1-12"}}
+{"id":"0698","unit":"monthrange","case":{"fn":"monthrange","args":[-4267701877715634,-105]},"answer":{"error":"IllegalMonthError: bad month number -105; must be 1-12"}}
+{"id":"0699","unit":"monthrange","case":{"fn":"monthrange","args":[50,9]},"answer":{"ok":[3,30]}}
+{"id":"0700","unit":"monthrange","case":{"fn":"monthrange","args":[840,6190]},"answer":{"error":"IllegalMonthError: bad month number 6190; must be 1-12"}}
+{"id":"0701","unit":"monthrange","case":{"fn":"monthrange","args":[-2289,821538753652139]},"answer":{"error":"IllegalMonthError: bad month number 821538753652139; must be 1-12"}}
+{"id":"0702","unit":"monthrange","case":{"fn":"monthrange","args":[21,-329]},"answer":{"error":"IllegalMonthError: bad month number -329; must be 1-12"}}
+{"id":"0703","unit":"monthrange","case":{"fn":"monthrange","args":[1297,1]},"answer":{"ok":[1,31]}}
+{"id":"0704","unit":"monthrange","case":{"fn":"monthrange","args":[6297304052084578,6160397241375722]},"answer":{"error":"IllegalMonthError: bad month number 6160397241375722; must be 1-12"}}
+{"id":"0705","unit":"monthrange","case":{"fn":"monthrange","args":[-12,-162]},"answer":{"error":"IllegalMonthError: bad month number -162; must be 1-12"}}
+{"id":"0706","unit":"monthrange","case":{"fn":"monthrange","args":[17,2]},"answer":{"ok":[2,28]}}
+{"id":"0707","unit":"monthrange","case":{"fn":"monthrange","args":[4947106817013371,158]},"answer":{"error":"IllegalMonthError: bad month number 158; must be 1-12"}}
+{"id":"0708","unit":"monthrange","case":{"fn":"monthrange","args":[392,15]},"answer":{"error":"IllegalMonthError: bad month number 15; must be 1-12"}}
+{"id":"0709","unit":"monthrange","case":{"fn":"monthrange","args":[-347,108]},"answer":{"error":"IllegalMonthError: bad month number 108; must be 1-12"}}
+{"id":"0710","unit":"monthrange","case":{"fn":"monthrange","args":[243,14]},"answer":{"error":"IllegalMonthError: bad month number 14; must be 1-12"}}
+{"id":"0711","unit":"monthrange","case":{"fn":"monthrange","args":[16,-8]},"answer":{"error":"IllegalMonthError: bad month number -8; must be 1-12"}}
+{"id":"0712","unit":"monthrange","case":{"fn":"monthrange","args":[4202,8]},"answer":{"ok":[6,31]}}
+{"id":"0713","unit":"monthrange","case":{"fn":"monthrange","args":[18,6]},"answer":{"ok":[4,30]}}
+{"id":"0714","unit":"monthrange","case":{"fn":"monthrange","args":[86,9900]},"answer":{"error":"IllegalMonthError: bad month number 9900; must be 1-12"}}

@@ -1,0 +1,21 @@
+{
+  "compiler": "3237c1496",
+  "source": "rattle/rules",
+  "sourceSha256": "fb650d1f8bb5c83fb48e2ad2dcaf772a5418779eb7ac6c5c59504cc25365d68f",
+  "functions": [
+    {
+      "name": "is_leap",
+      "contract": "ensures leap { result ≡ true → (year % 4 ≡ 0) × ((year % 100 ≡ 0) → (year % 400 ≡ 0)) }\nensures common { (year % 4 ≡ 0) → ((year % 100 ≡ 0) → (year % 400 ≡ 0)) → result ≡ true }",
+      "units": [
+        "isleap"
+      ]
+    },
+    {
+      "name": "days_in",
+      "contract": "ensures february { month ≡ 2 → leap ≡ true → result ≡ 29 }\nensures short_february { month ≡ 2 → leap ≡ false → result ≡ 28 }\nensures thirty { (month ≡ 4) ⊎ (month ≡ 6) ⊎ (month ≡ 9) ⊎ (month ≡ 11) → result ≡ 30 }\nensures bounds { (28 ≤ result) × (result ≤ 31) }",
+      "units": [
+        "monthrange"
+      ]
+    }
+  ]
+}

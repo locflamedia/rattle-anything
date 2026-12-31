@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 278" width="880" height="278" role="img" aria-label="Rattle Anything: 2 proved and matching, 2 matching">
+<style>
+:root{--ink:#17200F;--soft:#5C6650;--ground:#EEF0E4;--proved:#8DA83F;--matches:#C9AE63;--differs:#E8391B}
+@media (prefers-color-scheme:dark){:root{--ink:#EEF0E4;--soft:#9BA68C;--ground:#17200F;--proved:#A9C25D;--matches:#D9C58C;--differs:#FF5A3C}}
+text{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:var(--ink)}
+.soft{fill:var(--soft)}.ground,.band{fill:var(--ground)}.tail{fill:var(--ink)}
+.proved{fill:var(--proved)}.matches{fill:var(--matches)}.differs{fill:var(--differs)}
+.todo{fill:none;stroke:var(--soft);stroke-width:1.5;stroke-dasharray:4 3}
+</style>
+<rect class="ground" width="880" height="278" rx="14"/>
+<path class="tail" d="M0 40C60 40 120 47 164 50C172 51 172 133 164 134C120 137 60 144 0 144Z"/><rect class="band" x="110" y="44" width="10" height="96"/><rect class="band" x="130" y="44" width="10" height="96"/><rect class="band" x="150" y="44" width="10" height="96"/>
+<path class="proved" transform="translate(196 92) rotate(-90)" d="M-33.6 -18.86C-12.6 -23.01 12.6 -23.01 33.6 -18.86C46.2 -15.09 46.2 0.94 36.12 10.37C29.4 19.24 14.28 19.99 0 19.99C-14.28 19.99 -29.4 19.24 -36.12 10.37C-46.2 0.94 -46.2 -15.09 -33.6 -18.86Z"><title>isleap: proved and matching</title></path>
+<path class="proved" transform="translate(242 92) rotate(-90)" d="M-28 -18.86C-10.5 -23.01 10.5 -23.01 28 -18.86C38.5 -15.09 38.5 0.94 30.1 10.37C24.5 19.24 11.9 19.99 0 19.99C-11.9 19.99 -24.5 19.24 -30.1 10.37C-38.5 0.94 -38.5 -15.09 -28 -18.86Z"><title>monthrange: proved and matching</title></path>
+<path class="matches" transform="translate(288 92) rotate(-90)" d="M-22.4 -18.86C-8.4 -23.01 8.4 -23.01 22.4 -18.86C30.8 -15.09 30.8 0.94 24.08 10.37C19.6 19.24 9.52 19.99 0 19.99C-9.52 19.99 -19.6 19.24 -24.08 10.37C-30.8 0.94 -30.8 -15.09 -22.4 -18.86Z"><title>weekday: matching</title></path>
+<path class="matches" transform="translate(334 92) rotate(-90)" d="M-16.8 -18.86C-6.3 -23.01 6.3 -23.01 16.8 -18.86C23.1 -15.09 23.1 0.94 18.06 10.37C14.7 19.24 7.14 19.99 0 19.99C-7.14 19.99 -14.7 19.24 -18.06 10.37C-23.1 0.94 -23.1 -15.09 -16.8 -18.86Z"><title>leapdays: matching</title></path>
+<text x="40" y="182">2 proved and matching, 2 matching</text>
+<path class="proved" transform="translate(48 213) rotate(-90)" d="M-6.8 -6.5C-2.55 -7.93 2.55 -7.93 6.8 -6.5C9.35 -5.2 9.35 0.33 7.31 3.58C5.95 6.63 2.89 6.89 0 6.89C-2.89 6.89 -5.95 6.63 -7.31 3.58C-9.35 0.33 -9.35 -5.2 -6.8 -6.5Z"/><text x="68" y="218">isleap</text><text class="soft" x="420" y="218" text-anchor="end">115/115</text>
+<path class="proved" transform="translate(48 239) rotate(-90)" d="M-6.8 -6.5C-2.55 -7.93 2.55 -7.93 6.8 -6.5C9.35 -5.2 9.35 0.33 7.31 3.58C5.95 6.63 2.89 6.89 0 6.89C-2.89 6.89 -5.95 6.63 -7.31 3.58C-9.35 0.33 -9.35 -5.2 -6.8 -6.5Z"/><text x="68" y="244">monthrange</text><text class="soft" x="420" y="244" text-anchor="end">217/217</text>
+<path class="matches" transform="translate(468 213) rotate(-90)" d="M-6.8 -6.5C-2.55 -7.93 2.55 -7.93 6.8 -6.5C9.35 -5.2 9.35 0.33 7.31 3.58C5.95 6.63 2.89 6.89 0 6.89C-2.89 6.89 -5.95 6.63 -7.31 3.58C-9.35 0.33 -9.35 -5.2 -6.8 -6.5Z"/><text x="488" y="218">weekday</text><text class="soft" x="840" y="218" text-anchor="end">210/210</text>
+<path class="matches" transform="translate(468 239) rotate(-90)" d="M-6.8 -6.5C-2.55 -7.93 2.55 -7.93 6.8 -6.5C9.35 -5.2 9.35 0.33 7.31 3.58C5.95 6.63 2.89 6.89 0 6.89C-2.89 6.89 -5.95 6.63 -7.31 3.58C-9.35 0.33 -9.35 -5.2 -6.8 -6.5Z"/><text x="488" y="244">leapdays</text><text class="soft" x="840" y="244" text-anchor="end">172/172</text>
+</svg>
