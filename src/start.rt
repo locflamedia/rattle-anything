@@ -45,7 +45,7 @@ fn wanted(word: &str, found: &Json) -> Result<(String, Json), Stop> {
     let mut out: Vec<Json> = Vec::new();
     for of in types.split(',').filter(|t: &&str| !t.is_empty()) {
         if parse_type(of).is_none() {
-            return usage(format!("{} is not a type. Use bool, int, nat, float, str, any, \"list T\" or \"T?\".", of));
+            return usage(format!("{} is not a type. Use bool, int, nat, float, str, any, like, \"list T\" or \"T?\".", of));
         }
         out.push(json::text(of.trim()));
     }

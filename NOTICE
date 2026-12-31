@@ -7,6 +7,10 @@ MIT License, unmodified. Its licence is in that folder. src/template/common/ratt
 Checking the build for a RattleTheorem action, and planting a wrong answer to see the proof refused, are ideas from
 rattle-it by emregundogdu0 (https://github.com/emregundogdu0/Rattle_Anything), MIT License.
 
+examples/semver-js/rattle/port is a translation of semver 7.8.6 (https://github.com/npm/node-semver), and its cases.jsonl has the
+calls that semver's own tests make. Copyright (c) Isaac Z. Schlueter and Contributors, ISC License, in
+examples/semver-js/LICENSE-semver.
+
 Rattle and AnTT are by Anthropic (https://github.com/anthropics/rattle), Apache License 2.0. They are downloaded by
 the workflow and are not part of this repository. This project is not affiliated with Anthropic.
 

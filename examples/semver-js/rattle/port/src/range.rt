@@ -1,0 +1,567 @@
+//! `classes/comparator.js`, `classes/range.js` and `ranges/subset.js`.
+
+use super::patterns::patterns;
+use super::regex::Found;
+use super::version::{Id, Options, Version, compare, trim, words};
+use bridge::{Fault, error};
+
+const NOTHING: &str = "<0.0.0-0";
+
+#[derive(Clone)]
+pub struct Comparator {
+    pub operator: String,
+    /// `None` allows any version.
+    pub version: Option<Version>,
+    pub value: String,
+    options: Options,
+}
+
+#[derive(Clone)]
+pub struct Set {
+    pub comparators: Vec<Comparator>,
+    /// semver keeps the sets that it has parsed, and takes two uses of one for equal.
+    key: Option<String>,
+}
+
+pub struct Range {
+    pub raw: String,
+    pub sets: Vec<Set>,
+    pub options: Options,
+}
+
+pub fn holds(operator: &str, order: i32) -> bool {
+    match operator {
+        ">" => order > 0,
+        ">=" => order >= 0,
+        "<" => order < 0,
+        "<=" => order <= 0,
+        "!=" => order != 0,
+        _ => order == 0,
+    }
+}
+
+impl Comparator {
+    pub fn new(text: &str, options: &Options) -> Result<Comparator, Fault> {
+        let text = words(trim(text)).join(" ");
+        let found = match patterns().comparator.of(options.loose).find(&text) {
+            Some(found) => found,
+            None => return error(&format!("TypeError: Invalid comparator: {}", text)),
+        };
+        let mut operator = found.part(1);
+        if operator == "=" {
+            operator.clear();
+        }
+        let version = match found.group(2) {
+            Some(version) => Some(Version::parse(&version, &Options::loose(options.loose))?),
+            None => None,
+        };
+        let value = match &version {
+            Some(version) => format!("{}{}", operator, version.text()),
+            None => String::new(),
+        };
+        Ok(Comparator { operator, version, value, options: options.clone() })
+    }
+
+    fn is_up(&self) -> bool {
+        self.operator.starts_with('>')
+    }
+
+    fn is_down(&self) -> bool {
+        self.operator.starts_with('<')
+    }
+
+    fn test(&self, version: &Version) -> Result<bool, Fault> {
+        match &self.version {
+            Some(limit) => Ok(holds(&self.operator, compare(version, limit, &self.options)?)),
+            None => Ok(true),
+        }
+    }
+
+    fn intersects(&self, other: &Comparator, options: &Options) -> Result<bool, Fault> {
+        let mine = match &self.version {
+            Some(mine) => mine,
+            None => return Ok(true),
+        };
+        // In semver a prerelease intersects `*` only if it comes second.
+        if self.operator.is_empty() {
+            return Range::new(&other.value, options)?.test_text(&self.value);
+        }
+        let theirs = match &other.version {
+            Some(theirs) => theirs,
+            None => return Ok(true),
+        };
+        if other.operator.is_empty() {
+            return Range::new(&self.value, options)?.test(theirs);
+        }
+        let nothing = |c: &Comparator| if options.pre { c.value == NOTHING } else { c.value.starts_with("<0.0.0") };
+        if nothing(self) || nothing(other) {
+            return Ok(false);
+        }
+        if (self.is_up() && other.is_up()) || (self.is_down() && other.is_down()) {
+            return Ok(true);
+        }
+        if mine.text() == theirs.text() && self.operator.ends_with('=') && other.operator.ends_with('=') {
+            return Ok(true);
+        }
+        let order = compare(mine, theirs, options)?;
+        Ok((order < 0 && self.is_up() && other.is_down()) || (order > 0 && self.is_down() && other.is_up()))
+    }
+}
+
+fn is_x(id: &Option<String>) -> bool {
+    match id.as_deref() {
+        None | Some("") | Some("x") | Some("X") | Some("*") => true,
+        _ => false,
+    }
+}
+
+/// JavaScript's `+id + 1` as text.
+fn next(id: &str) -> String {
+    let value = id.parse::<f64>().unwrap_or(0.0) + 1.0;
+    if value < 1e21 {
+        return format!("{}", value);
+    }
+    if value.is_infinite() {
+        return String::from("Infinity");
+    }
+    let digits = format!("{}", value);
+    let kept = digits.trim_end_matches('0');
+    let (first, rest) = kept.split_at(1);
+    let point = if rest.is_empty() { "" } else { "." };
+    format!("{}{}{}e+{}", first, point, rest, digits.len() - 1)
+}
+
+/// The numbers of an x-range, whose groups begin at `at`.
+struct Partial {
+    major: Option<String>,
+    minor: Option<String>,
+    patch: Option<String>,
+    pre: Option<String>,
+}
+
+fn partial(found: &Found, at: usize) -> Partial {
+    Partial { major: found.group(at), minor: found.group(at + 1), patch: found.group(at + 2), pre: found.group(at + 3) }
+}
+
+impl Partial {
+    fn numbers(&self) -> (String, String, String) {
+        let text = |id: &Option<String>| id.clone().unwrap_or_default();
+        (text(&self.major), text(&self.minor), text(&self.patch))
+    }
+}
+
+fn hyphen(range: &str, options: &Options) -> String {
+    let found = match patterns().hyphen.of(options.loose).find(range) {
+        Some(found) => found,
+        None => return String::from(range),
+    };
+    let z = if options.pre { "-0" } else { "" };
+    let (low, high) = (partial(&found, 2), partial(&found, 8));
+    let (major, minor, _) = low.numbers();
+    let from = if is_x(&low.major) {
+        String::new()
+    } else if is_x(&low.minor) {
+        format!(">={}.0.0{}", major, z)
+    } else if is_x(&low.patch) {
+        format!(">={}.{}.0{}", major, minor, z)
+    } else if low.pre.is_some() {
+        format!(">={}", found.part(1))
+    } else {
+        format!(">={}{}", found.part(1), z)
+    };
+    let (major, minor, patch) = high.numbers();
+    let to = if is_x(&high.major) {
+        String::new()
+    } else if is_x(&high.minor) {
+        format!("<{}.0.0-0", next(&major))
+    } else if is_x(&high.patch) {
+        format!("<{}.{}.0-0", major, next(&minor))
+    } else if let Some(pre) = &high.pre {
+        format!("<={}.{}.{}-{}", major, minor, patch, pre)
+    } else if options.pre {
+        format!("<{}.{}.{}-0", major, minor, next(&patch))
+    } else {
+        format!("<={}", found.part(7))
+    };
+    String::from(trim(&format!("{} {}", from, to)))
+}
+
+/// `^1.2` and `~1.2` with comparators. They differ only in the number that may not change.
+fn caret_or_tilde(comparator: &str, options: &Options, caret: bool) -> String {
+    let pair = if caret { &patterns().caret } else { &patterns().tilde };
+    let id = match pair.of(options.loose).find(comparator) {
+        Some(found) => partial(&found, 1),
+        None => return String::from(comparator),
+    };
+    let z = if options.pre { "-0" } else { "" };
+    let (major, minor, patch) = id.numbers();
+    if is_x(&id.major) {
+        return String::new();
+    }
+    if is_x(&id.minor) {
+        return format!(">={}.0.0{} <{}.0.0-0", major, z, next(&major));
+    }
+    let from = if is_x(&id.patch) {
+        format!("{}.{}.0{}", major, minor, z)
+    } else if let Some(pre) = &id.pre {
+        format!("{}.{}.{}-{}", major, minor, patch, pre)
+    } else {
+        format!("{}.{}.{}", major, minor, patch)
+    };
+    let to = if caret && major != "0" {
+        format!("{}.0.0", next(&major))
+    } else if caret && minor == "0" && !is_x(&id.patch) {
+        format!("{}.{}.{}", major, minor, next(&patch))
+    } else {
+        format!("{}.{}.0", major, next(&minor))
+    };
+    format!(">={} <{}-0", from, to)
+}
+
+fn x_range(comparator: &str, options: &Options) -> String {
+    let comparator = trim(comparator);
+    let found = match patterns().x_range.of(options.loose).find(comparator) {
+        Some(found) => found,
+        None => return String::from(comparator),
+    };
+    let id = partial(&found, 2);
+    let (x_major, x_minor, x_patch) = (is_x(&id.major), is_x(&id.minor), is_x(&id.patch));
+    if (x_major && !x_minor) || (x_minor && !x_patch) {
+        return String::from(comparator);
+    }
+    let any = x_major || x_minor || x_patch;
+    let operator = found.part(1);
+    let (major, minor, _) = id.numbers();
+    let z = if options.pre { "-0" } else { "" };
+    if x_major {
+        return String::from(if operator == ">" || operator == "<" { NOTHING } else { "*" });
+    }
+    if !any {
+        return String::from(comparator);
+    }
+    let above = if x_minor { format!("{}.0.0", next(&major)) } else { format!("{}.{}.0", major, next(&minor)) };
+    let below = if x_minor { format!("{}.0.0", major) } else { format!("{}.{}.0", major, minor) };
+    match operator.as_str() {
+        ">" => format!(">={}{}", above, z),
+        "<=" => format!("<{}-0", above),
+        "<" => format!("<{}-0", below),
+        ">=" => format!(">={}{}", below, z),
+        _ => format!(">={}{} <{}-0", below, z, above),
+    }
+}
+
+fn each(text: &str, change: impl Fn(&str) -> String) -> String {
+    let mut out: Vec<String> = Vec::new();
+    for word in words(text).iter() {
+        out.push(change(word));
+    }
+    out.join(" ")
+}
+
+/// One comparator as `>=`, `<` and the like, without any other syntax.
+fn plain(comparator: &str, options: &Options) -> String {
+    let text = patterns().build.replace(comparator, "");
+    let text = each(trim(&text), |c: &str| caret_or_tilde(c, options, true));
+    let text = each(trim(&text), |c: &str| caret_or_tilde(c, options, false));
+    let text = each(&text, |c: &str| x_range(c, options));
+    patterns().star.replace(trim(&text), "")
+}
+
+fn read_set(text: &str, options: &Options) -> Result<Set, Fault> {
+    let p = patterns();
+    let key = p.build_strip.replace_all(text, |_: &Found| String::new());
+    let range = hyphen(&key, options);
+    let range = p.comparator_trim.replace_all(&range, |f: &Found| format!("{}{}{}", f.part(1), f.part(2), f.part(3)));
+    let range = p.tilde_trim.replace_all(&range, |f: &Found| format!("{}~", f.part(1)));
+    let range = p.caret_trim.replace_all(&range, |f: &Found| format!("{}^", f.part(1)));
+    let mut plains: Vec<String> = Vec::new();
+    for comparator in range.split(' ') {
+        plains.push(plain(comparator, options));
+    }
+    let from_zero = if options.pre { &p.from_zero_pre } else { &p.from_zero };
+    let mut all: Vec<Comparator> = Vec::new();
+    for word in words(&plains.join(" ")).iter() {
+        let word = from_zero.replace(trim(word), "");
+        if options.loose && p.comparator.of(true).find(&word).is_none() {
+            continue;
+        }
+        all.push(Comparator::new(&word, options)?);
+    }
+    let mut comparators: Vec<Comparator> = Vec::new();
+    for comparator in all {
+        if comparator.value == NOTHING {
+            return Ok(Set { comparators: vec![comparator], key: None });
+        }
+        if !comparators.iter().any(|c: &Comparator| c.value == comparator.value) {
+            comparators.push(comparator);
+        }
+    }
+    if comparators.len() > 1 {
+        comparators.retain(|c: &Comparator| !c.value.is_empty());
+    }
+    Ok(Set { comparators, key: Some(key) })
+}
+
+impl Set {
+    pub fn text(&self) -> String {
+        let mut values: Vec<&str> = Vec::new();
+        for comparator in self.comparators.iter() {
+            values.push(&comparator.value);
+        }
+        values.join(" ")
+    }
+
+    pub fn is_any(&self) -> bool {
+        self.comparators.len() == 1 && self.comparators[0].version.is_none()
+    }
+
+    fn test(&self, version: &Version, options: &Options) -> Result<bool, Fault> {
+        for comparator in self.comparators.iter() {
+            if !comparator.test(version)? {
+                return Ok(false);
+            }
+        }
+        if version.prerelease.is_empty() || options.pre {
+            return Ok(true);
+        }
+        let mut limits = self.comparators.iter().filter_map(|c: &Comparator| c.version.as_ref());
+        Ok(limits.any(|limit: &Version| !limit.prerelease.is_empty() && limit.compare_main(version) == 0))
+    }
+
+    fn is_satisfiable(&self, options: &Options) -> Result<bool, Fault> {
+        for (i, last) in self.comparators.iter().enumerate().rev() {
+            for other in self.comparators.iter().take(i) {
+                if !last.intersects(other, options)? {
+                    return Ok(false);
+                }
+            }
+        }
+        Ok(true)
+    }
+
+    fn intersects(&self, other: &Set, options: &Options) -> Result<bool, Fault> {
+        for mine in self.comparators.iter() {
+            for theirs in other.comparators.iter() {
+                if !mine.intersects(theirs, options)? {
+                    return Ok(false);
+                }
+            }
+        }
+        Ok(true)
+    }
+}
+
+impl Range {
+    pub fn new(text: &str, options: &Options) -> Result<Range, Fault> {
+        let raw = words(trim(text)).join(" ");
+        let mut sets: Vec<Set> = Vec::new();
+        for part in raw.split("||") {
+            sets.push(read_set(trim(part), options)?);
+        }
+        sets.retain(|s: &Set| !s.comparators.is_empty());
+        let first = match sets.first() {
+            Some(first) => first.clone(),
+            None => return error(&format!("TypeError: Invalid SemVer Range: {}", raw)),
+        };
+        if sets.len() > 1 {
+            sets.retain(|s: &Set| s.comparators[0].value != NOTHING);
+            if sets.is_empty() {
+                sets.push(first);
+            } else if let Some(any) = sets.iter().position(|s: &Set| s.is_any()) {
+                let any = sets.swap_remove(any);
+                sets = vec![any];
+            }
+        }
+        Ok(Range { raw, sets, options: options.clone() })
+    }
+
+    pub fn text(&self) -> String {
+        let mut sets: Vec<String> = Vec::new();
+        for set in self.sets.iter() {
+            sets.push(set.text());
+        }
+        sets.join("||")
+    }
+
+    pub fn test(&self, version: &Version) -> Result<bool, Fault> {
+        for set in self.sets.iter() {
+            if set.test(version, &self.options)? {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// A text that is no version is in no range.
+    pub fn test_text(&self, version: &str) -> Result<bool, Fault> {
+        match Version::parse(version, &self.options) {
+            Ok(version) => self.test(&version),
+            Err(_) => Ok(false),
+        }
+    }
+
+    pub fn intersects(&self, other: &Range, options: &Options) -> Result<bool, Fault> {
+        for mine in self.sets.iter() {
+            if !mine.is_satisfiable(options)? {
+                continue;
+            }
+            for theirs in other.sets.iter() {
+                if theirs.is_satisfiable(options)? && mine.intersects(theirs, options)? {
+                    return Ok(true);
+                }
+            }
+        }
+        Ok(false)
+    }
+
+    pub fn is_subset(&self, other: &Range, options: &Options) -> Result<bool, Fault> {
+        let mut possible = false;
+        for mine in self.sets.iter() {
+            let mut inside = false;
+            for theirs in other.sets.iter() {
+                let answer = is_subset(mine, theirs, options)?;
+                possible = possible || answer.is_some();
+                if answer == Some(true) {
+                    inside = true;
+                    break;
+                }
+            }
+            if !inside && possible {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+}
+
+/// Whether `b` is the stricter of two lower limits, or of two upper ones.
+fn is_stricter(a: &Comparator, b: &Comparator, options: &Options) -> Result<bool, Fault> {
+    let (x, y) = match (&a.version, &b.version) {
+        (Some(x), Some(y)) => (x, y),
+        _ => return Ok(false),
+    };
+    let order = if a.is_up() { compare(x, y, options)? } else { compare(y, x, options)? };
+    Ok(order < 0 || (order == 0 && a.operator.ends_with('=') && !b.operator.ends_with('=')))
+}
+
+/// `None` if no version is in `sub`.
+fn is_subset(sub: &Set, dom: &Set, options: &Options) -> Result<Option<bool>, Fault> {
+    if sub.key.is_some() && sub.key == dom.key {
+        return Ok(Some(true));
+    }
+    let least = |pre: bool| Comparator::new(if pre { ">=0.0.0-0" } else { ">=0.0.0" }, &Options::none());
+    let mut dom = dom.comparators.clone();
+    let any = dom.len() == 1 && dom[0].version.is_none();
+    let mut sub_all = sub.comparators.clone();
+    if sub.is_any() {
+        if any {
+            return Ok(Some(true));
+        }
+        sub_all = vec![least(options.pre)?];
+    }
+    if any {
+        if options.pre {
+            return Ok(Some(true));
+        }
+        dom = vec![least(false)?];
+    }
+
+    let mut exact: Vec<&Version> = Vec::new();
+    let (mut low, mut high): (Option<&Comparator>, Option<&Comparator>) = (None, None);
+    for c in sub_all.iter() {
+        let limit = if c.is_up() {
+            &mut low
+        } else if c.is_down() {
+            &mut high
+        } else {
+            exact.extend(c.version.as_ref());
+            continue;
+        };
+        let replace = match *limit {
+            Some(old) => is_stricter(old, c, options)?,
+            None => true,
+        };
+        if replace {
+            *limit = Some(c);
+        }
+    }
+    if exact.len() > 1 {
+        return Ok(None);
+    }
+    let low_version = low.and_then(|c: &Comparator| c.version.as_ref());
+    let high_version = high.and_then(|c: &Comparator| c.version.as_ref());
+    let mut one_version = false;
+    if let (Some(low), Some(high), Some(a), Some(b)) = (low, high, low_version, high_version) {
+        let order = compare(a, b, options)?;
+        if order > 0 || (order == 0 && !(low.operator == ">=" && high.operator == "<=")) {
+            return Ok(None);
+        }
+        one_version = order == 0;
+    }
+    if let Some(&version) = exact.first() {
+        for limit in [low, high] {
+            if let Some(limit) = limit {
+                if !satisfies(version, &limit.value, options)? {
+                    return Ok(None);
+                }
+            }
+        }
+        for c in dom.iter() {
+            if !satisfies(version, &c.value, options)? {
+                return Ok(Some(false));
+            }
+        }
+        return Ok(Some(true));
+    }
+
+    let needs = |version: Option<&Version>| match version {
+        Some(version) => !options.pre && !version.prerelease.is_empty(),
+        None => false,
+    };
+    let mut low_needs = needs(low_version);
+    let mut high_needs = needs(high_version);
+    if let (Some(high), Some(version)) = (high, high_version) {
+        if high.operator == "<" && version.prerelease.len() == 1 && matches!(&version.prerelease[0], Id::Num(0)) {
+            high_needs = false;
+        }
+    }
+    let (mut dom_low, mut dom_high) = (false, false);
+    for c in dom.iter() {
+        dom_low = dom_low || c.is_up();
+        dom_high = dom_high || c.is_down();
+        for (limit, version, need, same_way) in
+            [(low, low_version, &mut low_needs, c.is_up()), (high, high_version, &mut high_needs, c.is_down())]
+        {
+            let (limit, version) = match (limit, version) {
+                (Some(limit), Some(version)) => (limit, version),
+                _ => continue,
+            };
+            if let Some(other) = &c.version {
+                if !other.prerelease.is_empty() && other.compare_main(version) == 0 {
+                    *need = false;
+                }
+            }
+            if same_way {
+                if is_stricter(limit, c, options)? {
+                    return Ok(Some(false));
+                }
+            } else if limit.operator.ends_with('=') && !c.test(version)? {
+                return Ok(Some(false));
+            }
+        }
+        if c.operator.is_empty() && (low.is_some() || high.is_some()) && !one_version {
+            return Ok(Some(false));
+        }
+    }
+    if !one_version && ((low.is_some() && dom_high && high.is_none()) || (high.is_some() && dom_low && low.is_none())) {
+        return Ok(Some(false));
+    }
+    Ok(Some(!low_needs && !high_needs))
+}
+
+pub fn satisfies(version: &Version, range: &str, options: &Options) -> Result<bool, Fault> {
+    match Range::new(range, options) {
+        Ok(range) => range.test(version),
+        Err(_) => Ok(false),
+    }
+}

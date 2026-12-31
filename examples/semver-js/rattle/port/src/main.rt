@@ -1,0 +1,485 @@
+#![dialect(Rust)]
+#![targets("x86_64-linux")]
+
+//! The functions of npm's semver 7.8.6.
+
+mod patterns;
+mod range;
+mod regex;
+mod version;
+
+use bridge::json::{self, Json, number};
+use bridge::{Fault, error, todo};
+use patterns::patterns;
+use range::{Comparator, Range, holds};
+use rules::{Change, change};
+use version::{Id, Options, Version, compare, compare_ids, is_true, length, trim};
+
+fn parse(value: Option<&Json>, options: &Options) -> Result<Version, Fault> {
+    let kind = match value {
+        Some(Json::Str(text)) => return Version::parse(text, options),
+        None => "undefined",
+        Some(Json::Bool(_)) => "boolean",
+        Some(Json::Num(_)) => "number",
+        Some(_) => "object",
+    };
+    error(&format!("TypeError: Invalid version. Must be a string. Got type \"{}\".", kind))
+}
+
+fn text(args: &[Json], at: usize) -> Result<&str, Fault> {
+    match args.get(at) {
+        Some(Json::Str(text)) => Ok(text.as_str()),
+        _ => todo(),
+    }
+}
+
+fn texts(args: &[Json], at: usize) -> Result<Vec<String>, Fault> {
+    let mut out: Vec<String> = Vec::new();
+    match args.get(at) {
+        Some(Json::Arr(items)) => {
+            for item in items.iter() {
+                match item {
+                    Json::Str(text) => out.push(text.clone()),
+                    _ => return todo(),
+                }
+            }
+        }
+        _ => return todo(),
+    }
+    Ok(out)
+}
+
+fn list(items: &[String]) -> Json {
+    Json::Arr(items.iter().map(|t: &String| json::text(t)).collect())
+}
+
+fn signed(order: i32) -> Json {
+    Json::Num(format!("{}", order))
+}
+
+/// The value, or `null` where semver catches the error.
+fn or_null(value: Result<Json, Fault>) -> Result<Json, Fault> {
+    match value {
+        Err(Fault::Error(_)) => Ok(Json::Null),
+        other => other,
+    }
+}
+
+fn compare_texts(args: &[Json], options: &Options) -> Result<i32, Fault> {
+    let first = parse(args.get(0), options)?;
+    Ok(first.compare(&parse(args.get(1), options)?))
+}
+
+fn identifier(value: Option<&Json>) -> Result<Id, Fault> {
+    match value {
+        Some(Json::Str(text)) => Ok(Id::Text(text.clone())),
+        Some(Json::Num(text)) => match text.parse::<u64>() {
+            Ok(value) => Ok(Id::Num(value)),
+            Err(_) => todo(),
+        },
+        _ => todo(),
+    }
+}
+
+/// Sorts versions as JavaScript does. An invalid one is reported by the first comparison that reads it.
+fn sorted(all: Vec<String>, options: &Options, down: bool, by_build: bool) -> Result<Vec<String>, Fault> {
+    if all.len() < 2 {
+        return Ok(all);
+    }
+    if !down {
+        let _ = Version::parse(&all[1], options)?;
+    }
+    let mut out: Vec<(Version, String)> = Vec::new();
+    for text in all {
+        let version = Version::parse(&text, options)?;
+        let mut at = out.len();
+        while at > 0 {
+            let order = if by_build { out[at - 1].0.compare_build(&version) } else { out[at - 1].0.compare(&version) };
+            if (if down { -order } else { order }) <= 0 {
+                break;
+            }
+            at -= 1;
+        }
+        out.insert(at, (version, text));
+    }
+    Ok(out.into_iter().map(|pair: (Version, String)| pair.1).collect())
+}
+
+fn increment(args: &[Json]) -> Result<Json, Fault> {
+    let none: &[Json] = &[];
+    let (options, rest) = match args.get(2) {
+        Some(Json::Str(_)) => (Options::none(), args.get(2..).unwrap_or(none)),
+        given => (Options::from(given), args.get(3..).unwrap_or(none)),
+    };
+    let release = match args.get(1) {
+        Some(Json::Str(release)) => release,
+        _ => return Ok(Json::Null),
+    };
+    let name = match rest.get(0) {
+        Some(Json::Str(name)) if !name.is_empty() => Some(name.as_str()),
+        // JavaScript compares it with a text, so it never fits.
+        given if is_true(given) && release.starts_with("pre") => return Ok(Json::Null),
+        _ => None,
+    };
+    let base = match rest.get(1) {
+        Some(Json::Str(text)) if text.chars().all(|c: char| c.is_ascii_digit() || matches!(c, '.' | '-' | '+' | 'e')) => {
+            text.parse::<f64>().map(|n: f64| n != 0.0).unwrap_or(false)
+        }
+        Some(Json::Str(_)) => false,
+        other => is_true(other),
+    };
+    let without_base = matches!(rest.get(1), Some(Json::Bool(false)));
+    let mut version = parse(args.get(0), &options)?;
+    version.increment(release, name, without_base, if base { 1 } else { 0 })?;
+    Ok(json::text(&version.text()))
+}
+
+fn diff(args: &[Json]) -> Result<Json, Fault> {
+    let first = parse(args.get(0), &Options::none())?;
+    let second = parse(args.get(1), &Options::none())?;
+    let order = first.compare(&second);
+    if order == 0 {
+        return Ok(Json::Null);
+    }
+    let (a, b) = if order > 0 { (&second, &first) } else { (&first, &second) };
+    let (a_pre, b_pre) = (!a.prerelease.is_empty(), !b.prerelease.is_empty());
+    let name = match change(a.major, a.minor, a.patch, a_pre, b.major, b.minor, b.patch, b_pre) {
+        Change::Breaking => "major",
+        Change::Feature => "minor",
+        Change::Fix => "patch",
+        Change::Prerelease => return Ok(json::text("prerelease")),
+    };
+    Ok(json::text(&format!("{}{}", if b_pre { "pre" } else { "" }, name)))
+}
+
+fn truncate(args: &[Json]) -> Result<Json, Fault> {
+    let to = match args.get(1) {
+        Some(Json::Str(to)) => to.as_str(),
+        _ => return Ok(Json::Null),
+    };
+    if !matches!(to, "major" | "premajor" | "minor" | "preminor" | "patch" | "prepatch" | "prerelease") {
+        return Ok(Json::Null);
+    }
+    let mut version = parse(args.get(0), &Options::from(args.get(2)))?;
+    if !to.starts_with("pre") {
+        version.prerelease.clear();
+        if to != "patch" {
+            version.patch = 0;
+        }
+        if to == "major" {
+            version.minor = 0;
+        }
+    }
+    Ok(json::text(&version.text()))
+}
+
+fn coerce(args: &[Json]) -> Result<Json, Fault> {
+    let given = match args.get(0) {
+        Some(Json::Str(text)) | Some(Json::Num(text)) => text,
+        _ => return Ok(Json::Null),
+    };
+    let options = Options::from(args.get(1));
+    let pattern = if options.pre { &patterns().coerce_full } else { &patterns().coerce };
+    let chars: Vec<char> = given.chars().collect();
+    let mut found = pattern.find_from(&chars, 0);
+    if is_true(options.json.get("rtl")) {
+        let mut at = found.as_ref().map(|f: &regex::Found| f.end_of(2)).unwrap_or(0);
+        while found.as_ref().is_some_and(|f: &regex::Found| f.end != chars.len()) {
+            let next = match pattern.find_from(&chars, at) {
+                Some(next) => next,
+                None => break,
+            };
+            at = next.end_of(2);
+            if found.as_ref().is_some_and(|f: &regex::Found| f.end != next.end) {
+                found = Some(next);
+            }
+        }
+    }
+    let found = match found {
+        Some(found) => found,
+        None => return Ok(Json::Null),
+    };
+    let or_zero = |group: usize| found.group(group).unwrap_or(String::from("0"));
+    let mut text = format!("{}.{}.{}", found.part(2), or_zero(3), or_zero(4));
+    if options.pre {
+        for (sign, group) in [("-", 5), ("+", 6)] {
+            if let Some(ids) = found.group(group) {
+                text.push_str(sign);
+                text.push_str(&ids);
+            }
+        }
+    }
+    Ok(Version::parse(&text, &options)?.json())
+}
+
+/// The highest or the lowest of the versions that are in a range.
+fn best(args: &[Json], sign: i32) -> Result<Json, Fault> {
+    let options = Options::from(args.get(2));
+    let range = match Range::new(text(args, 1)?, &options) {
+        Ok(range) => range,
+        Err(_) => return Ok(Json::Null),
+    };
+    let mut best: Option<(Version, String)> = None;
+    for text in texts(args, 0)? {
+        if !range.test_text(&text)? {
+            continue;
+        }
+        let version = Version::parse(&text, &options)?;
+        if best.as_ref().is_none_or(|b: &(Version, String)| b.0.compare(&version) == -sign) {
+            best = Some((version, text));
+        }
+    }
+    Ok(match best {
+        Some((_, text)) => Json::Str(text),
+        None => Json::Null,
+    })
+}
+
+fn min_version(args: &[Json]) -> Result<Json, Fault> {
+    let range = Range::new(text(args, 0)?, &Options::from(args.get(1)))?;
+    let none = Options::none();
+    for text in ["0.0.0", "0.0.0-0"] {
+        let version = Version::parse(text, &none)?;
+        if range.test(&version)? {
+            return Ok(version.json());
+        }
+    }
+    let mut least: Option<Version> = None;
+    for set in range.sets.iter() {
+        let mut lowest: Option<Version> = None;
+        for comparator in set.comparators.iter() {
+            let limit = match &comparator.version {
+                Some(limit) if !comparator.operator.starts_with('<') => limit,
+                _ => continue,
+            };
+            let mut version = Version::parse(&limit.text(), &none)?;
+            if comparator.operator == ">" {
+                if version.prerelease.is_empty() {
+                    version.patch += 1;
+                } else {
+                    version.prerelease.push(Id::Num(0));
+                }
+                version.raw = version.text();
+            }
+            if lowest.as_ref().is_none_or(|l: &Version| version.compare(l) > 0) {
+                lowest = Some(version);
+            }
+        }
+        if let Some(lowest) = lowest {
+            if least.as_ref().is_none_or(|l: &Version| l.compare(&lowest) > 0) {
+                least = Some(lowest);
+            }
+        }
+    }
+    match least {
+        Some(version) if range.test(&version)? => Ok(version.json()),
+        _ => Ok(Json::Null),
+    }
+}
+
+/// Whether a version is above (`>`) or below (`<`) everything in a range.
+fn outside(args: &[Json], side: &str, options: Option<&Json>) -> Result<Json, Fault> {
+    let options = Options::from(options);
+    let version = parse(args.get(0), &options)?;
+    let range = Range::new(text(args, 1)?, &options)?;
+    let sign = match side {
+        ">" => 1,
+        "<" => -1,
+        _ => return error("TypeError: Must provide a hilo val of \"<\" or \">\""),
+    };
+    if range.test(&version)? {
+        return Ok(Json::Bool(false));
+    }
+    let zero = Comparator::new(">=0.0.0", &Options::none())?;
+    for set in range.sets.iter() {
+        let mut ends: Option<(&Comparator, &Comparator)> = None;
+        for comparator in set.comparators.iter() {
+            let comparator = if comparator.version.is_none() { &zero } else { comparator };
+            let (high, low) = ends.unwrap_or((comparator, comparator));
+            ends = Some((high, low));
+            if let (Some(this), Some(top), Some(bottom)) = (&comparator.version, &high.version, &low.version) {
+                if compare(this, top, &options)? * sign > 0 {
+                    ends = Some((comparator, low));
+                } else if compare(this, bottom, &options)? * sign < 0 {
+                    ends = Some((high, comparator));
+                }
+            }
+        }
+        let (high, low) = match ends {
+            Some(ends) => ends,
+            None => continue,
+        };
+        if high.operator.starts_with(side) {
+            return Ok(Json::Bool(false));
+        }
+        if let Some(bottom) = &low.version {
+            let open = low.operator.is_empty() || low.operator == side;
+            if !open && !low.operator.starts_with(side) {
+                continue;
+            }
+            let order = compare(&version, bottom, &Options::none())? * sign;
+            if order < 0 || (open && order == 0) {
+                return Ok(Json::Bool(false));
+            }
+        }
+    }
+    Ok(Json::Bool(true))
+}
+
+fn simplify(args: &[Json]) -> Result<Json, Fault> {
+    let options = Options::from(args.get(2));
+    let given = text(args, 1)?;
+    let all = sorted(texts(args, 0)?, &options, false, false)?;
+    let range = Range::new(given, &options);
+    let mut runs: Vec<(String, Option<String>)> = Vec::new();
+    let mut open = false;
+    for version in all.iter() {
+        let inside = match &range {
+            Ok(range) => range.test_text(version)?,
+            Err(_) => false,
+        };
+        if inside && open {
+            if let Some(run) = runs.last_mut() {
+                run.1 = Some(version.clone());
+            }
+        } else if inside {
+            runs.push((version.clone(), Some(version.clone())));
+        }
+        open = inside;
+    }
+    if open {
+        if let Some(run) = runs.last_mut() {
+            run.1 = None;
+        }
+    }
+    let first = all.first().cloned().unwrap_or_default();
+    let mut ranges: Vec<String> = Vec::new();
+    for (low, high) in runs {
+        ranges.push(match high {
+            Some(high) if high == low => low,
+            Some(high) if low == first => format!("<={}", high),
+            Some(high) => format!("{} - {}", low, high),
+            None if low == first => String::from("*"),
+            None => format!(">={}", low),
+        });
+    }
+    let simple = ranges.join(" || ");
+    Ok(json::text(if length(&simple) < length(given) { &simple } else { given }))
+}
+
+fn compared(args: &[Json], operator: &str) -> Result<Json, Fault> {
+    Ok(Json::Bool(holds(operator, compare_texts(args, &Options::from(args.get(2)))?)))
+}
+
+fn call(name: &str, args: &[Json]) -> Result<Json, Fault> {
+    let second = Options::from(args.get(1));
+    let third = Options::from(args.get(2));
+    match name {
+        "parse" if is_true(args.get(2)) => Ok(parse(args.get(0), &second)?.json()),
+        "parse" => or_null(parse(args.get(0), &second).map(|v: Version| v.json())),
+        "valid" => or_null(parse(args.get(0), &second).map(|v: Version| json::text(&v.text()))),
+        "clean" => {
+            let version = trim(text(args, 0)?).trim_start_matches(|c: char| c == '=' || c == 'v');
+            or_null(Version::parse(version, &second).map(|v: Version| json::text(&v.text())))
+        }
+        "prerelease" => match parse(args.get(0), &second) {
+            Ok(version) if !version.prerelease.is_empty() => Ok(version.prerelease_json()),
+            _ => Ok(Json::Null),
+        },
+        "major" => Ok(number(parse(args.get(0), &second)?.major)),
+        "minor" => Ok(number(parse(args.get(0), &second)?.minor)),
+        "patch" => Ok(number(parse(args.get(0), &second)?.patch)),
+        "inc" => or_null(increment(args)),
+        "diff" => diff(args),
+        "truncate" => or_null(truncate(args)),
+        "coerce" => or_null(coerce(args)),
+
+        "compare" => Ok(signed(compare_texts(args, &third)?)),
+        "compareLoose" => Ok(signed(compare_texts(args, &Options::loose(true))?)),
+        "rcompare" => {
+            let second = parse(args.get(1), &third)?;
+            Ok(signed(second.compare(&parse(args.get(0), &third)?)))
+        }
+        "compareBuild" => {
+            let first = parse(args.get(0), &third)?;
+            Ok(signed(first.compare_build(&parse(args.get(1), &third)?)))
+        }
+        "compareIdentifiers" => Ok(signed(compare_ids(&identifier(args.get(0))?, &identifier(args.get(1))?))),
+        "rcompareIdentifiers" => Ok(signed(compare_ids(&identifier(args.get(1))?, &identifier(args.get(0))?))),
+        "sort" => Ok(list(&sorted(texts(args, 0)?, &second, false, true)?)),
+        "rsort" => Ok(list(&sorted(texts(args, 0)?, &second, true, true)?)),
+        "eq" => compared(args, "="),
+        "neq" => compared(args, "!="),
+        "gt" => compared(args, ">"),
+        "gte" => compared(args, ">="),
+        "lt" => compared(args, "<"),
+        "lte" => compared(args, "<="),
+        "cmp" => {
+            let order = |operator: &str| {
+                let options = Options::from(args.get(3));
+                let first = parse(args.get(0), &options)?;
+                Ok(Json::Bool(holds(operator, first.compare(&parse(args.get(2), &options)?))))
+            };
+            match text(args, 1)? {
+                "===" => Ok(Json::Bool(text(args, 0)? == text(args, 2)?)),
+                "!==" => Ok(Json::Bool(text(args, 0)? != text(args, 2)?)),
+                "" | "=" | "==" => order("="),
+                operator if matches!(operator, "!=" | ">" | ">=" | "<" | "<=") => order(operator),
+                operator => error(&format!("TypeError: Invalid operator: {}", operator)),
+            }
+        }
+
+        "satisfies" => {
+            let range = match Range::new(text(args, 1)?, &third) {
+                Ok(range) => range,
+                Err(_) => return Ok(Json::Bool(false)),
+            };
+            match args.get(0) {
+                Some(Json::Str(version)) => Ok(Json::Bool(range.test_text(version)?)),
+                given if !is_true(given) => Ok(Json::Bool(false)),
+                _ if range.sets.first().is_some_and(|s: &range::Set| s.is_any()) => {
+                    error("TypeError: Cannot read properties of undefined (reading 'length')")
+                }
+                given => Ok(Json::Bool(parse(given, &third)?.prerelease.is_empty())),
+            }
+        }
+        "maxSatisfying" => best(args, 1),
+        "minSatisfying" => best(args, -1),
+        "minVersion" => min_version(args),
+        "validRange" => {
+            let range = Range::new(text(args, 0)?, &second).map(|r: Range| r.text());
+            or_null(range.map(|t: String| json::text(if t.is_empty() { "*" } else { &t })))
+        }
+        "toComparators" => {
+            let range = Range::new(text(args, 0)?, &second)?;
+            let mut out: Vec<Json> = Vec::new();
+            for set in range.sets.iter() {
+                out.push(Json::Arr(trim(&set.text()).split(' ').map(|t: &str| json::text(t)).collect()));
+            }
+            Ok(Json::Arr(out))
+        }
+        "outside" => outside(args, text(args, 2)?, args.get(3)),
+        "gtr" => outside(args, ">", args.get(2)),
+        "ltr" => outside(args, "<", args.get(2)),
+        "intersects" => {
+            let first = Range::new(text(args, 0)?, &third)?;
+            let second = Range::new(text(args, 1)?, &third)?;
+            Ok(Json::Bool(first.intersects(&second, &third)?))
+        }
+        "subset" => {
+            let (sub, dom) = (text(args, 0)?, text(args, 1)?);
+            if sub == dom {
+                return Ok(Json::Bool(true));
+            }
+            let sub = Range::new(sub, &third)?;
+            Ok(Json::Bool(sub.is_subset(&Range::new(dom, &third)?, &third)?))
+        }
+        "simplifyRange" => simplify(args),
+        // UNITS
+        _ => todo(),
+    }
+}
+
+fn main() {
+    bridge::serve(call);
+}

@@ -1,0 +1,58 @@
+{
+  "name": "semver",
+  "kind": "function",
+  "original": {
+    "run": [
+      "node",
+      ".rattle-anything/driver.mjs",
+      "node_modules/semver/index.js"
+    ]
+  },
+  "port": {
+    "run": [
+      "rattle/out/port"
+    ]
+  },
+  "functions": {
+    "clean": ["like"],
+    "cmp": ["like", "like", "like", "like"],
+    "coerce": ["like", "like"],
+    "compare": ["like", "like", "like"],
+    "compareBuild": ["like", "like"],
+    "compareIdentifiers": ["like", "like"],
+    "compareLoose": ["like", "like"],
+    "diff": ["like", "like"],
+    "eq": ["like", "like", "like"],
+    "gt": ["like", "like", "like"],
+    "gte": ["like", "like", "like"],
+    "gtr": ["like", "like", "like"],
+    "inc": ["like", "like", "like", "like", "like"],
+    "intersects": ["like", "like", "like"],
+    "lt": ["like", "like", "like"],
+    "lte": ["like", "like", "like"],
+    "ltr": ["like", "like", "like"],
+    "major": ["like", "like"],
+    "maxSatisfying": ["like", "like", "like"],
+    "minSatisfying": ["like", "like", "like"],
+    "minVersion": ["like", "like"],
+    "minor": ["like", "like"],
+    "neq": ["like", "like", "like"],
+    "outside": ["like", "like", "like", "like"],
+    "parse": ["like", "like", "like"],
+    "patch": ["like", "like"],
+    "prerelease": ["like", "like"],
+    "rcompare": ["like", "like"],
+    "rcompareIdentifiers": ["like", "like"],
+    "rsort": ["like"],
+    "satisfies": ["like", "like", "like"],
+    "simplifyRange": ["like", "like"],
+    "sort": ["like"],
+    "subset": ["like", "like", "like"],
+    "toComparators": ["like"],
+    "truncate": ["like", "like"],
+    "valid": ["like", "like"],
+    "validRange": ["like", "like"]
+  },
+  "seconds": 60,
+  "ignore": []
+}

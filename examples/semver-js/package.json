@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "The original of this example. Exactly this version: the port has no other.",
+  "dependencies": {
+    "semver": "7.8.6"
+  }
+}

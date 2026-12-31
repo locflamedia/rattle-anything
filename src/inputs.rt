@@ -11,6 +11,8 @@ pub enum Type {
     Float,
     Str,
     Any,
+    /// What this argument is on the tape, often changed a little.
+    Like,
     List(Box<Type>),
     Maybe(Box<Type>),
 }
@@ -30,6 +32,7 @@ pub fn parse_type(text: &str) -> Option<Type> {
         "float" => Some(Type::Float),
         "str" => Some(Type::Str),
         "any" => Some(Type::Any),
+        "like" => Some(Type::Like),
         _ => None,
     }
 }
@@ -110,6 +113,7 @@ fn edges(of: &Type) -> Vec<Json> {
             out.extend([Json::Null, Json::Bool(true), json::number(0), json::text(""), json::text("x")]);
             out.extend([float("1.5"), Json::Arr(Vec::new()), Json::object(), Json::object().with("a", json::number(1))]);
         }
+        Type::Like => {}
         Type::List(inner) => {
             out.push(Json::Arr(Vec::new()));
             let all = edges(inner);
@@ -178,6 +182,7 @@ fn draw(of: &Type, random: &mut Random) -> Json {
             Json::Arr(items)
         }
         Type::Maybe(inner) => if random.below(4) == 0 { Json::Null } else { draw(inner, random) },
+        Type::Like => Json::Null,
     }
 }
 
@@ -203,12 +208,69 @@ pub fn edge_calls(name: &str, types: &[Type], random: &mut Random) -> Vec<Json> 
     out
 }
 
-pub fn random_call(name: &str, types: &[Type], random: &mut Random) -> Json {
+/// `samples` are the arguments of this function's calls on the tape. A `like` needs them.
+pub fn random_call(name: &str, types: &[Type], samples: &[&[Json]], random: &mut Random) -> Json {
     let mut args: Vec<Json> = Vec::new();
-    for of in types.iter() {
-        args.push(draw(of, random));
+    let main = random.below(samples.len());
+    for (i, of) in types.iter().enumerate() {
+        if !matches!(of, Type::Like) {
+            args.push(draw(of, random));
+            continue;
+        }
+        let from = if random.below(3) == 0 { random.below(samples.len()) } else { main };
+        let other = samples.get(random.below(samples.len())).and_then(|s: &&[Json]| s.get(i)).unwrap_or(&Json::Null);
+        match samples.get(from).and_then(|s: &&[Json]| s.get(i)) {
+            Some(value) => args.push(vary(value, other, random)),
+            None => break,
+        }
     }
     call(name, args)
+}
+
+fn vary(value: &Json, other: &Json, random: &mut Random) -> Json {
+    match value {
+        Json::Bool(value) => Json::Bool(*value != (random.below(4) == 0)),
+        Json::Str(text) if random.below(3) > 0 => Json::Str(vary_text(text, other.as_str().unwrap_or(text), random)),
+        Json::Arr(items) if !items.is_empty() => {
+            let mut items = items.clone();
+            for _ in 0..random.below(3) {
+                let at = random.below(items.len());
+                let near = items[random.below(items.len())].clone();
+                items[at] = vary(&items[at], &near, random);
+            }
+            let from = random.below(items.len());
+            if random.below(3) == 0 { Json::Arr(items.split_off(from)) } else { Json::Arr(items) }
+        }
+        _ => value.clone(),
+    }
+}
+
+/// Pieces of two texts, put together.
+fn vary_text(text: &str, other: &str, random: &mut Random) -> String {
+    let mut out: Vec<char> = text.chars().collect();
+    let other: Vec<char> = other.chars().collect();
+    for _ in 0..1 + random.below(3) {
+        let at = random.below(out.len() + 1);
+        let mut rest = out.split_off(at);
+        let from = random.below(other.len() + 1);
+        let piece = other.get(from..(from + 1 + random.below(6)).min(other.len())).unwrap_or(&[]);
+        match random.below(5) {
+            0 => rest = rest.split_off(rest.len().min(1)),
+            1 => out.extend_from_slice(piece),
+            2 => {
+                rest = rest.split_off(rest.len().min(piece.len()));
+                out.extend_from_slice(piece);
+            }
+            3 => rest = Vec::from(other.get(from..).unwrap_or(&[])),
+            _ => {
+                let again = Vec::from(out.get(at - random.below(at + 1)..).unwrap_or(&[]));
+                out.extend_from_slice(&again);
+            }
+        }
+        out.extend_from_slice(&rest);
+        out.truncate(4096);
+    }
+    out.into_iter().collect()
 }
 
 /// Standard input that is like this one, but isn't it.
@@ -244,7 +306,7 @@ fn a_seed_fixes_the_cases() {
         let mut random = Random::new(seed);
         let mut all = String::new();
         for _ in 0..50 {
-            all.push_str(&random_call("f", &types, &mut random).compact());
+            all.push_str(&random_call("f", &types, &[], &mut random).compact());
         }
         all
     };
@@ -257,4 +319,21 @@ fn every_edge_is_a_case() {
     assert!(edge_calls("f", &types, &mut Random::new(1)).len() == INTS.len() + 2);
     assert!(edge_calls("f", &[], &mut Random::new(1)).len() == 1);
     assert!(parse_type("number").is_none());
+}
+
+#[test]
+fn a_like_follows_the_tape() {
+    let (first, second) = ([json::text("1.2.3"), json::number(5)], [json::text("^4.0.0")]);
+    let samples: [&[Json]; 2] = [&first, &second];
+    let mut random = Random::new(3);
+    let (mut short, mut same) = (0, 0);
+    for _ in 0..200 {
+        let case = random_call("f", &[Type::Like, Type::Like], &samples, &mut random);
+        let args = case.get("args").unwrap().items();
+        assert!(args[0].as_str().is_some());
+        assert!(args.get(1).is_none_or(|n: &Json| n.as_u64() == Some(5)));
+        short += if args.len() == 1 { 1 } else { 0 };
+        same += if args[0].as_str() == Some("1.2.3") { 1 } else { 0 };
+    }
+    assert!(short > 50 && short < 150 && same > 10 && same < 100);
 }

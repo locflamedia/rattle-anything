@@ -57,7 +57,7 @@ const HELP: &str = "rattle-anything 0.1.1: check a Rattle port against the progr
   --header \"a: b\"   add a header when sending, such as a token
   --keep-secrets    keep authorization and cookies on the tape
 
-Types: bool, int, nat, float, str, any, \"list T\", \"T?\".
+Types: bool, int, nat, float, str, any, like, \"list T\", \"T?\".
 Exit codes: 0 pass, 1 a check failed, 2 usage error, 3 a program or a server can't be reached.
 Unofficial. Not affiliated with Anthropic.";
 
@@ -127,8 +127,9 @@ fn record(project: &Project, options: &Options) -> Result<u8, Stop> {
             for (function, types) in types_of(project)? {
                 let mut random = Random::new(inputs::seed_of(&function));
                 cases.extend(inputs::edge_calls(&function, &types, &mut random));
-                for _ in 0..if types.is_empty() { 0 } else { count } {
-                    cases.push(inputs::random_call(&function, &types, &mut random));
+                let plain = !types.is_empty() && !types.iter().any(|t: &Type| matches!(t, Type::Like));
+                for _ in 0..if plain { count } else { 0 } {
+                    cases.push(inputs::random_call(&function, &types, &[], &mut random));
                 }
             }
         }
@@ -299,8 +300,14 @@ fn new_cases(project: &Project, tape: &Tape, count: u64, seed: u64) -> Result<Ve
     let mut cases: Vec<Json> = Vec::new();
     if project.kind == Kind::Function {
         for (function, types) in types_of(project)? {
+            let mut samples: Vec<&[Json]> = Vec::new();
+            for entry in tape.entries.iter() {
+                if entry.unit == function {
+                    samples.push(entry.case.get("args").map(|a: &Json| a.items()).unwrap_or(&[]));
+                }
+            }
             for _ in 0..if types.is_empty() { 0 } else { count } {
-                cases.push(inputs::random_call(&function, &types, &mut random));
+                cases.push(inputs::random_call(&function, &types, &samples, &mut random));
             }
         }
     } else {

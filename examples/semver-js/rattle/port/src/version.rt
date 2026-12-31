@@ -1,0 +1,411 @@
+//! `classes/semver.js`: a version, its order and its increments.
+
+use super::patterns::patterns;
+use super::regex::is_space;
+use bridge::json::{self, Json, number};
+use bridge::{Fault, error, todo};
+use rules::{Order, Part, bump, compare_main};
+
+const LONGEST: usize = 256;
+const MAX_SAFE_INTEGER: u64 = 9007199254740991;
+
+#[derive(Clone)]
+pub enum Id {
+    Num(u64),
+    Text(String),
+}
+
+#[derive(Clone)]
+pub struct Options {
+    pub json: Json,
+    pub loose: bool,
+    pub pre: bool,
+}
+
+#[derive(Clone)]
+pub struct Version {
+    pub options: Options,
+    pub raw: String,
+    pub major: u64,
+    pub minor: u64,
+    pub patch: u64,
+    pub prerelease: Vec<Id>,
+    pub build: Vec<String>,
+}
+
+/// JavaScript's `if (value)`.
+pub fn is_true(value: Option<&Json>) -> bool {
+    match value {
+        None | Some(Json::Null) => false,
+        Some(Json::Bool(value)) => *value,
+        Some(Json::Num(text)) => text.parse::<f64>().map(|n: f64| n != 0.0).unwrap_or(true),
+        Some(Json::Str(text)) => !text.is_empty(),
+        _ => true,
+    }
+}
+
+impl Options {
+    pub fn none() -> Options {
+        Options { json: Json::object(), loose: false, pre: false }
+    }
+
+    pub fn loose(loose: bool) -> Options {
+        if loose {
+            Options { json: Json::object().with("loose", Json::Bool(true)), loose, pre: false }
+        } else {
+            Options::none()
+        }
+    }
+
+    pub fn from(value: Option<&Json>) -> Options {
+        match value {
+            Some(given) if is_true(value) => match given {
+                Json::Obj(_) | Json::Arr(_) => Options {
+                    json: given.clone(),
+                    loose: is_true(given.get("loose")),
+                    pre: is_true(given.get("includePrerelease")),
+                },
+                _ => Options::loose(true),
+            },
+            _ => Options::none(),
+        }
+    }
+}
+
+/// The length that JavaScript gives a string.
+pub fn length(text: &str) -> usize {
+    text.chars().map(|c: char| c.len_utf16()).sum()
+}
+
+pub fn trim(text: &str) -> &str {
+    text.trim_matches(is_space)
+}
+
+/// JavaScript's `split(/\s+/)`.
+pub fn words(text: &str) -> Vec<String> {
+    let mut out = vec![String::new()];
+    let mut in_space = false;
+    for c in text.chars() {
+        if is_space(c) {
+            if !in_space {
+                out.push(String::new());
+            }
+            in_space = true;
+        } else {
+            in_space = false;
+            if let Some(last) = out.last_mut() {
+                last.push(c);
+            }
+        }
+    }
+    out
+}
+
+fn is_digits(text: &str) -> bool {
+    !text.is_empty() && text.bytes().all(|b| b.is_ascii_digit())
+}
+
+fn safe_number(text: &str) -> Option<u64> {
+    let digits = text.trim_start_matches('0');
+    if digits.is_empty() {
+        return Some(0);
+    }
+    digits.parse::<u64>().ok().filter(|n: &u64| *n <= MAX_SAFE_INTEGER)
+}
+
+/// A component of a version as a number, if JavaScript counts exactly up to it.
+pub fn component(text: &str) -> Option<u64> {
+    if is_digits(text) { safe_number(text) } else { None }
+}
+
+impl Id {
+    fn read(text: &str) -> Id {
+        match component(text) {
+            Some(value) if value < MAX_SAFE_INTEGER => Id::Num(value),
+            _ => Id::Text(String::from(text)),
+        }
+    }
+
+    fn numeric(&self) -> Option<f64> {
+        match self {
+            Id::Num(value) => Some(*value as f64),
+            Id::Text(text) if is_digits(text) => text.parse::<f64>().ok(),
+            Id::Text(_) => None,
+        }
+    }
+
+    pub fn text(&self) -> String {
+        match self {
+            Id::Num(value) => format!("{}", value),
+            Id::Text(text) => text.clone(),
+        }
+    }
+
+    fn json(&self) -> Json {
+        match self {
+            Id::Num(value) => number(*value),
+            Id::Text(text) => json::text(text),
+        }
+    }
+
+    /// Whether `isNaN` holds of it.
+    fn is_nan(&self) -> bool {
+        let text = match self {
+            Id::Num(_) => return false,
+            Id::Text(text) => text.as_str(),
+        };
+        for (prefix, radix) in [("0x", 16), ("0X", 16), ("0b", 2), ("0B", 2), ("0o", 8), ("0O", 8)] {
+            if let Some(digits) = text.strip_prefix(prefix) {
+                return digits.is_empty() || !digits.chars().all(|c: char| c.is_digit(radix));
+            }
+        }
+        let unsigned = text.strip_prefix('-').unwrap_or(text);
+        if unsigned == "Infinity" {
+            return false;
+        }
+        let (digits, exponent) = match unsigned.split_once(|c: char| c == 'e' || c == 'E') {
+            Some((digits, exponent)) => (digits, exponent.strip_prefix('-').unwrap_or(exponent)),
+            None => (unsigned, "0"),
+        };
+        !(is_digits(digits) && is_digits(exponent))
+    }
+}
+
+fn sign(less: bool, more: bool) -> i32 {
+    if less { -1 } else if more { 1 } else { 0 }
+}
+
+/// JavaScript's order of strings, by UTF-16 units.
+fn compare_text(a: &str, b: &str) -> i32 {
+    let units = |text: &str| {
+        let mut out: Vec<u16> = Vec::new();
+        for c in text.chars() {
+            let mut buffer = [0u16; 2];
+            out.extend_from_slice(c.encode_utf16(&mut buffer));
+        }
+        out
+    };
+    let (a, b) = (units(a), units(b));
+    sign(a < b, a > b)
+}
+
+/// `internal/identifiers.js`
+pub fn compare_ids(a: &Id, b: &Id) -> i32 {
+    match (a.numeric(), b.numeric()) {
+        (Some(x), Some(y)) => sign(x < y, x > y),
+        (Some(_), None) => -1,
+        (None, Some(_)) => 1,
+        (None, None) => compare_text(&a.text(), &b.text()),
+    }
+}
+
+/// Compares two lists where a longer one that starts with the other is greater.
+fn compare_lists(a: &[Id], b: &[Id]) -> i32 {
+    for (x, y) in a.iter().zip(b.iter()) {
+        if x.text() != y.text() {
+            return compare_ids(x, y);
+        }
+    }
+    sign(a.len() < b.len(), a.len() > b.len())
+}
+
+impl Version {
+    pub fn parse(text: &str, options: &Options) -> Result<Version, Fault> {
+        if length(text) > LONGEST {
+            return error("TypeError: version is longer than 256 characters");
+        }
+        let found = match patterns().version.of(options.loose).find(trim(text)) {
+            Some(found) => found,
+            None => return error(&format!("TypeError: Invalid Version: {}", text)),
+        };
+        let mut main = [0u64; 3];
+        for (i, name) in ["major", "minor", "patch"].iter().enumerate() {
+            main[i] = match safe_number(&found.group(i + 1).unwrap_or_default()) {
+                Some(value) => value,
+                None => return error(&format!("TypeError: Invalid {} version", name)),
+            };
+        }
+        let mut prerelease: Vec<Id> = Vec::new();
+        if let Some(ids) = found.group(4) {
+            for id in ids.split('.') {
+                prerelease.push(Id::read(id));
+            }
+        }
+        let mut build: Vec<String> = Vec::new();
+        if let Some(ids) = found.group(5) {
+            for id in ids.split('.') {
+                build.push(String::from(id));
+            }
+        }
+        let raw = String::from(text);
+        Ok(Version { options: options.clone(), raw, major: main[0], minor: main[1], patch: main[2], prerelease, build })
+    }
+
+    /// Its `version`: without the build and whatever loose syntax it had.
+    pub fn text(&self) -> String {
+        let main = format!("{}.{}.{}", self.major, self.minor, self.patch);
+        if self.prerelease.is_empty() { main } else { format!("{}-{}", main, self.prerelease_text()) }
+    }
+
+    fn prerelease_text(&self) -> String {
+        let mut out = String::new();
+        for (i, id) in self.prerelease.iter().enumerate() {
+            if i > 0 {
+                out.push('.');
+            }
+            out.push_str(&id.text());
+        }
+        out
+    }
+
+    pub fn prerelease_json(&self) -> Json {
+        Json::Arr(self.prerelease.iter().map(|id: &Id| id.json()).collect())
+    }
+
+    pub fn json(&self) -> Json {
+        Json::object()
+            .with("options", self.options.json.clone())
+            .with("loose", Json::Bool(self.options.loose))
+            .with("includePrerelease", Json::Bool(self.options.pre))
+            .with("raw", json::text(&self.raw))
+            .with("major", number(self.major))
+            .with("minor", number(self.minor))
+            .with("patch", number(self.patch))
+            .with("prerelease", self.prerelease_json())
+            .with("build", Json::Arr(self.build.iter().map(|id: &String| json::text(id)).collect()))
+            .with("version", json::text(&self.text()))
+    }
+
+    /// What `new SemVer(version, options)` makes of a version.
+    pub fn recast(&self, options: &Options) -> Result<Version, Fault> {
+        if self.options.loose == options.loose && self.options.pre == options.pre {
+            Ok(self.clone())
+        } else {
+            Version::parse(&self.text(), options)
+        }
+    }
+
+    pub fn compare_main(&self, other: &Version) -> i32 {
+        match compare_main(self.major, self.minor, self.patch, other.major, other.minor, other.patch) {
+            Order::Less => -1,
+            Order::Equal => 0,
+            Order::Greater => 1,
+        }
+    }
+
+    pub fn compare(&self, other: &Version) -> i32 {
+        let main = self.compare_main(other);
+        if main != 0 {
+            return main;
+        }
+        match (self.prerelease.is_empty(), other.prerelease.is_empty()) {
+            (true, true) => 0,
+            (false, true) => -1,
+            (true, false) => 1,
+            (false, false) => compare_lists(&self.prerelease, &other.prerelease),
+        }
+    }
+
+    pub fn compare_build(&self, other: &Version) -> i32 {
+        let order = self.compare(other);
+        if order != 0 {
+            return order;
+        }
+        let ids = |build: &[String]| {
+            let mut out: Vec<Id> = Vec::new();
+            for id in build.iter() {
+                out.push(Id::Text(id.clone()));
+            }
+            out
+        };
+        compare_lists(&ids(&self.build), &ids(&other.build))
+    }
+
+    /// `without_base` is an `identifierBase` of `false`, and `base` the number that it stands for otherwise.
+    pub fn increment(&mut self, release: &str, identifier: Option<&str>, without_base: bool, base: u64) -> Result<(), Fault> {
+        if release.starts_with("pre") {
+            match identifier {
+                None if without_base => return error("Error: invalid increment argument: identifier is empty"),
+                None => {}
+                Some(identifier) => {
+                    let found = patterns().prerelease.of(self.options.loose).find(&format!("-{}", identifier));
+                    if found.and_then(|f| f.group(1)).as_deref() != Some(identifier) {
+                        return error(&format!("Error: invalid identifier: {}", identifier));
+                    }
+                }
+            }
+        }
+        let released = self.prerelease.is_empty();
+        match release {
+            "premajor" => self.bump(Part::Major, false)?,
+            "preminor" => self.bump(Part::Minor, false)?,
+            "prepatch" => self.bump(Part::Patch, false)?,
+            "prerelease" if released => self.bump(Part::Patch, false)?,
+            "prerelease" | "pre" => {}
+            "major" => return self.bump(Part::Major, !released),
+            "minor" => return self.bump(Part::Minor, !released),
+            "patch" => return self.bump(Part::Patch, !released),
+            "release" if released => return error(&format!("Error: version {} is not a prerelease", self.raw)),
+            "release" => {
+                self.prerelease.clear();
+                return Ok(());
+            }
+            _ => return error(&format!("Error: invalid increment argument: {}", release)),
+        }
+        self.increment_prerelease(identifier, without_base, base)
+    }
+
+    fn bump(&mut self, part: Part, pre: bool) -> Result<(), Fault> {
+        match bump(part, self.major, self.minor, self.patch, pre) {
+            Some((major, minor, patch)) => {
+                self.major = major;
+                self.minor = minor;
+                self.patch = patch;
+                self.prerelease.clear();
+                Ok(())
+            }
+            None => todo(),
+        }
+    }
+
+    fn increment_prerelease(&mut self, identifier: Option<&str>, without_base: bool, base: u64) -> Result<(), Fault> {
+        if self.prerelease.is_empty() {
+            self.prerelease.push(Id::Num(base));
+        } else {
+            let mut found = false;
+            for id in self.prerelease.iter_mut().rev() {
+                if let Id::Num(value) = id {
+                    *value += 1;
+                    found = true;
+                    break;
+                }
+            }
+            if !found {
+                if without_base && identifier == Some(self.prerelease_text().as_str()) {
+                    return error("Error: invalid increment argument: identifier already exists");
+                }
+                self.prerelease.push(Id::Num(base));
+            }
+        }
+        if let Some(identifier) = identifier {
+            let ids: Vec<&str> = identifier.split('.').collect();
+            let mut same = ids.len() <= self.prerelease.len();
+            for (id, wanted) in self.prerelease.iter().zip(ids.iter()) {
+                same = same && compare_ids(id, &Id::Text(String::from(*wanted))) == 0;
+            }
+            if !same || self.prerelease.get(ids.len()).is_none_or(|id: &Id| id.is_nan()) {
+                self.prerelease = vec![Id::Text(String::from(identifier))];
+                if !without_base {
+                    self.prerelease.push(Id::Num(base));
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+/// `functions/compare.js`
+pub fn compare(a: &Version, b: &Version, options: &Options) -> Result<i32, Fault> {
+    let first = a.recast(options)?;
+    Ok(first.compare(&b.recast(options)?))
+}

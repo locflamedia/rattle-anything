@@ -1,0 +1,104 @@
+//! The expressions of semver's `internal/re.js`, put together as it does.
+
+use super::regex::Regex;
+use std::sync::LazyLock;
+
+/// One for strict versions and one for loose ones.
+pub struct Pair {
+    strict: Regex,
+    loose: Regex,
+}
+
+impl Pair {
+    pub fn of(&self, loose: bool) -> &Regex {
+        if loose { &self.loose } else { &self.strict }
+    }
+}
+
+pub struct Patterns {
+    pub version: Pair,
+    pub prerelease: Pair,
+    pub comparator: Pair,
+    pub hyphen: Pair,
+    pub tilde: Pair,
+    pub caret: Pair,
+    pub x_range: Pair,
+    /// Without the limits that the others have, as in semver.
+    pub build_strip: Regex,
+    pub build: Regex,
+    pub comparator_trim: Regex,
+    pub tilde_trim: Regex,
+    pub caret_trim: Regex,
+    pub star: Regex,
+    pub from_zero: Regex,
+    pub from_zero_pre: Regex,
+    pub coerce: Regex,
+    pub coerce_full: Regex,
+}
+
+static PATTERNS: LazyLock<Patterns> = LazyLock::new(Patterns::new);
+
+pub fn patterns() -> &'static Patterns {
+    &PATTERNS
+}
+
+/// semver's `makeSafeRegex`: limits every repeat.
+fn safe(source: &str) -> Regex {
+    let mut text = String::from(source);
+    for (token, most) in [(r"\s", 1), (r"\d", 256), ("[a-zA-Z0-9-]", 250)] {
+        for (sign, least) in [("*", 0), ("+", 1)] {
+            let pieces: Vec<&str> = text.split(format!("{}{}", token, sign).as_str()).collect();
+            let limited = pieces.join(&format!("{}{{{},{}}}", token, least, most));
+            text = limited;
+        }
+    }
+    Regex::new(&text)
+}
+
+struct Parts {
+    full: String,
+    prerelease: String,
+    x_range: String,
+}
+
+const BUILD: &str = r"(?:\+([a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*))";
+const COMPARED: &str = "((?:<|>)?=?)";
+
+fn parts(loose: bool) -> Parts {
+    let number = if loose { r"\d+" } else { r"0|[1-9]\d*" };
+    let identifier = format!(r"(?:\d*[a-zA-Z-][a-zA-Z0-9-]*|{})", number);
+    let hyphen = if loose { "-?" } else { "-" };
+    let prerelease = format!(r"(?:{}({}(?:\.{})*))", hyphen, identifier, identifier);
+    let prefix = if loose { r"[v=\s]*" } else { "v?" };
+    let full = format!(r"{}({})\.({})\.({}){}?{}?", prefix, number, number, number, prerelease, BUILD);
+    let x = format!(r"{}|x|X|\*", number);
+    let x_range = format!(r"[v=\s]*({})(?:\.({})(?:\.({})(?:{})?{}?)?)?", x, x, x, prerelease, BUILD);
+    Parts { full, prerelease, x_range }
+}
+
+impl Patterns {
+    fn new() -> Patterns {
+        let (strict, loose) = (parts(false), parts(true));
+        let pair = |make: fn(&Parts) -> String| Pair { strict: safe(&make(&strict)), loose: safe(&make(&loose)) };
+        let number = r"(^|[^\d])(\d{1,16})(?:\.(\d{1,16}))?(?:\.(\d{1,16}))?";
+        Patterns {
+            version: pair(|p: &Parts| format!("^{}$", p.full)),
+            prerelease: pair(|p: &Parts| p.prerelease.clone()),
+            comparator: pair(|p: &Parts| format!(r"^{}\s*({})$|^$", COMPARED, p.full)),
+            hyphen: pair(|p: &Parts| format!(r"^\s*({})\s+-\s+({})\s*$", p.x_range, p.x_range)),
+            tilde: pair(|p: &Parts| format!("^(?:~>?){}$", p.x_range)),
+            caret: pair(|p: &Parts| format!(r"^(?:\^){}$", p.x_range)),
+            x_range: pair(|p: &Parts| format!(r"^{}\s*{}$", COMPARED, p.x_range)),
+            build_strip: Regex::new(BUILD),
+            build: safe(BUILD),
+            comparator_trim: safe(&format!(r"(\s*){}\s*({}|{})", COMPARED, loose.full, strict.x_range)),
+            tilde_trim: safe(r"(\s*)(?:~>?)\s+"),
+            caret_trim: safe(r"(\s*)(?:\^)\s+"),
+            star: safe(r"(<|>)?=?\s*\*"),
+            from_zero: safe(r"^\s*>=\s*0\.0\.0\s*$"),
+            from_zero_pre: safe(r"^\s*>=\s*0\.0\.0-0\s*$"),
+            coerce: safe(&format!(r"{}(?:$|[^\d])", number)),
+            coerce_full: safe(&format!(r"{}(?:{})?(?:{})?(?:$|[^\d])", number, strict.prerelease, BUILD)),
+        }
+    }
+}

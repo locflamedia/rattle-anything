@@ -1,0 +1,105 @@
+#![targets("x86_64-linux")]
+
+//! The rules of semver about the three numbers of a version. `pre` says whether a version is a prerelease.
+
+#[derive(Clone, Copy)]
+pub enum Order {
+    Less,
+    Equal,
+    Greater,
+}
+
+#[derive(Clone, Copy)]
+pub enum Part {
+    Major,
+    Minor,
+    Patch,
+}
+
+#[derive(Clone, Copy)]
+pub enum Change {
+    Breaking,
+    Feature,
+    Fix,
+    Prerelease,
+}
+
+// unit: compare
+#[total]
+pub fn compare_main(a_major: u64, a_minor: u64, a_patch: u64, b_major: u64, b_minor: u64, b_patch: u64) -> Order
+    ensures less { result ≡ types.Less → (a_major < b_major) ⊎ ((a_major ≡ b_major) × ((a_minor < b_minor) ⊎ ((a_minor ≡ b_minor) × (a_patch < b_patch)))) }
+    ensures equal { result ≡ types.Equal → (a_major ≡ b_major) × (a_minor ≡ b_minor) × (a_patch ≡ b_patch) }
+    ensures greater { result ≡ types.Greater → (b_major < a_major) ⊎ ((a_major ≡ b_major) × ((b_minor < a_minor) ⊎ ((a_minor ≡ b_minor) × (b_patch < a_patch)))) }
+{
+    if a_major < b_major {
+        Order::Less
+    } else if b_major < a_major {
+        Order::Greater
+    } else if a_minor < b_minor {
+        Order::Less
+    } else if b_minor < a_minor {
+        Order::Greater
+    } else if a_patch < b_patch {
+        Order::Less
+    } else if b_patch < a_patch {
+        Order::Greater
+    } else {
+        Order::Equal
+    }
+}
+
+/// `None` only for numbers that no version has.
+// unit: inc
+#[total]
+pub fn bump(part: Part, major: u64, minor: u64, patch: u64, pre: bool) -> Option<(u64, u64, u64)>
+    ensures higher { (x y z : ℕ) → result ≡ Some (x, y, z) → (major < x) ⊎ ((major ≡ x) × ((minor < y) ⊎ ((minor ≡ y) × ((patch < z) ⊎ ((patch ≡ z) × (pre ≡ true)))))) }
+    ensures major { (x y z : ℕ) → result ≡ Some (x, y, z) → part ≡ types.Major → (y ≡ 0) × (z ≡ 0) }
+    ensures minor { (x y z : ℕ) → result ≡ Some (x, y, z) → part ≡ types.Minor → (x ≡ major) × (z ≡ 0) }
+    ensures patch { (x y z : ℕ) → result ≡ Some (x, y, z) → part ≡ types.Patch → (x ≡ major) × (y ≡ minor) }
+    ensures refuses { result ≡ None → (9007199254740991 < major) ⊎ (9007199254740991 < minor) ⊎ (9007199254740991 < patch) }
+{
+    if major > 9007199254740991 {
+        return None;
+    }
+    if minor > 9007199254740991 {
+        return None;
+    }
+    if patch > 9007199254740991 {
+        return None;
+    }
+    match part {
+        Part::Major => {
+            if pre && minor == 0 && patch == 0 { Some((major, 0, 0)) } else { Some((major + 1, 0, 0)) }
+        }
+        Part::Minor => {
+            if pre && patch == 0 { Some((major, minor, 0)) } else { Some((major, minor + 1, 0)) }
+        }
+        Part::Patch => {
+            if pre { Some((major, minor, patch)) } else { Some((major, minor, patch + 1)) }
+        }
+    }
+}
+
+/// What changed between two versions, the lower one first.
+// unit: diff
+#[total]
+pub fn change(a_major: u64, a_minor: u64, a_patch: u64, a_pre: bool, b_major: u64, b_minor: u64, b_patch: u64, b_pre: bool) -> Change
+    ensures feature { result ≡ types.Feature → a_major ≡ b_major }
+    ensures fix { result ≡ types.Fix → (a_major ≡ b_major) × (a_minor ≡ b_minor) }
+    ensures prerelease { result ≡ types.Prerelease → (a_major ≡ b_major) × (a_minor ≡ b_minor) × (a_patch ≡ b_patch) }
+{
+    let same = a_major == b_major && a_minor == b_minor && a_patch == b_patch;
+    if a_pre && !b_pre && a_minor == 0 && a_patch == 0 {
+        Change::Breaking
+    } else if a_pre && !b_pre && same {
+        if a_patch == 0 { Change::Feature } else { Change::Fix }
+    } else if a_major != b_major {
+        Change::Breaking
+    } else if a_minor != b_minor {
+        Change::Feature
+    } else if a_patch != b_patch {
+        Change::Fix
+    } else {
+        Change::Prerelease
+    }
+}

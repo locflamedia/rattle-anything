@@ -1,0 +1,380 @@
+//! Regular expressions with JavaScript's meaning, for the syntax that semver uses.
+//! No state is visited twice at one place in the text, so a match takes time in proportion to both.
+
+#[derive(Clone)]
+struct Class {
+    ranges: Vec<(char, char)>,
+    space: bool,
+    negated: bool,
+}
+
+enum Node {
+    One(Class),
+    Group(usize, Box<Node>),
+    All(Vec<Node>),
+    Any(Vec<Node>),
+    Repeat(Box<Node>, usize, Option<usize>),
+    Start,
+    End,
+}
+
+enum Step {
+    One(Class),
+    /// The first is tried before the second.
+    Split(usize, usize),
+    Jump(usize),
+    Save(usize),
+    Start,
+    End,
+    Done,
+}
+
+enum Job {
+    Go(usize, usize),
+    Undo(usize, Option<usize>),
+}
+
+/// A text this short can't reach a limit of 250 repeats or more, so those limits are left out for it.
+const SHORT: usize = 250;
+
+pub struct Regex {
+    node: Node,
+    groups: usize,
+    short: Vec<Step>,
+}
+
+pub struct Found {
+    text: Vec<char>,
+    spans: Vec<Option<usize>>,
+    pub start: usize,
+    pub end: usize,
+}
+
+/// What `\s` matches.
+pub fn is_space(c: char) -> bool {
+    matches!(
+        c,
+        '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'..='\u{200a}' | '\u{2028}'
+            | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}'
+    )
+}
+
+impl Class {
+    fn has(&self, c: char) -> bool {
+        let mut inside = self.space && is_space(c);
+        for range in self.ranges.iter() {
+            inside = inside || (range.0 <= c && c <= range.1);
+        }
+        inside != self.negated
+    }
+}
+
+struct Reader {
+    text: Vec<char>,
+    at: usize,
+    groups: usize,
+}
+
+impl Reader {
+    fn take(&mut self, c: char) -> bool {
+        let here = self.text.get(self.at) == Some(&c);
+        if here {
+            self.at += 1;
+        }
+        here
+    }
+
+    fn next(&mut self) -> char {
+        let c = self.text.get(self.at).copied().unwrap_or('\0');
+        self.at += 1;
+        c
+    }
+
+    fn number(&mut self) -> usize {
+        let mut value = 0usize;
+        while let Some(digit) = self.text.get(self.at).and_then(|c: &char| c.to_digit(10)) {
+            value = value * 10 + digit as usize;
+            self.at += 1;
+        }
+        value
+    }
+
+    fn any(&mut self) -> Node {
+        let mut nodes = vec![self.all()];
+        while self.take('|') {
+            nodes.push(self.all());
+        }
+        Node::Any(nodes)
+    }
+
+    fn all(&mut self) -> Node {
+        let mut nodes: Vec<Node> = Vec::new();
+        while self.at < self.text.len() && !matches!(self.text[self.at], '|' | ')') {
+            let node = self.one();
+            let (least, most) = if self.take('*') {
+                (0, None)
+            } else if self.take('+') {
+                (1, None)
+            } else if self.take('?') {
+                (0, Some(1))
+            } else if self.take('{') {
+                let least = self.number();
+                let _ = self.take(',');
+                let most = self.number();
+                let _ = self.take('}');
+                (least, Some(most))
+            } else {
+                nodes.push(node);
+                continue;
+            };
+            nodes.push(Node::Repeat(Box::new(node), least, most));
+        }
+        Node::All(nodes)
+    }
+
+    fn one(&mut self) -> Node {
+        match self.next() {
+            '^' => Node::Start,
+            '$' => Node::End,
+            '(' => {
+                let group = if self.take('?') {
+                    let _ = self.take(':');
+                    0
+                } else {
+                    self.groups += 1;
+                    self.groups
+                };
+                let inner = self.any();
+                let _ = self.take(')');
+                if group == 0 { inner } else { Node::Group(group, Box::new(inner)) }
+            }
+            '[' => {
+                let mut class = Class { ranges: Vec::new(), space: false, negated: self.take('^') };
+                while self.at < self.text.len() && !self.take(']') {
+                    let c = self.next();
+                    if c == '\\' {
+                        self.escape(&mut class);
+                    } else if self.text.get(self.at) == Some(&'-') && self.text.get(self.at + 1) != Some(&']') {
+                        self.at += 1;
+                        let last = self.next();
+                        class.ranges.push((c, last));
+                    } else {
+                        class.ranges.push((c, c));
+                    }
+                }
+                Node::One(class)
+            }
+            c => {
+                let mut class = Class { ranges: Vec::new(), space: false, negated: false };
+                if c == '\\' {
+                    self.escape(&mut class);
+                } else {
+                    class.ranges.push((c, c));
+                }
+                Node::One(class)
+            }
+        }
+    }
+
+    fn escape(&mut self, class: &mut Class) {
+        match self.next() {
+            'd' => class.ranges.push(('0', '9')),
+            's' => class.space = true,
+            c => class.ranges.push((c, c)),
+        }
+    }
+}
+
+fn write(node: &Node, exact: bool, steps: &mut Vec<Step>) {
+    match node {
+        Node::One(class) => steps.push(Step::One(class.clone())),
+        Node::Start => steps.push(Step::Start),
+        Node::End => steps.push(Step::End),
+        Node::Group(group, inner) => {
+            steps.push(Step::Save(2 * *group));
+            write(inner, exact, steps);
+            steps.push(Step::Save(2 * *group + 1));
+        }
+        Node::All(nodes) => {
+            for node in nodes.iter() {
+                write(node, exact, steps);
+            }
+        }
+        Node::Any(nodes) => {
+            let mut ends: Vec<usize> = Vec::new();
+            for (i, node) in nodes.iter().enumerate() {
+                if i + 1 == nodes.len() {
+                    write(node, exact, steps);
+                } else {
+                    let split = steps.len();
+                    steps.push(Step::Done);
+                    write(node, exact, steps);
+                    ends.push(steps.len());
+                    steps.push(Step::Done);
+                    steps[split] = Step::Split(split + 1, steps.len());
+                }
+            }
+            for end in ends {
+                steps[end] = Step::Jump(steps.len());
+            }
+        }
+        Node::Repeat(inner, least, most) => {
+            for _ in 0..*least {
+                write(inner, exact, steps);
+            }
+            match most.filter(|most: &usize| exact || *most < SHORT) {
+                None => {
+                    let split = steps.len();
+                    steps.push(Step::Done);
+                    write(inner, exact, steps);
+                    steps.push(Step::Jump(split));
+                    steps[split] = Step::Split(split + 1, steps.len());
+                }
+                Some(most) => {
+                    let mut splits: Vec<usize> = Vec::new();
+                    for _ in *least..most {
+                        splits.push(steps.len());
+                        steps.push(Step::Done);
+                        write(inner, exact, steps);
+                    }
+                    for split in splits {
+                        steps[split] = Step::Split(split + 1, steps.len());
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn program(node: &Node, exact: bool) -> Vec<Step> {
+    let mut steps: Vec<Step> = Vec::new();
+    write(node, exact, &mut steps);
+    steps.push(Step::Done);
+    steps
+}
+
+impl Regex {
+    pub fn new(source: &str) -> Regex {
+        let mut reader = Reader { text: source.chars().collect(), at: 0, groups: 0 };
+        let node = reader.any();
+        let short = program(&node, false);
+        Regex { node, groups: reader.groups + 1, short }
+    }
+
+    pub fn find(&self, text: &str) -> Option<Found> {
+        let text: Vec<char> = text.chars().collect();
+        self.find_from(&text, 0)
+    }
+
+    /// The first match that starts at `from` or later.
+    pub fn find_from(&self, text: &[char], from: usize) -> Option<Found> {
+        if text.len() > SHORT {
+            return self.search(&program(&self.node, true), text, from);
+        }
+        self.search(&self.short, text, from)
+    }
+
+    fn search(&self, steps: &[Step], text: &[char], from: usize) -> Option<Found> {
+        let mut seen = vec![false; steps.len() * (text.len() + 1)];
+        for start in from..=text.len() {
+            let mut spans: Vec<Option<usize>> = vec![None; 2 * self.groups];
+            if let Some(end) = run(steps, text, start, &mut spans, &mut seen) {
+                return Some(Found { text: Vec::from(text), spans, start, end });
+            }
+        }
+        None
+    }
+
+    /// Puts `with` in place of the first match.
+    pub fn replace(&self, text: &str, with: &str) -> String {
+        match self.find(text) {
+            Some(found) => format!("{}{}{}", found.slice(0, found.start), with, found.slice(found.end, found.text.len())),
+            None => String::from(text),
+        }
+    }
+
+    /// Puts what `make` gives in place of each match.
+    pub fn replace_all(&self, text: &str, make: fn(&Found) -> String) -> String {
+        let text: Vec<char> = text.chars().collect();
+        let mut out = String::new();
+        let mut at = 0usize;
+        while let Some(found) = self.find_from(&text, at) {
+            out.push_str(&found.slice(at, found.start));
+            out.push_str(&make(&found));
+            at = found.end;
+        }
+        out.extend(text.iter().skip(at).copied());
+        out
+    }
+}
+
+fn run(steps: &[Step], text: &[char], start: usize, spans: &mut Vec<Option<usize>>, seen: &mut Vec<bool>) -> Option<usize> {
+    let mut jobs = vec![Job::Go(0, start)];
+    while let Some(job) = jobs.pop() {
+        let (mut step, mut at) = match job {
+            Job::Go(step, at) => (step, at),
+            Job::Undo(slot, before) => {
+                spans[slot] = before;
+                continue;
+            }
+        };
+        loop {
+            let mark = step * (text.len() + 1) + at;
+            if seen[mark] {
+                break;
+            }
+            seen[mark] = true;
+            let goes_on = match &steps[step] {
+                Step::Done => return Some(at),
+                Step::One(class) => {
+                    let fits = at < text.len() && class.has(text[at]);
+                    at += 1;
+                    fits
+                }
+                Step::Start => at == 0,
+                Step::End => at == text.len(),
+                Step::Save(slot) => {
+                    jobs.push(Job::Undo(*slot, spans[*slot]));
+                    spans[*slot] = Some(at);
+                    true
+                }
+                Step::Jump(to) => {
+                    step = *to;
+                    continue;
+                }
+                Step::Split(first, second) => {
+                    jobs.push(Job::Go(*second, at));
+                    step = *first;
+                    continue;
+                }
+            };
+            if !goes_on {
+                break;
+            }
+            step += 1;
+        }
+    }
+    None
+}
+
+impl Found {
+    fn slice(&self, from: usize, to: usize) -> String {
+        self.text.iter().take(to).skip(from).copied().collect()
+    }
+
+    pub fn group(&self, group: usize) -> Option<String> {
+        match (self.spans.get(2 * group), self.spans.get(2 * group + 1)) {
+            (Some(Some(from)), Some(Some(to))) => Some(self.slice(*from, *to)),
+            _ => None,
+        }
+    }
+
+    /// A group's text, or none of it if the group took no part.
+    pub fn part(&self, group: usize) -> String {
+        self.group(group).unwrap_or_default()
+    }
+
+    pub fn end_of(&self, group: usize) -> usize {
+        self.spans.get(2 * group + 1).copied().flatten().unwrap_or(self.end)
+    }
+}

@@ -1,0 +1,310 @@
+{
+  "tapeSha256": "2da16c3360b8a926cfd6e94d2d91c4ad82c596bdfead88a91c9f5d6fdda13f64",
+  "at": "2026-12-31T10:20:31Z",
+  "units": [
+    {
+      "unit": "clean",
+      "recorded": 13,
+      "matched": 13,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 24294
+    },
+    {
+      "unit": "cmp",
+      "recorded": 469,
+      "matched": 469,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 46692
+    },
+    {
+      "unit": "coerce",
+      "recorded": 116,
+      "matched": 116,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 28871
+    },
+    {
+      "unit": "compare",
+      "recorded": 229,
+      "matched": 229,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 45462
+    },
+    {
+      "unit": "compareBuild",
+      "recorded": 7,
+      "matched": 7,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 35371
+    },
+    {
+      "unit": "compareIdentifiers",
+      "recorded": 6,
+      "matched": 6,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 12415
+    },
+    {
+      "unit": "compareLoose",
+      "recorded": 5,
+      "matched": 5,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 38250
+    },
+    {
+      "unit": "diff",
+      "recorded": 37,
+      "matched": 37,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 42196
+    },
+    {
+      "unit": "eq",
+      "recorded": 238,
+      "matched": 238,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 45464
+    },
+    {
+      "unit": "gt",
+      "recorded": 186,
+      "matched": 186,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 45424
+    },
+    {
+      "unit": "gte",
+      "recorded": 186,
+      "matched": 186,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 45393
+    },
+    {
+      "unit": "gtr",
+      "recorded": 136,
+      "matched": 136,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 44814
+    },
+    {
+      "unit": "inc",
+      "recorded": 129,
+      "matched": 129,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 45535
+    },
+    {
+      "unit": "intersects",
+      "recorded": 200,
+      "matched": 200,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 42595
+    },
+    {
+      "unit": "lt",
+      "recorded": 186,
+      "matched": 186,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 45334
+    },
+    {
+      "unit": "lte",
+      "recorded": 186,
+      "matched": 186,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 45411
+    },
+    {
+      "unit": "ltr",
+      "recorded": 141,
+      "matched": 141,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 44792
+    },
+    {
+      "unit": "major",
+      "recorded": 9,
+      "matched": 9,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 25250
+    },
+    {
+      "unit": "maxSatisfying",
+      "recorded": 764,
+      "matched": 764,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 44688
+    },
+    {
+      "unit": "minSatisfying",
+      "recorded": 764,
+      "matched": 764,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 44728
+    },
+    {
+      "unit": "minVersion",
+      "recorded": 801,
+      "matched": 801,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 32562
+    },
+    {
+      "unit": "minor",
+      "recorded": 9,
+      "matched": 9,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 25647
+    },
+    {
+      "unit": "neq",
+      "recorded": 229,
+      "matched": 229,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 45525
+    },
+    {
+      "unit": "outside",
+      "recorded": 278,
+      "matched": 278,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 46276
+    },
+    {
+      "unit": "parse",
+      "recorded": 144,
+      "matched": 144,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 31186
+    },
+    {
+      "unit": "patch",
+      "recorded": 9,
+      "matched": 9,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 26336
+    },
+    {
+      "unit": "prerelease",
+      "recorded": 9,
+      "matched": 9,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 28621
+    },
+    {
+      "unit": "rcompare",
+      "recorded": 4,
+      "matched": 4,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 28864
+    },
+    {
+      "unit": "rcompareIdentifiers",
+      "recorded": 6,
+      "matched": 6,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 12658
+    },
+    {
+      "unit": "rsort",
+      "recorded": 1,
+      "matched": 1,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 17884
+    },
+    {
+      "unit": "satisfies",
+      "recorded": 3190,
+      "matched": 3190,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 43237
+    },
+    {
+      "unit": "simplifyRange",
+      "recorded": 6,
+      "matched": 6,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 38718
+    },
+    {
+      "unit": "sort",
+      "recorded": 1,
+      "matched": 1,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 17842
+    },
+    {
+      "unit": "subset",
+      "recorded": 82,
+      "matched": 82,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 42905
+    },
+    {
+      "unit": "toComparators",
+      "recorded": 58,
+      "matched": 58,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 23119
+    },
+    {
+      "unit": "truncate",
+      "recorded": 116,
+      "matched": 116,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 41289
+    },
+    {
+      "unit": "valid",
+      "recorded": 76,
+      "matched": 76,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 29980
+    },
+    {
+      "unit": "validRange",
+      "recorded": 2057,
+      "matched": 2057,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 30447
+    }
+  ]
+}

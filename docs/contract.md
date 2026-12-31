@@ -76,6 +76,7 @@ Exit codes: 0 pass, 1 a check failed, 2 usage error, 3 a program or a server can
 
 - Programs run in the project folder. `seconds` is the limit for one case, or for one batch of calls.
 - `functions`: the types that arguments are generated from. `bool`, `int`, `nat`, `float`, `str`, `any`, `list T`, `T?`.
+  With `like`, `try` puts together pieces of what this argument is on the tape, and `record` takes only the cases of your file.
 - A server has `"url"` beside `"run"` in `original` and `port`, and `"headers"` (compared, `content-type` by default) and
   `"units"` (patterns such as `GET /tag/:name`).
 - `"env"` has environment variables for both sides, such as `{"LC_ALL": "C"}`.
