@@ -1,23 +1,33 @@
 # Contributing
 
+Issues and pull requests are welcome, small ones most of all. For something large, open an issue first.
+
 The tool is written in Rattle, which only compiles on x86-64 Linux. There:
 
 ```sh
 src/template/common/rattle/toolchain /tmp/toolchain
 export TOOLCHAIN=/tmp/toolchain
 ./build          # out/rattle-anything
-./build --test   # the unit tests
-test/commands    # every command against the PHP example; needs php and curl
+./build --test   # the unit tests as well
+test/commands    # every command on real originals; needs python3, node, php, ruby and curl
 ```
 
-On any other machine, push and let the `test` workflow do it. It takes under a minute.
+On any other machine, push to your fork and let the `test` workflow do it. It takes about a minute. The `example` workflow proves
+the contracts, and takes about three once Rattle's library is cached.
 
-Changes to `src/template/` or `examples/` are compiled and proved by the `example` workflow, so you can work on them from any
-machine. A run takes about three minutes once Rattle's library is cached.
+## Rules
 
-Three rules:
-
-1. Change [docs/contract.md](docs/contract.md) before you change a file format or a state.
-2. A wrong pass is the worst bug here. If you find a port that differs and still counts as `matches`, or a contract that
-   counts as proved and isn't, open an issue with the tape line. A fix comes with a test that failed before it.
+1. [docs/contract.md](docs/contract.md) comes first. Change it before you change a file format, a command or a state.
+2. A wrong pass is the worst bug here. A fix for one comes with a test that failed before it.
 3. Never get a proof through by weakening a contract, adding a `requires`, or building with `--unproved`.
+4. Say what you ran. "Not tested" is a fine answer, and a wrong "tested" isn't.
+
+Work by a coding agent is welcome under the same rules, if you have read it yourself.
+
+## Good places to start
+
+- A driver for another language, in [src/drivers.rt](src/drivers.rt).
+- A port of something real in `examples/`, with its original.
+- An original that the tool handles badly. An issue with the case is enough.
+
+By contributing you agree that your work is under the [MIT license](LICENSE).

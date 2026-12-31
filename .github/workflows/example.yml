@@ -54,25 +54,16 @@ jobs:
           rm -rf /tmp/wrong && cp -R verdict /tmp/wrong
           sed -i 's/matched != recorded/matched + 1 < recorded/' /tmp/wrong/src/lib.rt
           refuse one-mismatch-forgiven 'goal returns-clause-(matches|proved)_needs'
-      - name: Build the server
+      - name: Build the ports
         run: src/template/common/rattle/build examples/shop-php/rattle
-      - name: Record the PHP original
+      - name: Check them against the originals
         run: |
-          php -S 127.0.0.1:8000 examples/shop-php/index.php > /tmp/php.log 2>&1 &
-          sleep 1
-          shop="$RATTLE_ANYTHING -C examples/shop-php"
-          $shop record --from http://127.0.0.1:8000 --requests examples/shop-php/requests.jsonl
-          sleep 1
-          $shop settle --write
-      - name: Replay it against the Rattle port
-        run: |
-          examples/shop-php/rattle/out/port > /tmp/server.log 2>&1 &
-          sleep 1
-          $RATTLE_ANYTHING -C examples/shop-php replay --to http://127.0.0.1:4260
-      - name: Status
-        if: always()
-        run: |
-          $RATTLE_ANYTHING -C examples/shop-php status --svg examples/shop-php/rattle.svg
+          for name in shop-php; do
+            echo "== $name"
+            $RATTLE_ANYTHING -C examples/$name record
+            $RATTLE_ANYTHING -C examples/$name check
+            $RATTLE_ANYTHING -C examples/$name status --svg examples/$name/rattle.svg
+          done
       - name: Save Rattle's own library
         if: always() && steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -85,9 +76,7 @@ jobs:
           name: example
           include-hidden-files: true
           path: |
-            examples/shop-php/.rattle-anything
-            examples/shop-php/rattle.svg
-            examples/shop-php/rattle/out
-            out/rattle-anything
+            examples/*/.rattle-anything
+            examples/*/rattle.svg
             /tmp/*.log
           retention-days: 14

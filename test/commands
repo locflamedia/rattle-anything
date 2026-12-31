@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 tool=$PWD/out/rattle-anything
 shop=$PWD/examples/shop-php
 work=$(mktemp -d)
-trap 'kill $(jobs -p) 2> /dev/null; rm -rf "$work"' EXIT
+trap 'kill $(jobs -p) 2> /dev/null || true; rm -rf "$work"' EXIT
 
 # expect CODE PATTERN command...: the exit code, and a pattern in the output unless it is empty
 expect() {

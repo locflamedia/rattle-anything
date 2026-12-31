@@ -1,0 +1,19 @@
+name: It says two things match, and they don't
+description: Or that a contract is proved, and it isn't. The worst kind of bug here.
+labels: [wrong pass]
+body:
+  - type: textarea
+    attributes:
+      label: The case
+      description: The line of .rattle-anything/tape.jsonl, without anything private.
+      render: json
+    validations: {required: true}
+  - type: textarea
+    attributes:
+      label: What the original answers, and what the port answers
+    validations: {required: true}
+  - type: textarea
+    attributes:
+      label: What rattle-anything said
+      render: text
+    validations: {required: true}

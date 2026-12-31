@@ -1,0 +1,28 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      TOOLCHAIN: /tmp/toolchain
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the pinned compiler
+        run: src/template/common/rattle/toolchain "$TOOLCHAIN"
+      - name: Compile and test
+        run: ./build --test && test/commands
+      - name: Publish
+        run: |
+          out/rattle-anything --help | grep -qF "rattle-anything ${GITHUB_REF_NAME#v}:"
+          mv out/rattle-anything rattle-anything-x86_64-linux
+          sha256sum rattle-anything-x86_64-linux > SHA256SUMS
+          awk -v v="## ${GITHUB_REF_NAME#v}" '$0 == v {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md rattle-anything-x86_64-linux SHA256SUMS

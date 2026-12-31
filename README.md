@@ -5,109 +5,125 @@
   </picture>
 </p>
 
-<p align="center"><b>Move a web service to Rattle one endpoint at a time.</b></p>
+<p align="center"><b>Check a Rattle port against the program it replaces.</b></p>
+
+<p align="center">
+<a href="https://github.com/locflamedia/rattle-anything/actions/workflows/test.yml"><img src="https://github.com/locflamedia/rattle-anything/actions/workflows/test.yml/badge.svg" alt="test"></a>
+<a href="https://github.com/locflamedia/rattle-anything/actions/workflows/example.yml"><img src="https://github.com/locflamedia/rattle-anything/actions/workflows/example.yml/badge.svg" alt="example"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-17200F" alt="MIT license"></a>
+<a href="src"><img src="https://img.shields.io/badge/written_in-Rattle-8DA83F" alt="Written in Rattle"></a>
+</p>
 
 [Rattle](https://github.com/anthropics/rattle) is a Rust-like language whose compiler checks proofs about your code. Rattle
-Anything helps you move a running service into it. It records what the original answers over HTTP, replays the same requests
-against the port, and tells you which endpoints match, which have a proved contract, and which are still on the original.
+Anything is for moving something you already have into it: **a function, a command or a server**, in any language. It records
+what the original does, runs the same cases through your port, tries new ones, and shows you where the two differ.
 
-The original can be PHP, Node, Python or anything else that speaks HTTP. You or your coding agent write the port; this tool
-translates nothing. It is written in Rattle itself, and runs with no account and no telemetry.
+You or your coding agent write the port. The tool translates nothing, has no account and sends nothing anywhere. It is written
+in Rattle itself.
 
 > Unofficial, and not affiliated with Anthropic. Rattle is a research preview that its authors say is unaudited and not for
 > production. Treat a port the same way.
 
-<p align="center"><img src="examples/shop-php/rattle.svg" width="760" alt="The example shop: seven routes, three of them proved"></p>
-
-The figure is drawn by `rattle-anything status --svg` from [a PHP shop](examples/shop-php) and its port.
-
-## Proved is not the same
-
-The first port of that shop had a proved discount: for every total and percentage, `off + pay = total`. Replay still failed.
-
-```text
-POST /discount  $.off
-  expected 20
-  got      0
-...
-GET /slug  $.slug
-  expected "raw"
-  got      ""
-  GET /slug?text=%FF%FEraw
-
-79 of 81 requests match. 7 of 7 routes ported.
-```
-
-The request had `total` twice in its JSON. PHP keeps the last one, and the port's JSON library finds the first. The sum was
-right, for the wrong order. The second difference was a query that isn't UTF-8, which the port dropped.
-
-It works the other way round too: matching 27 recorded requests says nothing about the next one. So the tool reports both
-and never adds them up.
-
 ## Try it
 
-Rattle only compiles for x86-64 Linux, so the tool runs there too. There is no release yet: build it from a clone, with a
-compiler that is downloaded and checked against its SHA-256.
+You need x86-64 Linux with AVX2, because that is the only place where Rattle runs. Build the tool from a clone. The first
+script downloads a compiler and checks its SHA-256.
 
 ```sh
+git clone https://github.com/locflamedia/rattle-anything && cd rattle-anything
 src/template/common/rattle/toolchain /tmp/toolchain
 TOOLCHAIN=/tmp/toolchain ./build
-out/rattle-anything record --from http://localhost:8000
+export PATH=$PWD/out:$PATH
 ```
 
-This listens on port 4100 and forwards to your service. Use the service through it for a while, then stop it. The rest is:
+Then go to your own project. Pick the line that fits:
 
 ```sh
-rattle-anything settle           # which fields change by themselves, such as a clock?
-rattle-anything init             # writes rattle/ with a stub for each endpoint, and a GitHub workflow
-rattle-anything replay --to http://127.0.0.1:4260
-rattle-anything status --svg rattle.svg
-rattle-anything front --old http://localhost:8000 --new http://127.0.0.1:4260
+rattle-anything init function text.py                      # .py .js .ts .php .rb
+rattle-anything init command -- python3 slug.py
+rattle-anything init server --url http://127.0.0.1:8000 -- php -S 127.0.0.1:8000 index.php
 ```
 
-`front` is a front door for trying the port: endpoints that match go to it, and the rest go to the original.
+This writes a Rattle project in `rattle/`, with a stub for each function. The rest is the same for all three:
 
-The workflow that `init` writes does the slow part on GitHub: it proves your rules, builds the server and replays the tape. The
-first run takes about 15 minutes, because it proves Rattle's own library, and later ones about 3. It downloads this tool from
-release v0.1.0, so it can't run before that release exists.
+```sh
+rattle-anything record     # run the original, keep its answers on a tape
+rattle-anything settle     # what changes by itself, such as a clock?
+TOOLCHAIN=/tmp/toolchain rattle/build
+rattle-anything check      # run the tape on the port
+rattle-anything try        # new cases, on both
+rattle-anything status
+```
 
-Authorization headers and cookies are left off the tape. Bodies are not: record with test data, or read
-`.rattle-anything/tape.jsonl` before you commit it.
+`check` names the unit, the place and the case:
 
-## What each word means
+```text
+GET /shipping  $.fee
+  expected 3500
+  got      3501
+  GET /shipping?grams=2001, and 3 more cases
+```
+
+## What it can check
+
+| The original is | A case is | Compared | New cases with `try` |
+|---|---|---|---|
+| a function | its arguments, generated from their types or yours | the value or the error, and what it printed | yes |
+| a command | arguments, standard input, environment | exit code, standard output, standard error | yes, from changed input |
+| a server | an HTTP request, from a file or recorded through a proxy | status, chosen headers, body | no |
+
+Functions need a small driver in their own language. Python, JavaScript, TypeScript, PHP and Ruby have one. For another
+language, [the protocol](docs/contract.md#the-driver-protocol) is one line of JSON in and one out. Commands and servers need
+nothing, whatever they are written in.
+
+## Four answers
 
 | | |
 |---|---|
-| **proved** | Every recorded request matches, **and** Rattle proved the contract of the function behind the endpoint, for every input. |
-| **matches** | Every recorded request matches: status, chosen headers and body. JSON is compared by value, and `1` is not `1.0`. |
-| **differs** | At least one answer is different. |
-| **old** | Not ported yet. |
+| **proved** | Every case matches, **and** Rattle proved a contract of the function behind it, for every input. |
+| **matches** | Every case matches. |
+| **differs** | At least one case doesn't. A crash and a timeout count as different. |
+| **todo** | Not ported yet. |
 
-If the tape or the rules change, these go back until you replay or prove again.
+If the tape or the rules change, these go back until you check or prove again.
 
-What nobody proves here: the HTTP layer, the code between it and your rules, and whether a contract says what you meant.
-Rattle's front end is trusted, and [has known holes](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md).
-The compiler is [an unofficial build](src/template/common/rattle/toolchain) of Anthropic's source.
+A proof and a match are different things, and the tool never adds them up. The first port of
+[the example shop](examples/shop-php) had a proved discount: for every total and percentage, `off + pay = total`. It still gave
+a wrong answer to one recorded request, which had `total` twice in its JSON. PHP keeps the last one, and the port's JSON library
+found the first. The sum was right, for the wrong order.
 
-The part of this tool that calls two answers equal, or a route matching or proved, is [a small crate](verdict/src/lib.rt) with
-contracts of its own. The rest of the tool is tested, not proved. To check that a pass means something, the example's workflow
-plants three mistakes, one of them in that crate, and fails unless Rattle refuses all three.
+<p align="center"><img src="examples/shop-php/rattle.svg" width="760" alt="The example shop: seven units, three of them proved"></p>
 
-## Is this for you?
+The figure is drawn by `rattle-anything status --svg`.
 
-It fits a small service with rules that must not be wrong, such as prices, fees and limits, where you want to keep the original
-running while you move. It replays requests one by one and does not reset a database between them, so endpoints that write
-need a test copy that starts from the same state.
+## What nobody proves
 
-To port one pure function, look at [fatihuzuntas/rattle-anything](https://github.com/fatihuzuntas/rattle-anything) or
-[rattle-it](https://github.com/emregundogdu0/Rattle_Anything). To move to plain Rust, use
-[Rust Anything](https://github.com/erkamyaman/rust-anything), which gave this project its idea.
+- Cases that never ran, and code outside a contract: reading input, HTTP, printing.
+- Whether a contract says what you meant.
+- Rattle itself. Its front end is trusted, and [has known holes](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md).
+  It has no official binaries, so [the compiler here](src/template/common/rattle/toolchain) is an unofficial build of
+  Anthropic's source, pinned by its SHA-256.
+- Files, databases and mail that the original touches. `check` compares answers. A server that writes needs a test copy.
+
+The part of this tool that calls two answers equal, or a unit matching or proved, is [a small crate](verdict/src/lib.rt) with
+contracts of its own. The rest of the tool is tested, not proved. The example workflow also plants mistakes, one of them in that
+crate, and fails unless Rattle refuses them all.
+
+## Your data
+
+The tool runs on your machine. The tape holds what went in and out of the original. `authorization`, cookies and `x-api-key` are
+left off it, but bodies are not: record with test data, or read `.rattle-anything/tape.jsonl` before you commit it.
+
+## Thanks
+
+The idea is from [Rust Anything](https://github.com/erkamyaman/rust-anything), which does this for Rust, for many more languages
+and with far more checks. If you don't need proofs, use that. The server template is [Rattle HTTP](https://github.com/omnet-systems/rattle-http)
+by OMNET Systems. Others who port to Rattle: [fatihuzuntas/rattle-anything](https://github.com/fatihuzuntas/rattle-anything) and
+[rattle-it](https://github.com/emregundogdu0/Rattle_Anything).
 
 ## More
 
-- [The file formats and rules](docs/contract.md)
-- [The example, with its contracts](examples/shop-php)
-- [The brand kit](docs/brand): source, colours and the script that draws it
-- [Contributing](CONTRIBUTING.md)
+[Formats and rules](docs/contract.md) · [Example](examples/shop-php) · [Brand kit](docs/brand) · [Contributing](CONTRIBUTING.md) ·
+[Security](SECURITY.md)
 
 Code under [MIT](LICENSE), brand kit under CC BY 4.0, other people's work in [NOTICE](NOTICE). Your port is yours.

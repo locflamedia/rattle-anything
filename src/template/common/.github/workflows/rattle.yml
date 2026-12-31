@@ -35,13 +35,10 @@ jobs:
           key: rattle-library-3237c1496-1
       - name: Prove the rules
         run: rattle/prove
-      - name: Build the server
+      - name: Build the port
         run: rattle/build
-      - name: Replay the tape
-        run: |
-          rattle/out/port &
-          sleep 1
-          $RATTLE_ANYTHING replay --to http://127.0.0.1:4260
+      - name: Check it against the tape
+        run: $RATTLE_ANYTHING check
       - name: Status
         if: always()
         run: $RATTLE_ANYTHING status --svg rattle.svg
