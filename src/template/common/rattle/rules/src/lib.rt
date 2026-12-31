@@ -3,7 +3,7 @@
 //! The rules of the service, with no HTTP in them. Everything here is proved by rattle/prove.
 //! Name the endpoint that a function answers in a line above it, so that `status` can show it as proved.
 
-// route: GET /larger
+// unit: GET /larger
 #[total]
 pub fn larger(a: u64, b: u64) -> u64
     ensures at_least { (a ≤ result) × (b ≤ result) }

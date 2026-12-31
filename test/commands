@@ -1,2 +1,243 @@
 #!/usr/bin/env bash
-out/rattle-anything --help
+# Runs every command on real originals, and on copies of them with mistakes. Needs python3, node, php, ruby and curl.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+tool=$PWD/out/rattle-anything
+shop=$PWD/examples/shop-php
+work=$(mktemp -d)
+trap 'kill $(jobs -p) 2> /dev/null; rm -rf "$work"' EXIT
+
+# expect CODE PATTERN command...: the exit code, and a pattern in the output unless it is empty
+expect() {
+  local code=$1 pattern=$2 got=0; shift 2
+  "$@" > "$work/said" 2>&1 || got=$?
+  if [ "$got" != "$code" ]; then echo "FAILED: $* gave $got, wanted $code"; cat "$work/said"; exit 1; fi
+  [ -z "$pattern" ] || said "$pattern"
+  echo "ok  ${*/#$tool/rattle-anything}"
+}
+said() { grep -qE -- "$1" "$work/said" || { echo "FAILED: no /$1/ in"; cat "$work/said"; exit 1; }; }
+folder() { mkdir -p "$work/$1"; cd "$work/$1"; }
+port() { # what stands for the port in these tests: another program with the same protocol
+  python3 - "$@" <<'END'
+import json, sys
+path = ".rattle-anything/config.json"
+config = json.load(open(path))
+config["port"]["run"] = sys.argv[1:]
+json.dump(config, open(path, "w"))
+END
+}
+
+echo "== usage"
+folder usage
+expect 0 '^Exit codes' "$tool" --help
+expect 2 '' "$tool"
+expect 2 'run init first' "$tool" status
+expect 2 'init needs function, command or server' "$tool" init thing
+expect 2 'no driver for this language' "$tool" init function a.cob
+expect 3 'cannot start|did not list' "$tool" init function gone.py
+
+echo "== functions, in four languages"
+folder functions
+cat > text.py <<'END'
+import json
+
+def initials(name: str) -> str:
+    return "".join(word[0].upper() for word in name.split())
+
+def share(total: int, people: int):
+    print("sharing", total)
+    if people < 1:
+        raise ValueError("nobody to share with")
+    return [total // people + (1 if i < total % people else 0) for i in range(min(people, 50))]
+
+def mean(numbers: "list[float]", weight: float):
+    return sum(numbers) / len(numbers) * weight
+
+def _private():
+    pass
+END
+expect 0 'found  share\(int, int\)' "$tool" init function text.py initials share mean:"list float,float"
+said 'found  mean\(list float, float\)'
+said '3 stubs in rattle/port/src/main.rt'
+grep -q '^        "initials" => todo(),$' rattle/port/src/main.rt
+[ -x rattle/prove ] && [ -f rattle/bridge/json.rt ] && [ ! -e rattle/vendor ]
+expect 2 'is there already' "$tool" init function text.py
+expect 2 'the tape is empty' "$tool" check
+echo '{"fn":"share","args":[100,3]}' > cases.jsonl
+expect 0 'of 3 units' "$tool" record
+cp .rattle-anything/tape.jsonl first; "$tool" record > /dev/null; cmp first .rattle-anything/tape.jsonl
+expect 0 'same answers twice' "$tool" settle
+port python3 .rattle-anything/driver.py text.py
+expect 0 '3 of 3 units ported' "$tool" check
+expect 0 '^Seed 5: [0-9]+ of [0-9]+ new cases match' "$tool" try --seed 5 --count 50
+expect 0 '^matches  share +[0-9]+/[0-9]+  \+[0-9]+ new$' "$tool" status --svg rattle.svg
+python3 -c "import xml.dom.minidom as x; assert len(x.parse('rattle.svg').getElementsByTagName('title')) == 3"
+
+sed -e 's/total \/\/ people/int(total \/ people)/' -e 's/word\[0\].upper()/word[0]/' text.py > wrong.py
+port python3 .rattle-anything/driver.py wrong.py
+expect 1 '^initials  \$$' "$tool" check
+said '^share  '
+expect 1 '^differs  initials' "$tool" status
+expect 2 'no case for gone' "$tool" check --only gone
+expect 0 '1 of 1 unit ported' "$tool" check --only mean
+expect 1 '^matches  mean' "$tool" status
+
+# Right on the whole tape, and wrong on what nobody recorded.
+cat > memorised.py <<'END'
+import json, os, text
+tape = {json.dumps(e["case"]) for e in map(json.loads, open(".rattle-anything/tape.jsonl"))} if not os.path.exists("frozen") else set(open("frozen").read().split("\n"))
+open("frozen", "w").write("\n".join(tape))
+
+def known(name, args, answer):
+    if json.dumps({"fn": name, "args": args}) not in tape:
+        return "made up"
+    return answer(*args)
+
+def initials(name): return known("initials", [name], text.initials)
+def share(total, people): return text.share(total, people)
+def mean(numbers, weight): return text.mean(numbers, weight)
+END
+port python3 .rattle-anything/driver.py memorised.py
+expect 0 '3 of 3 units ported' "$tool" check
+expect 1 'got      "made up"' "$tool" try --seed 9 --count 40
+said 'that differ are on the tape now'
+expect 0 'The tape changed since the last check' "$tool" status
+expect 1 'got      "made up"' "$tool" check
+
+# A port that dies, one that hangs, one that says too little, and one that isn't there.
+port python3 -c 'import sys, os
+for i, line in enumerate(sys.stdin):
+    if i % 7 == 3: os.abort()
+    print("{\"ok\":null}", flush=True)'
+expect 1 'got      it died \(134\)' "$tool" check
+port sleep 30
+sed -i 's/"seconds": 10/"seconds": 1/' .rattle-anything/config.json
+expect 1 'got      no answer in 1 s' "$tool" check
+port echo '{"ok":1}'
+expect 2 'gave 1 answers to' "$tool" check
+port echo hello
+expect 2 'not an answer: hello' "$tool" check
+port ./gone
+expect 3 'cannot start ./gone' "$tool" check
+port python3 -c 'import nowhere'
+expect 3 'before its first answer' "$tool" check
+port python3 -c 'import sys
+for line in sys.stdin: print("{\"todo\":true}")'
+expect 1 '^0 of [0-9]+ cases match. 0 of 3 units ported' "$tool" check
+expect 0 '^todo     share' "$tool" status
+
+cat > "$work/same.js" <<'END'
+export function repeat(text, times) { if (times < 0) throw new RangeError("negative"); return text.repeat(times % 5); }
+export function half(n) { return n / 2; }
+END
+cat > "$work/same.ts" <<'END'
+export function repeat(text: string, times: number): string { if (times < 0) throw new RangeError("negative"); return text.repeat(times % 5); }
+export const half = (n: number): number => n / 2;
+END
+cat > "$work/same.php" <<'END'
+<?php
+class RangeError extends Exception {}
+function repeat(string $text, int $times): string { if ($times < 0) throw new RangeError("negative"); return str_repeat($text, $times % 5); }
+function half(int $n) { return $n / 2; }
+END
+cat > "$work/same.rb" <<'END'
+def repeat(text, times)
+  raise RangeError, "negative" if times < 0
+  text * (times % 5)
+end
+def half(n) = n % 2 == 0 ? n / 2 : n / 2.0
+END
+for language in js ts php rb; do
+  folder "$language"; cp "$work/same.$language" .
+  expect 0 'found  half' "$tool" init function "same.$language" repeat:str,int half:int
+  expect 0 'of 2 units' "$tool" record --count 30
+  port "$(sed -n 's/.*"\(node\|php\|ruby\)".*/\1/p' .rattle-anything/config.json | head -1)" .rattle-anything/driver.* "same.$language"
+  expect 0 '2 of 2 units ported' "$tool" check
+  expect 0 'match' "$tool" try --count 30
+done
+# The same function in two languages: the tape of one checks the other.
+folder js; cp "$work/same.php" "$work/php/.rattle-anything/driver.php" .
+port php driver.php same.php
+expect 0 '2 of 2 units ported' "$tool" check
+
+echo "== commands"
+folder command
+printf '%s\n' '{"args":["-n"],"stdin":"b 1\na 10\n"}' '{"stdin":"b\na\n"}' '{"args":["--nope"]}' '{"args":["-r"],"stdin":{"base64":"/woK"}}' '{"args":["-c"],"stdin":"b\na\n","env":{"LC_ALL":"C"}}' > cases.jsonl
+expect 0 'wrote  .rattle-anything/config.json' "$tool" init command -- sort
+expect 0 'Recorded 5 cases of 5 units' "$tool" record
+port sort
+expect 0 '5 of 5 cases match' "$tool" check
+expect 0 'new cases match' "$tool" try --count 60 --seed 3
+expect 0 '^matches  sort --nope' "$tool" status
+port sort -u
+expect 1 'new cases match|differs|differ' "$tool" try --count 60 --seed 3
+port sort -b -f
+expect 1 '' "$tool" check --only sort || true
+port cat
+expect 1 '^sort -n  stdout line 1$' "$tool" check
+said '^  sort -n <<< "b 1\\na 10\\n"$'
+said '^sort --nope  exit code$'
+port sh -c 'echo "not ported" >&2; exit 70'
+expect 1 '0 of 5 units ported' "$tool" check
+
+echo "== servers"
+folder server
+mkdir wrong; sed -e 's/default => 3000 + 500/default => 3001 + 500/' -e "s/trim(\$slug, '-')/\$slug/" "$shop/index.php" > wrong/index.php
+! cmp -s "$shop/index.php" wrong/index.php
+expect 2 'only http://' "$tool" init server --url https://127.0.0.1:1
+expect 0 'run record' "$tool" init server --url http://127.0.0.1:8000 -- php -S 127.0.0.1:8000 "$shop/index.php"
+grep -q rattle_http rattle/port/src/main.rt && [ -d rattle/vendor/rattle_http ]
+expect 0 'Recorded 86 cases of 7 units' "$tool" record --cases "$shop/cases.jsonl"
+sleep 1
+expect 0 'GET /now  \$\.now  was' "$tool" settle
+expect 0 'Added 1 ignore rule' "$tool" settle --write
+expect 0 'Added 6 stubs' "$tool" stubs
+expect 0 'Added 0 stubs' "$tool" stubs
+grep -q 'app.get("/price/:n"' rattle/port/src/main.rt
+second() { sed -i 's|"url": "http://127.0.0.1:4260"|"url": "http://127.0.0.1:8001"|' .rattle-anything/config.json; port php -S 127.0.0.1:8001 "$1"; }
+second "$shop/index.php"; sed -i 's|http://127.0.0.1:4260|http://127.0.0.1:8001|' .rattle-anything/config.json
+expect 0 '86 of 86 cases match. 7 of 7 units ported' "$tool" check
+expect 0 '^matches  GET /now +2/2  2 values ignored' "$tool" status
+port php -S 127.0.0.1:8001 wrong/index.php
+expect 1 '^GET /shipping  \$\.fee$' "$tool" check
+said '^  GET /shipping\?grams=2001, and 3 more cases$'
+expect 1 '^differs  GET /shipping +11/15' "$tool" status
+expect 2 'try makes cases for functions and commands' "$tool" try
+
+"$tool" front --port 4201 > "$work/front" & front=$!
+up() { for _ in $(seq 60); do curl -s -o /dev/null "$1" && return; sleep 0.1; done; echo "$1 did not start"; exit 1; }
+up http://127.0.0.1:4201/health
+by() { curl -s -o /dev/null -D - "http://127.0.0.1:4201$1" | tr -d '\r' | sed -n 's/^x-served-by: //p'; }
+[ "$(by /price/5)" = rattle ] && [ "$(by '/slug?text=a')" = original ] && [ "$(by /elsewhere)" = original ]
+kill -INT $front; wait $front || true
+! curl -s -o /dev/null http://127.0.0.1:8000/health && ! curl -s -o /dev/null http://127.0.0.1:8001/health
+echo "ok  front, and Ctrl-C stops what it started"
+
+folder proxy; "$tool" init server --url http://127.0.0.1:8000 -- php -S 127.0.0.1:8000 "$shop/index.php" > /dev/null
+"$tool" record --port 4101 > /dev/null & proxy=$!
+up http://127.0.0.1:4101/health
+[ "$(curl -s -H 'authorization: Bearer s3cret' -H 'transfer-encoding: chunked' -d '{"total":200,"percent":10}' http://127.0.0.1:4101/discount)" = '{"off":20,"pay":180}' ]
+kill -INT $proxy; wait $proxy || true
+grep -q '"unit":"POST /discount"' .rattle-anything/tape.jsonl
+! grep -q s3cret .rattle-anything/tape.jsonl
+expect 0 'same answers twice' "$tool" settle
+echo "ok  record as a proxy"
+
+echo "== what counts"
+folder server
+port php -S 127.0.0.1:8001 "$shop/index.php"; "$tool" check > /dev/null
+sed -i 's|^// unit: .*|// unit: GET /price/:n|' rattle/rules/src/lib.rt
+"$tool" proofs rattle/rules > .rattle-anything/proofs.json
+expect 0 '^proved   GET /price/:n +16/16  contract of' "$tool" status
+echo >> rattle/rules/src/lib.rt
+expect 0 'rattle/rules changed since it was proved' "$tool" status
+! grep -q '^proved ' "$work/said"
+head -1 .rattle-anything/tape.jsonl >> .rattle-anything/tape.jsonl
+expect 0 'The tape changed since the last check' "$tool" status
+said '^todo     GET /price/:n'
+config() { python3 -c 'import json,sys; p=".rattle-anything/config.json"; c=json.load(open(p)); c["ignore"]=json.loads(sys.argv[1]); json.dump(c,open(p,"w"))' "$1"; }
+config '[{"unit":"GET /now","path":"$.now"}]'
+expect 2 'needs unit, path and why' "$tool" status
+config '[{"unit":"GET /now","path":"$.now","why":"clock"},{"unit":"GET /slug","path":"$.gone","why":"old"}]'
+expect 1 'this ignore rule hid nothing: GET /slug \$\.gone' "$tool" check
+echo "all good"

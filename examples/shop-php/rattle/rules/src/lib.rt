@@ -2,7 +2,7 @@
 
 //! The shop's money rules. `None` means that the shop refuses the request.
 
-// route: GET /price/:n
+// unit: GET /price/:n
 #[total]
 pub fn price(cents: u64, qty: u64) -> Option<u64>
     ensures exact { (t : ℕ) → result ≡ Some t → t ≡ cents * qty }
@@ -20,7 +20,7 @@ pub fn price(cents: u64, qty: u64) -> Option<u64>
     Some(cents * qty)
 }
 
-// route: POST /discount
+// unit: POST /discount
 #[total]
 pub fn discount(total: u64, percent: u64) -> Option<(u64, u64)>
     ensures adds_up { (off pay : ℕ) → result ≡ Some (off, pay) → off + pay ≡ total }
@@ -37,7 +37,7 @@ pub fn discount(total: u64, percent: u64) -> Option<(u64, u64)>
     Some((off, total - off))
 }
 
-// route: GET /shipping
+// unit: GET /shipping
 #[total]
 pub fn shipping(grams: u64) -> u64
     ensures { result ≡ specs.fee grams }
