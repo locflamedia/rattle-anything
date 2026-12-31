@@ -73,6 +73,16 @@ jobs:
             $RATTLE_ANYTHING -C examples/$name status --svg examples/$name/rattle.svg || bad=1
           done
           exit $bad
+      - name: Start a new project of each kind, and build it
+        run: |
+          mkdir -p /tmp/new/{function,command,server} && cd /tmp/new
+          echo 'def add(a: int, b: int) -> int: return a + b' > function/sums.py
+          (cd function && $RATTLE_ANYTHING init function sums.py)
+          (cd command && $RATTLE_ANYTHING init command -- sort)
+          (cd server && $RATTLE_ANYTHING init server --url http://127.0.0.1:8000)
+          for kind in function command server; do $kind/rattle/build; done
+          (cd function && $RATTLE_ANYTHING record && $RATTLE_ANYTHING check | tee said || grep -q '0 of 1 unit ported' said)
+          (cd function && rattle/prove)
       - name: Save Rattle's own library
         if: always() && steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
