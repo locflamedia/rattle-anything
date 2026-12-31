@@ -1,0 +1,170 @@
+{"id":"0001","unit":"levenshtein","case":{"fn":"levenshtein","args":["","a"]},"answer":{"ok":1}}
+{"id":"0002","unit":"levenshtein","case":{"fn":"levenshtein","args":["a",""]},"answer":{"ok":1}}
+{"id":"0003","unit":"levenshtein","case":{"fn":"levenshtein","args":["",""]},"answer":{"ok":0}}
+{"id":"0004","unit":"levenshtein","case":{"fn":"levenshtein","args":["levenshtein","levenshtein"]},"answer":{"ok":0}}
+{"id":"0005","unit":"levenshtein","case":{"fn":"levenshtein","args":["sitting","kitten"]},"answer":{"ok":3}}
+{"id":"0006","unit":"levenshtein","case":{"fn":"levenshtein","args":["gumbo","gambol"]},"answer":{"ok":2}}
+{"id":"0007","unit":"levenshtein","case":{"fn":"levenshtein","args":["saturday","sunday"]},"answer":{"ok":3}}
+{"id":"0008","unit":"levenshtein","case":{"fn":"levenshtein","args":["DwAyNE","DUANE"]},"answer":{"ok":2}}
+{"id":"0009","unit":"levenshtein","case":{"fn":"levenshtein","args":["dwayne","DuAnE"]},"answer":{"ok":5}}
+{"id":"0010","unit":"levenshtein","case":{"fn":"levenshtein","args":["aarrgh","aargh"]},"answer":{"ok":1}}
+{"id":"0011","unit":"levenshtein","case":{"fn":"levenshtein","args":["aargh","aarrgh"]},"answer":{"ok":1}}
+{"id":"0012","unit":"levenshtein","case":{"fn":"levenshtein","args":["a","b"]},"answer":{"ok":1}}
+{"id":"0013","unit":"levenshtein","case":{"fn":"levenshtein","args":["ab","ac"]},"answer":{"ok":1}}
+{"id":"0014","unit":"levenshtein","case":{"fn":"levenshtein","args":["ac","bc"]},"answer":{"ok":1}}
+{"id":"0015","unit":"levenshtein","case":{"fn":"levenshtein","args":["abc","axc"]},"answer":{"ok":1}}
+{"id":"0016","unit":"levenshtein","case":{"fn":"levenshtein","args":["xabxcdxxefxgx","1ab2cd34ef5g6"]},"answer":{"ok":6}}
+{"id":"0017","unit":"levenshtein","case":{"fn":"levenshtein","args":["xabxcdxxefxgx","abcdefg"]},"answer":{"ok":6}}
+{"id":"0018","unit":"levenshtein","case":{"fn":"levenshtein","args":["javawasneat","scalaisgreat"]},"answer":{"ok":7}}
+{"id":"0019","unit":"levenshtein","case":{"fn":"levenshtein","args":["example","samples"]},"answer":{"ok":3}}
+{"id":"0020","unit":"levenshtein","case":{"fn":"levenshtein","args":["sturgeon","urgently"]},"answer":{"ok":6}}
+{"id":"0021","unit":"levenshtein","case":{"fn":"levenshtein","args":["levenshtein","frankenstein"]},"answer":{"ok":6}}
+{"id":"0022","unit":"levenshtein","case":{"fn":"levenshtein","args":["distance","difference"]},"answer":{"ok":5}}
+{"id":"0023","unit":"levenshtein","case":{"fn":"levenshtein","args":[" ","back\\slashİstanbul"]},"answer":{"ok":19}}
+{"id":"0024","unit":"levenshtein","case":{"fn":"levenshtein","args":["a","Kr4ZYfZ-\"n'H"]},"answer":{"ok":12}}
+{"id":"0025","unit":"levenshtein","case":{"fn":"levenshtein","args":["A","ab"]},"answer":{"ok":2}}
+{"id":"0026","unit":"levenshtein","case":{"fn":"levenshtein","args":["ab","a.b.c@5a.b.c"]},"answer":{"ok":10}}
+{"id":"0027","unit":"levenshtein","case":{"fn":"levenshtein","args":["abc","Fa"]},"answer":{"ok":3}}
+{"id":"0028","unit":"levenshtein","case":{"fn":"levenshtein","args":["Hello, World","-E!|"]},"answer":{"ok":12}}
+{"id":"0029","unit":"levenshtein","case":{"fn":"levenshtein","args":["  padded  ","back\\slashv"]},"answer":{"ok":11}}
+{"id":"0030","unit":"levenshtein","case":{"fn":"levenshtein","args":["a-b_c","v \\aRul\"quoted\""]},"answer":{"ok":14}}
+{"id":"0031","unit":"levenshtein","case":{"fn":"levenshtein","args":["a.b.c",""]},"answer":{"ok":5}}
+{"id":"0032","unit":"levenshtein","case":{"fn":"levenshtein","args":["one two  three","=5K!"]},"answer":{"ok":14}}
+{"id":"0033","unit":"levenshtein","case":{"fn":"levenshtein","args":["tab\there",""]},"answer":{"ok":8}}
+{"id":"0034","unit":"levenshtein","case":{"fn":"levenshtein","args":["line\nbreak","a|a,b;c"]},"answer":{"ok":9}}
+{"id":"0035","unit":"levenshtein","case":{"fn":"levenshtein","args":["\r\n","back\\slash3.14yi"]},"answer":{"ok":16}}
+{"id":"0036","unit":"levenshtein","case":{"fn":"levenshtein","args":["0",">Y>I"]},"answer":{"ok":4}}
+{"id":"0037","unit":"levenshtein","case":{"fn":"levenshtein","args":["-1","D_\\y`6._"]},"answer":{"ok":8}}
+{"id":"0038","unit":"levenshtein","case":{"fn":"levenshtein","args":["3.14","4R%J"]},"answer":{"ok":4}}
+{"id":"0039","unit":"levenshtein","case":{"fn":"levenshtein","args":["007","wQ|İstanbul"]},"answer":{"ok":12}}
+{"id":"0040","unit":"levenshtein","case":{"fn":"levenshtein","args":["\"quoted\"","sskVG"]},"answer":{"ok":8}}
+{"id":"0041","unit":"levenshtein","case":{"fn":"levenshtein","args":["back\\slash","007é"]},"answer":{"ok":10}}
+{"id":"0042","unit":"levenshtein","case":{"fn":"levenshtein","args":["a,b;c",""]},"answer":{"ok":5}}
+{"id":"0043","unit":"levenshtein","case":{"fn":"levenshtein","args":["../x","abctHHy :back\\slash"]},"answer":{"ok":19}}
+{"id":"0044","unit":"levenshtein","case":{"fn":"levenshtein","args":["Đường Láng",""]},"answer":{"ok":15}}
+{"id":"0045","unit":"levenshtein","case":{"fn":"levenshtein","args":["straße","hTĐường Láng"]},"answer":{"ok":16}}
+{"id":"0046","unit":"levenshtein","case":{"fn":"levenshtein","args":["İstanbul","3.14Đường Láng  padded  "]},"answer":{"ok":26}}
+{"id":"0047","unit":"levenshtein","case":{"fn":"levenshtein","args":["日本語",""]},"answer":{"ok":9}}
+{"id":"0048","unit":"levenshtein","case":{"fn":"levenshtein","args":["😀👍🏽","3.14\"quoted\"tab\there"]},"answer":{"ok":20}}
+{"id":"0049","unit":"levenshtein","case":{"fn":"levenshtein","args":["é","line\nbreak"]},"answer":{"ok":9}}
+{"id":"0050","unit":"levenshtein","case":{"fn":"levenshtein","args":["Kpq617",""]},"answer":{"ok":6}}
+{"id":"0051","unit":"levenshtein","case":{"fn":"levenshtein","args":["-1"," "]},"answer":{"ok":2}}
+{"id":"0052","unit":"levenshtein","case":{"fn":"levenshtein","args":["mu)HX","A"]},"answer":{"ok":5}}
+{"id":"0053","unit":"levenshtein","case":{"fn":"levenshtein","args":["l&B:Dline\nbreak","ab"]},"answer":{"ok":14}}
+{"id":"0054","unit":"levenshtein","case":{"fn":"levenshtein","args":["3.14","abc"]},"answer":{"ok":4}}
+{"id":"0055","unit":"levenshtein","case":{"fn":"levenshtein","args":["Hello, WorldO'V)^f~~","Hello, World"]},"answer":{"ok":8}}
+{"id":"0056","unit":"levenshtein","case":{"fn":"levenshtein","args":["","  padded  "]},"answer":{"ok":10}}
+{"id":"0057","unit":"levenshtein","case":{"fn":"levenshtein","args":["A/`#=m]A","a-b_c"]},"answer":{"ok":8}}
+{"id":"0058","unit":"levenshtein","case":{"fn":"levenshtein","args":["g> g#ud%XQ**","a.b.c"]},"answer":{"ok":12}}
+{"id":"0059","unit":"levenshtein","case":{"fn":"levenshtein","args":["","one two  three"]},"answer":{"ok":14}}
+{"id":"0060","unit":"levenshtein","case":{"fn":"levenshtein","args":["","tab\there"]},"answer":{"ok":8}}
+{"id":"0061","unit":"levenshtein","case":{"fn":"levenshtein","args":["straße","line\nbreak"]},"answer":{"ok":9}}
+{"id":"0062","unit":"levenshtein","case":{"fn":"levenshtein","args":["","\r\n"]},"answer":{"ok":2}}
+{"id":"0063","unit":"levenshtein","case":{"fn":"levenshtein","args":["","0"]},"answer":{"ok":1}}
+{"id":"0064","unit":"levenshtein","case":{"fn":"levenshtein","args":[",@y","-1"]},"answer":{"ok":3}}
+{"id":"0065","unit":"levenshtein","case":{"fn":"levenshtein","args":["67-2ZVo?RGlg:L\"W","3.14"]},"answer":{"ok":16}}
+{"id":"0066","unit":"levenshtein","case":{"fn":"levenshtein","args":["../xM2)R","007"]},"answer":{"ok":8}}
+{"id":"0067","unit":"levenshtein","case":{"fn":"levenshtein","args":["a-b_cline\nbreakİstanbul","\"quoted\""]},"answer":{"ok":23}}
+{"id":"0068","unit":"levenshtein","case":{"fn":"levenshtein","args":["tab\there","back\\slash"]},"answer":{"ok":9}}
+{"id":"0069","unit":"levenshtein","case":{"fn":"levenshtein","args":["","a,b;c"]},"answer":{"ok":5}}
+{"id":"0070","unit":"levenshtein","case":{"fn":"levenshtein","args":["","../x"]},"answer":{"ok":4}}
+{"id":"0071","unit":"levenshtein","case":{"fn":"levenshtein","args":["\r\ng|j7Stab\there","Đường Láng"]},"answer":{"ok":15}}
+{"id":"0072","unit":"levenshtein","case":{"fn":"levenshtein","args":["]xT","straße"]},"answer":{"ok":7}}
+{"id":"0073","unit":"levenshtein","case":{"fn":"levenshtein","args":[":","İstanbul"]},"answer":{"ok":9}}
+{"id":"0074","unit":"levenshtein","case":{"fn":"levenshtein","args":["Iqg)","日本語"]},"answer":{"ok":9}}
+{"id":"0075","unit":"levenshtein","case":{"fn":"levenshtein","args":[".m{X>C\"","😀👍🏽"]},"answer":{"ok":12}}
+{"id":"0076","unit":"levenshtein","case":{"fn":"levenshtein","args":["3=u(TAXPPuwq\\k","é"]},"answer":{"ok":14}}
+{"id":"0077","unit":"levenshtein","case":{"fn":"levenshtein","args":["","3.14../xW"]},"answer":{"ok":9}}
+{"id":"0078","unit":"levenshtein","case":{"fn":"levenshtein","args":["AG-Kb|u","007"]},"answer":{"ok":7}}
+{"id":"0079","unit":"levenshtein","case":{"fn":"levenshtein","args":["😀👍🏽","Br_one two  three+pA_"]},"answer":{"ok":21}}
+{"id":"0080","unit":"levenshtein","case":{"fn":"levenshtein","args":["","Q"]},"answer":{"ok":1}}
+{"id":"0081","unit":"levenshtein","case":{"fn":"levenshtein","args":["İstanbulj\"G2","Đường Láng[q~Z="]},"answer":{"ok":17}}
+{"id":"0082","unit":"levenshtein","case":{"fn":"levenshtein","args":["","N*og\\l'"]},"answer":{"ok":7}}
+{"id":"0083","unit":"levenshtein","case":{"fn":"levenshtein","args":["one two  three","N}Ue{.H"]},"answer":{"ok":14}}
+{"id":"0084","unit":"levenshtein","case":{"fn":"levenshtein","args":["","d:/aC}"]},"answer":{"ok":6}}
+{"id":"0085","unit":"levenshtein","case":{"fn":"levenshtein","args":["#&o;\" ","日本語abc"]},"answer":{"ok":12}}
+{"id":"0086","unit":"levenshtein","case":{"fn":"levenshtein","args":["-1",""]},"answer":{"ok":2}}
+{"id":"0087","unit":"levenshtein","case":{"fn":"levenshtein","args":["","\r\n  padded  "]},"answer":{"ok":12}}
+{"id":"0088","unit":"levenshtein","case":{"fn":"levenshtein","args":["  padded  ","Đường LángDO-"]},"answer":{"ok":17}}
+{"id":"0089","unit":"levenshtein","case":{"fn":"levenshtein","args":["one two  three","\r\n"]},"answer":{"ok":14}}
+{"id":"0090","unit":"levenshtein","case":{"fn":"levenshtein","args":["","ar~E-^Đường Láng"]},"answer":{"ok":21}}
+{"id":"0091","unit":"levenshtein","case":{"fn":"levenshtein","args":["日本語Ef=js^9","\r\n"]},"answer":{"ok":16}}
+{"id":"0092","unit":"levenshtein","case":{"fn":"levenshtein","args":["Ic~<2ob$BJ","line\nbreak46m"]},"answer":{"ok":13}}
+{"id":"0093","unit":"levenshtein","case":{"fn":"levenshtein","args":["","007D"]},"answer":{"ok":4}}
+{"id":"0094","unit":"levenshtein","case":{"fn":"levenshtein","args":["","(p<(Tuk007"]},"answer":{"ok":10}}
+{"id":"0095","unit":"levenshtein","case":{"fn":"levenshtein","args":["a.b.c","_\\#=R/UPabc"]},"answer":{"ok":10}}
+{"id":"0096","unit":"levenshtein","case":{"fn":"levenshtein","args":["0  padded  ","\r\nVpyT,U"]},"answer":{"ok":10}}
+{"id":"0097","unit":"levenshtein","case":{"fn":"levenshtein","args":["myHY^<d","back\\slash6v7straße"]},"answer":{"ok":20}}
+{"id":"0098","unit":"levenshtein","case":{"fn":"levenshtein","args":["","{İstanbul"]},"answer":{"ok":10}}
+{"id":"0099","unit":"levenshtein","case":{"fn":"levenshtein","args":["日本語&KIjHp3","cl'f!"]},"answer":{"ok":16}}
+{"id":"0100","unit":"levenshtein","case":{"fn":"levenshtein","args":["~+S5(4D.Y\"Ml^",""]},"answer":{"ok":13}}
+{"id":"0101","unit":"levenshtein","case":{"fn":"levenshtein","args":["","0m,t"]},"answer":{"ok":4}}
+{"id":"0102","unit":"levenshtein","case":{"fn":"levenshtein","args":[" @&(chNCpm]N",""]},"answer":{"ok":12}}
+{"id":"0103","unit":"levenshtein","case":{"fn":"levenshtein","args":["",";+^`q>fg"]},"answer":{"ok":8}}
+{"id":"0104","unit":"levenshtein","case":{"fn":"levenshtein","args":["nR5S^.]`0c}^"," _\"Hn1/Yback\\slash"]},"answer":{"ok":17}}
+{"id":"0105","unit":"levenshtein","case":{"fn":"levenshtein","args":[" ../x"," İstanbul"]},"answer":{"ok":9}}
+{"id":"0106","unit":"levenshtein","case":{"fn":"levenshtein","args":[" ","5xN0日本語"]},"answer":{"ok":13}}
+{"id":"0107","unit":"levenshtein","case":{"fn":"levenshtein","args":[""," "]},"answer":{"ok":1}}
+{"id":"0108","unit":"levenshtein","case":{"fn":"levenshtein","args":["\"`1mqDnU(>K^",""]},"answer":{"ok":12}}
+{"id":"0109","unit":"levenshtein","case":{"fn":"levenshtein","args":["Mé",""]},"answer":{"ok":4}}
+{"id":"0110","unit":"levenshtein","case":{"fn":"levenshtein","args":["","F03,Z'qR"]},"answer":{"ok":8}}
+{"id":"0111","unit":"levenshtein","case":{"fn":"levenshtein","args":["","aM2OOQ7 "]},"answer":{"ok":8}}
+{"id":"0112","unit":"levenshtein","case":{"fn":"levenshtein","args":["one two  three\"quoted\"","\\(Aer"]},"answer":{"ok":21}}
+{"id":"0113","unit":"levenshtein","case":{"fn":"levenshtein","args":["Y5p\"vl?;*;v","u2+=Gd::"]},"answer":{"ok":11}}
+{"id":"0114","unit":"levenshtein","case":{"fn":"levenshtein","args":["","a,b;caba"]},"answer":{"ok":8}}
+{"id":"0115","unit":"levenshtein","case":{"fn":"levenshtein","args":["G}Te2[g~3.14line\nbreak",""]},"answer":{"ok":22}}
+{"id":"0116","unit":"levenshtein","case":{"fn":"levenshtein","args":["^line\nbreak","Hello, World"]},"answer":{"ok":11}}
+{"id":"0117","unit":"levenshtein","case":{"fn":"levenshtein","args":["😀👍🏽007Pp","日本語tab\there["]},"answer":{"ok":18}}
+{"id":"0118","unit":"levenshtein","case":{"fn":"levenshtein","args":["","QK:GO>P!/"]},"answer":{"ok":9}}
+{"id":"0119","unit":"levenshtein","case":{"fn":"levenshtein","args":["","HH%"]},"answer":{"ok":3}}
+{"id":"0120","unit":"levenshtein","case":{"fn":"levenshtein","args":["[# c[-1",""]},"answer":{"ok":7}}
+{"id":"0121","unit":"levenshtein","case":{"fn":"levenshtein","args":["JM+4/\\T&j= /I+R#","Ay1"]},"answer":{"ok":16}}
+{"id":"0122","unit":"levenshtein","case":{"fn":"levenshtein","args":["\"quoted\"",""]},"answer":{"ok":8}}
+{"id":"0123","unit":"levenshtein","case":{"fn":"levenshtein","args":["back\\slash.rLYA","X"]},"answer":{"ok":15}}
+{"id":"0124","unit":"levenshtein","case":{"fn":"levenshtein","args":[")(sOUZM","],Đường Láng  padded  "]},"answer":{"ok":27}}
+{"id":"0125","unit":"levenshtein","case":{"fn":"levenshtein","args":["  padded  ",""]},"answer":{"ok":10}}
+{"id":"0126","unit":"levenshtein","case":{"fn":"levenshtein","args":["O<g/+^x@Ul","@;aaaba"]},"answer":{"ok":10}}
+{"id":"0127","unit":"levenshtein","case":{"fn":"levenshtein","args":["","30E"]},"answer":{"ok":3}}
+{"id":"0128","unit":"levenshtein","case":{"fn":"levenshtein","args":["","  padded  .z\\%f'U{"]},"answer":{"ok":18}}
+{"id":"0129","unit":"levenshtein","case":{"fn":"levenshtein","args":["s","L%#~tY<QA"]},"answer":{"ok":9}}
+{"id":"0130","unit":"levenshtein","case":{"fn":"levenshtein","args":["O}/}n","Knh[7C8p"]},"answer":{"ok":8}}
+{"id":"0131","unit":"levenshtein","case":{"fn":"levenshtein","args":["aĐường Láng4]B3O$\"*","straße"]},"answer":{"ok":23}}
+{"id":"0132","unit":"levenshtein","case":{"fn":"levenshtein","args":["bN","one two  three"]},"answer":{"ok":14}}
+{"id":"0133","unit":"levenshtein","case":{"fn":"levenshtein","args":["","İstanbulHRs"]},"answer":{"ok":12}}
+{"id":"0134","unit":"levenshtein","case":{"fn":"levenshtein","args":["P#k\\\\","Bv<L]$z'"]},"answer":{"ok":8}}
+{"id":"0135","unit":"levenshtein","case":{"fn":"levenshtein","args":["éa'.PF|","a,b;cio/"]},"answer":{"ok":9}}
+{"id":"0136","unit":"levenshtein","case":{"fn":"levenshtein","args":["","a,b;c0073.14"]},"answer":{"ok":12}}
+{"id":"0137","unit":"levenshtein","case":{"fn":"levenshtein","args":["a-b_csone two  three",""]},"answer":{"ok":20}}
+{"id":"0138","unit":"levenshtein","case":{"fn":"levenshtein","args":["2Lp?[`[b-8","a-b_c日本語"]},"answer":{"ok":14}}
+{"id":"0139","unit":"levenshtein","case":{"fn":"levenshtein","args":["K3l8","o|"]},"answer":{"ok":4}}
+{"id":"0140","unit":"levenshtein","case":{"fn":"levenshtein","args":["Đường Láng","'X"]},"answer":{"ok":15}}
+{"id":"0141","unit":"levenshtein","case":{"fn":"levenshtein","args":["/",""]},"answer":{"ok":1}}
+{"id":"0142","unit":"levenshtein","case":{"fn":"levenshtein","args":["epg+i=k",""]},"answer":{"ok":7}}
+{"id":"0143","unit":"levenshtein","case":{"fn":"levenshtein","args":["(?6\"quoted\"2xl~?WM","Z dMXl<:"]},"answer":{"ok":16}}
+{"id":"0144","unit":"levenshtein","case":{"fn":"levenshtein","args":["m/)`k",""]},"answer":{"ok":5}}
+{"id":"0145","unit":"levenshtein","case":{"fn":"levenshtein","args":["bG",""]},"answer":{"ok":2}}
+{"id":"0146","unit":"levenshtein","case":{"fn":"levenshtein","args":["Gn/nk`J3.14","s5Y"]},"answer":{"ok":11}}
+{"id":"0147","unit":"levenshtein","case":{"fn":"levenshtein","args":["","  padded  abc"]},"answer":{"ok":13}}
+{"id":"0148","unit":"levenshtein","case":{"fn":"levenshtein","args":["3.14@#1Zb","Rx6I\\/|\\d*p"]},"answer":{"ok":11}}
+{"id":"0149","unit":"levenshtein","case":{"fn":"levenshtein","args":["a,b;cab日本語","i+OYr"]},"answer":{"ok":16}}
+{"id":"0150","unit":"levenshtein","case":{"fn":"levenshtein","args":["7YH","='q(#\\="]},"answer":{"ok":7}}
+{"id":"0151","unit":"levenshtein","case":{"fn":"levenshtein","args":["a-b_c","line\nbreakhd_(l%Su"]},"answer":{"ok":16}}
+{"id":"0152","unit":"levenshtein","case":{"fn":"levenshtein","args":["?O<]nMbRbsC","\\F7@xfQ-1"]},"answer":{"ok":11}}
+{"id":"0153","unit":"levenshtein","case":{"fn":"levenshtein","args":["Đường Láng([","\"quoted\"EYQs$r ;5:mLu5"]},"answer":{"ok":21}}
+{"id":"0154","unit":"levenshtein","case":{"fn":"levenshtein","args":["a-b_c","A"]},"answer":{"ok":5}}
+{"id":"0155","unit":"levenshtein","case":{"fn":"levenshtein","args":["","0sNrD5e"]},"answer":{"ok":7}}
+{"id":"0156","unit":"levenshtein","case":{"fn":"levenshtein","args":["日本語Mr`^k'vİstanbul",""]},"answer":{"ok":25}}
+{"id":"0157","unit":"levenshtein","case":{"fn":"levenshtein","args":["u}jD;s'NO;0x","tab\there"]},"answer":{"ok":12}}
+{"id":"0158","unit":"levenshtein","case":{"fn":"levenshtein","args":["Đường Lánga.b.cma}HR7j",""]},"answer":{"ok":27}}
+{"id":"0159","unit":"levenshtein","case":{"fn":"levenshtein","args":["007a",""]},"answer":{"ok":4}}
+{"id":"0160","unit":"levenshtein","case":{"fn":"levenshtein","args":["../x","İstanbulE5efhr^9a-b_c"]},"answer":{"ok":22}}
+{"id":"0161","unit":"levenshtein","case":{"fn":"levenshtein","args":["fabc","~x5M\"quoted\":$dGxli>"]},"answer":{"ok":20}}
+{"id":"0162","unit":"levenshtein","case":{"fn":"levenshtein","args":["0",""]},"answer":{"ok":1}}
+{"id":"0163","unit":"levenshtein","case":{"fn":"levenshtein","args":["03.141ha#!",""]},"answer":{"ok":10}}
+{"id":"0164","unit":"levenshtein","case":{"fn":"levenshtein","args":["line\nbreak ",""]},"answer":{"ok":11}}
+{"id":"0165","unit":"levenshtein","case":{"fn":"levenshtein","args":["日本語tL\\^grp$","OTdp0v"]},"answer":{"ok":17}}
+{"id":"0166","unit":"levenshtein","case":{"fn":"levenshtein","args":["de-W\"quoted\"","ey@aaa,b;c"]},"answer":{"ok":11}}
+{"id":"0167","unit":"levenshtein","case":{"fn":"levenshtein","args":["straße",""]},"answer":{"ok":7}}
+{"id":"0168","unit":"levenshtein","case":{"fn":"levenshtein","args":["one two  three007one two  three","é9Hello, World"]},"answer":{"ok":25}}
+{"id":"0169","unit":"levenshtein","case":{"fn":"levenshtein","args":["u-Đường Láng",""]},"answer":{"ok":17}}
+{"id":"0170","unit":"levenshtein","case":{"fn":"levenshtein","args":["","MH-,$j:"]},"answer":{"ok":7}}

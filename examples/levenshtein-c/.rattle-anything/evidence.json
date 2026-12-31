@@ -1,0 +1,14 @@
+{
+  "tapeSha256": "68075d86d0f8f13d7109c752f32c04f94dcbe3716f7f606fe67ec7226ef62668",
+  "at": "2026-12-31T11:29:57Z",
+  "units": [
+    {
+      "unit": "levenshtein",
+      "recorded": 170,
+      "matched": 170,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 17483
+    }
+  ]
+}

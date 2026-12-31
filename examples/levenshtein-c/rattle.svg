@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 252" width="880" height="252" role="img" aria-label="Rattle Anything: 1 matching">
+<style>
+:root{--ink:#17200F;--soft:#5C6650;--ground:#EEF0E4;--proved:#8DA83F;--matches:#C9AE63;--differs:#E8391B}
+@media (prefers-color-scheme:dark){:root{--ink:#EEF0E4;--soft:#9BA68C;--ground:#17200F;--proved:#A9C25D;--matches:#D9C58C;--differs:#FF5A3C}}
+text{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:var(--ink)}
+.soft{fill:var(--soft)}.ground,.band{fill:var(--ground)}.tail{fill:var(--ink)}
+.proved{fill:var(--proved)}.matches{fill:var(--matches)}.differs{fill:var(--differs)}
+.todo{fill:none;stroke:var(--soft);stroke-width:1.5;stroke-dasharray:4 3}
+</style>
+<rect class="ground" width="880" height="252" rx="14"/>
+<path class="tail" d="M0 40C60 40 120 47 164 50C172 51 172 133 164 134C120 137 60 144 0 144Z"/><rect class="band" x="110" y="44" width="10" height="96"/><rect class="band" x="130" y="44" width="10" height="96"/><rect class="band" x="150" y="44" width="10" height="96"/>
+<path class="matches" transform="translate(196 92) rotate(-90)" d="M-33.6 -18.86C-12.6 -23.01 12.6 -23.01 33.6 -18.86C46.2 -15.09 46.2 0.94 36.12 10.37C29.4 19.24 14.28 19.99 0 19.99C-14.28 19.99 -29.4 19.24 -36.12 10.37C-46.2 0.94 -46.2 -15.09 -33.6 -18.86Z"><title>levenshtein: matching</title></path>
+<text x="40" y="182">1 matching</text>
+<path class="matches" transform="translate(48 213) rotate(-90)" d="M-6.8 -6.5C-2.55 -7.93 2.55 -7.93 6.8 -6.5C9.35 -5.2 9.35 0.33 7.31 3.58C5.95 6.63 2.89 6.89 0 6.89C-2.89 6.89 -5.95 6.63 -7.31 3.58C-9.35 0.33 -9.35 -5.2 -6.8 -6.5Z"/><text x="68" y="218">levenshtein</text><text class="soft" x="420" y="218" text-anchor="end">170/170</text>
+</svg>
