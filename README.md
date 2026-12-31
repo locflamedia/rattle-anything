@@ -35,8 +35,8 @@ GitHub account, so stop it when you are done.
 the example, `python3`.
 
 ```sh
-curl -fsSLO https://github.com/locflamedia/rattle-anything/releases/download/v0.1.3/rattle-anything-x86_64-linux
-curl -fsSL https://github.com/locflamedia/rattle-anything/releases/download/v0.1.3/SHA256SUMS | sha256sum --check
+curl -fsSLO https://github.com/locflamedia/rattle-anything/releases/download/v0.2.0/rattle-anything-x86_64-linux
+curl -fsSL https://github.com/locflamedia/rattle-anything/releases/download/v0.2.0/SHA256SUMS | sha256sum --check
 install -D rattle-anything-x86_64-linux ~/.local/bin/rattle-anything
 export PATH=$HOME/.local/bin:$PATH
 ```
@@ -78,8 +78,6 @@ rattle-anything init function text.py                      # .py .js .ts .php .r
 rattle-anything init command -- python3 slug.py
 rattle-anything init server --url http://127.0.0.1:8000 -- php -S 127.0.0.1:8000 index.php
 ```
-
-Go, C and Java are not in release 0.1.3. Until the next one, build the tool from this repository with `./build`.
 
 This writes a Rattle project in `rattle/`, with a stub for each function, and a workflow that proves, builds and checks it on
 GitHub. Then `record`. `rattle-anything settle` finds what changes by itself, such as a clock. Write the port in

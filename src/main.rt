@@ -36,7 +36,7 @@ use tape::{Entry, Recorder, Tape};
 use text::{pad, plural, utc};
 use verdict::{passes, ready};
 
-const HELP: &str = "rattle-anything 0.1.3: check a Rattle port against the program it replaces
+const HELP: &str = "rattle-anything 0.2.0: check a Rattle port against the program it replaces
 
   init function FILE [NAME[:TYPE,TYPE]..]   one or more functions of a .py, .js, .ts, .php, .rb, .go, .c or .java file
   init function --python-module MODULE ..   the same for an installed Python module

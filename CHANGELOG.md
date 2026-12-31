@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - `init function` takes Go, a `.go` file or `--go-package`, and names the functions that it skips.
 - `init function` takes C. It needs `gcc`.
 - `init function` takes Java. It needs a JDK.
+- Three new examples, one for each: Go's `path`, levenshtein.c and Google's Open Location Code.
 
 ## 0.1.3
 
