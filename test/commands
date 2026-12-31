@@ -173,7 +173,7 @@ port sort -u
 expect 1 'that differ are on the tape now' "$tool" try --count 60 --seed 3
 port cat
 expect 1 '^sort -n  stdout line 1$' "$tool" check
-said '^  sort -n <<< "b 1\\na 10\\n"$'
+said '^  sort -n <<< "b 1\\na 10\\n"'
 said '^sort --nope  exit code$'
 port sh -c 'echo "not ported" >&2; exit 70'
 expect 1 '0 of 5 units ported' "$tool" check

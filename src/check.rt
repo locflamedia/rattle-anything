@@ -64,7 +64,8 @@ pub fn shown(project: &Project, case: &Json) -> String {
         Kind::Command => {
             let stdin = body("stdin");
             let from = if stdin.is_empty() { stdin } else { format!(" <<< {}", stdin) };
-            format!("{} {}{}", project.name, cut(&args, 90), from)
+            let gap = if args.is_empty() { "" } else { " " };
+            format!("{}{}{}{}", project.name, gap, cut(&args, 90), from)
         }
         Kind::Server => format!("{} {} {}", case.text_at("method"), case.text_at("path"), body("body")),
     }
