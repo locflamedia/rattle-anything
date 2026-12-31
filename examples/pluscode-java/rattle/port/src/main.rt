@@ -1,0 +1,198 @@
+#![dialect(Rust)]
+#![targets("x86_64-linux")]
+
+//! The static methods of Open Location Code, or plus codes, that take and return plain values.
+
+use bridge::json::{self, Json};
+use bridge::{Fault, error, todo};
+
+const ALPHABET: &[u8] = b"23456789CFGHJMPQRVWX";
+const LAT_MULTIPLIER: i64 = 8000 * 3125;
+const LNG_MULTIPLIER: i64 = 8000 * 1024;
+
+fn digit(c: char) -> Option<usize> {
+    ALPHABET.iter().position(|b: &u8| *b as char == c)
+}
+
+fn is_valid(code: &str) -> bool {
+    let code: Vec<char> = code.to_uppercase().chars().collect();
+    if code.len() < 2 {
+        return false;
+    }
+    let mut separator = code.len();
+    let mut separators = 0usize;
+    for (i, c) in code.iter().enumerate() {
+        if *c == '+' {
+            separator = i;
+            separators += 1;
+        }
+    }
+    if separators != 1 || separator % 2 != 0 || separator > 8 {
+        return false;
+    }
+    if separator == 8 {
+        if digit(code[0]).is_some_and(|d: usize| d > 8) || digit(code[1]).is_some_and(|d: usize| d > 17) {
+            return false;
+        }
+    }
+    let mut padded = false;
+    for i in 0..separator {
+        if digit(code[i]).is_none() && code[i] != '0' {
+            return false;
+        }
+        if padded {
+            if code[i] != '0' {
+                return false;
+            }
+        } else if code[i] == '0' {
+            padded = true;
+            if separator < 8 || (i != 2 && i != 4 && i != 6) {
+                return false;
+            }
+        }
+    }
+    if code.len() > separator + 1 {
+        if padded || code.len() == separator + 2 {
+            return false;
+        }
+        for i in separator + 1..code.len() {
+            if digit(code[i]).is_none() {
+                return false;
+            }
+        }
+    }
+    true
+}
+
+/// The code in capitals, or the error of the constructor.
+fn parse(code: &str) -> Result<String, Fault> {
+    if !is_valid(&code.to_uppercase()) {
+        return error(&format!("IllegalArgumentException: The provided code '{}' is not a valid Open Location Code.", code));
+    }
+    Ok(code.to_uppercase())
+}
+
+fn separator_at(code: &str) -> usize {
+    code.chars().position(|c: char| c == '+').unwrap_or(0)
+}
+
+fn floor(value: f64) -> i64 {
+    let whole = value as i64;
+    if (whole as f64) > value { whole.wrapping_sub(1) } else { whole }
+}
+
+fn integers(latitude: f64, longitude: f64) -> (i64, i64) {
+    let mut lat = floor(latitude * LAT_MULTIPLIER as f64);
+    let mut lng = floor(longitude * LNG_MULTIPLIER as f64);
+    let height = 180 * LAT_MULTIPLIER;
+    let width = 360 * LNG_MULTIPLIER;
+    lat = lat.wrapping_add(90 * LAT_MULTIPLIER);
+    if lat < 0 {
+        lat = 0;
+    } else if lat >= height {
+        lat = height - 1;
+    }
+    lng = lng.wrapping_add(180 * LNG_MULTIPLIER);
+    if lng < 0 {
+        lng = lng % width + width;
+    } else if lng >= width {
+        lng = lng % width;
+    }
+    (lat, lng)
+}
+
+fn encode(latitude: f64, longitude: f64, length: i64) -> Result<String, Fault> {
+    let (mut lat, mut lng) = integers(latitude, longitude);
+    let length = length.min(15);
+    if (length < 10 && length % 2 == 1) || length < 2 {
+        return error(&format!("IllegalArgumentException: Illegal code length {}", length));
+    }
+    // The digits from the last to the first.
+    let mut reversed: Vec<char> = Vec::new();
+    if length > 10 {
+        for _ in 0..5 {
+            reversed.push(ALPHABET[((lat % 5) * 4 + lng % 4) as usize] as char);
+            lat /= 5;
+            lng /= 4;
+        }
+    } else {
+        lat /= 3125;
+        lng /= 1024;
+    }
+    for i in 0..5 {
+        reversed.push(ALPHABET[(lng % 20) as usize] as char);
+        reversed.push(ALPHABET[(lat % 20) as usize] as char);
+        lat /= 20;
+        lng /= 20;
+        if i == 0 {
+            reversed.push('+');
+        }
+    }
+    let mut code: Vec<char> = Vec::new();
+    for c in reversed.iter().rev() {
+        code.push(*c);
+    }
+    let length = length as usize;
+    for i in length..8 {
+        code[i] = '0';
+    }
+    Ok(code[..9usize.max(length + 1)].iter().collect())
+}
+
+fn number(value: Option<&Json>) -> Result<f64, Fault> {
+    match value {
+        Some(Json::Num(text)) => match text.parse::<f64>() {
+            Ok(value) => Ok(value),
+            Err(_) => todo(),
+        },
+        Some(special) => match special.text_at("$float").as_str() {
+            "nan" => Ok(f64::NAN),
+            "inf" => Ok(f64::INFINITY),
+            "-inf" => Ok(f64::NEG_INFINITY),
+            _ => todo(),
+        },
+        None => todo(),
+    }
+}
+
+fn call(name: &str, arguments: &[Json]) -> Result<Json, Fault> {
+    if name == "encode/2" || name == "encode/3" {
+        let length = if name == "encode/2" {
+            10
+        } else {
+            match arguments.get(2) {
+                Some(Json::Num(text)) => match text.parse::<i64>() {
+                    // Java reads it as an int.
+                    Ok(value) => {
+                        if value < -2147483648 || value > 2147483647 {
+                            return error("OutOfRange: argument 3 does not fit int");
+                        }
+                        value
+                    }
+                    Err(_) => return todo(),
+                },
+                _ => return todo(),
+            }
+        };
+        let code = encode(number(arguments.get(0))?, number(arguments.get(1))?, length)?;
+        return Ok(json::text(&code));
+    }
+    let code = match arguments.get(0) {
+        Some(Json::Str(code)) => code.as_str(),
+        _ => return todo(),
+    };
+    let answer = match name {
+        "isValidCode" => is_valid(code),
+        "isFullCode" => is_valid(&code.to_uppercase()) && separator_at(&code.to_uppercase()) == 8,
+        "isShortCode" => is_valid(&code.to_uppercase()) && separator_at(&code.to_uppercase()) < 8,
+        "isFull" => separator_at(&parse(code)?) == 8,
+        "isShort" => separator_at(&parse(code)?) < 8,
+        "isPadded" => parse(code)?.contains('0'),
+        _ => return todo(),
+    };
+    Ok(Json::Bool(answer))
+}
+
+fn main() {
+    bridge::serve(call);
+}

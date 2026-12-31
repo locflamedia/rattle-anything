@@ -1,0 +1,47 @@
+{
+  "name": "OpenLocationCode",
+  "kind": "function",
+  "original": {
+    "run": [
+      "java",
+      ".rattle-anything/driver.java",
+      "OpenLocationCode.java"
+    ]
+  },
+  "port": {
+    "run": [
+      "rattle/out/port"
+    ]
+  },
+  "functions": {
+    "encode/2": [
+      "float",
+      "float"
+    ],
+    "encode/3": [
+      "float",
+      "float",
+      "int"
+    ],
+    "isFull": [
+      "like"
+    ],
+    "isFullCode": [
+      "like"
+    ],
+    "isPadded": [
+      "like"
+    ],
+    "isShort": [
+      "like"
+    ],
+    "isShortCode": [
+      "like"
+    ],
+    "isValidCode": [
+      "like"
+    ]
+  },
+  "seconds": 10,
+  "ignore": []
+}

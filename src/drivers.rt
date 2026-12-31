@@ -17,6 +17,7 @@ pub fn driver_for(file: &str) -> Option<Driver> {
         "php" => Some(Driver { file: "driver.php", runtime: &["php"], binary: "", text: PHP }),
         "rb" => Some(Driver { file: "driver.rb", runtime: &["ruby"], binary: "", text: RUBY }),
         "go" => Some(GO),
+        "java" => Some(Driver { file: "driver.java", runtime: &["java"], binary: "", text: include_str!("template/drivers/driver.java") }),
         "c" => Some(Driver {
             file: "driver.sh",
             runtime: &["sh"],

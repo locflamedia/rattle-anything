@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs every command on real originals, and on copies of them with mistakes. Needs python3, node, php, ruby, go, gcc and curl.
+# Runs every command on real originals, and on copies of them with mistakes. Needs python3, node, php, ruby, go, gcc, a JDK and curl.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 tool=$PWD/out/rattle-anything
@@ -309,6 +309,59 @@ expect 1 '^add  \$' "$tool" check
 said 'got      it died \(134\)'
 rm .rattle-anything/config.json
 expect 2 'fill cannot be called: it takes char \*' "$tool" init function sums.c fill
+
+echo "== functions in Java"
+folder java
+mkdir -p demo
+cat > demo/Sums.java <<'END'
+package demo;
+
+import java.util.List;
+
+public class Sums {
+  public static long add(long a, long b) { return a + b; }
+  public static int half(int n) {
+    if (n % 2 != 0) throw new IllegalArgumentException("odd");
+    return n / 2;
+  }
+  public static double third(double x) { return x / 3; }
+  public static byte[] raw(byte[] bytes) { return bytes; }
+  public static void say(String[] words) { System.out.println(String.join(" ", words)); }
+  public static int twice(int n) { return 2 * n; }
+  public static int twice(int n, int m) { return 2 * n + m; }
+  public static int same(int n) { return n; }
+  public static int same(long n) { return 0; }
+  public static boolean deep(String text) { return text.equals("deep") ? deep(text) : true; }
+  public static List<String> words() { return List.of(); }
+  public int size() { return 0; }
+}
+END
+expect 0 'skipped words: it returns List' "$tool" init function demo/Sums.java
+said 'skipped same/1: it is overloaded with the same number of parameters'
+said 'skipped Sums.size: it is not static'
+said 'found  twice/2\(int, int\)'
+said 'found  say\(list str\)'
+said '8 stubs'
+printf '%s\n' '{"fn":"add","args":[9223372036854775000,807]}' '{"fn":"half","args":[3]}' '{"fn":"half","args":[3000000000]}' \
+  '{"fn":"third","args":[3.0]}' '{"fn":"raw","args":[{"$bytes":"/w=="}]}' '{"fn":"say","args":[["a","b"]]}' \
+  '{"fn":"deep","args":["deep"]}' > cases.jsonl
+expect 0 'left out: the original did not finish deep\("deep"\)' "$tool" record
+said 'of 8 units'
+for answer in '"ok":9223372036854775807' '"error":"IllegalArgumentException: odd"' '"error":"OutOfRange: argument 1 does not fit int"' \
+  '"ok":1.0' '"ok":\{"\$bytes":"/w=="\}' '"printed":"a b\\n"'; do
+  grep -qE -- "$answer" .rattle-anything/tape.jsonl || { echo "FAILED: no $answer on the tape"; cat .rattle-anything/tape.jsonl; exit 1; }
+done
+expect 0 'same answers twice' "$tool" settle
+port java .rattle-anything/driver.java demo/Sums.java
+expect 0 '8 of 8 units ported' "$tool" check
+expect 0 'new cases match' "$tool" try --seed 2 --count 40
+mkdir -p wrong/demo
+sed -e 's|return a + b;|return b + a % 1000000;|' -e 's|return 2 \* n;|return n == 7 ? twice(n) : 2 * n;|' demo/Sums.java > wrong/demo/Sums.java
+port java .rattle-anything/driver.java wrong/demo/Sums.java
+expect 1 '^add  \$' "$tool" check
+said 'got      it died \(134\)'
+rm .rattle-anything/config.json
+expect 2 'words cannot be called: it returns List' "$tool" init function demo/Sums.java words
 
 echo "== commands"
 folder command
