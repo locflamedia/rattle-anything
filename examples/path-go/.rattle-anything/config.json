@@ -1,0 +1,50 @@
+{
+  "name": "path",
+  "kind": "function",
+  "original": {
+    "build": [
+      "go",
+      "run",
+      ".rattle-anything/driver.go",
+      "--package",
+      "path"
+    ],
+    "run": [
+      ".rattle-anything/run/go/driver"
+    ]
+  },
+  "port": {
+    "run": [
+      "rattle/out/port"
+    ]
+  },
+  "functions": {
+    "Base": [
+      "like"
+    ],
+    "Clean": [
+      "like"
+    ],
+    "Dir": [
+      "like"
+    ],
+    "Ext": [
+      "like"
+    ],
+    "IsAbs": [
+      "str"
+    ],
+    "Join": [
+      "like"
+    ],
+    "Match": [
+      "like",
+      "like"
+    ],
+    "Split": [
+      "like"
+    ]
+  },
+  "seconds": 10,
+  "ignore": []
+}

@@ -62,7 +62,11 @@ fn function(root: &str, options: &Options, config: Json) -> Result<Json, Stop> {
         (None, Some(package)) => (GO, package.clone(), Some("--package"), rest),
         (None, None) => match options.words.get(2) {
             Some(file) => match driver_for(file) {
-                Some(driver) => (driver, file.clone(), None, options.words.get(3..).unwrap_or(&[])),
+                // `go run` would take a file that ends in .go as more of the driver, so it gets a flag before it.
+                Some(driver) => {
+                    let flag = if driver.file == GO.file { Some("--file") } else { None };
+                    (driver, file.clone(), flag, options.words.get(3..).unwrap_or(&[]))
+                }
                 None => return usage(format!("{}: there is no driver for this language. docs/contract.md says how to write one.", file)),
             },
             None => return usage(String::from("init function needs a file")),

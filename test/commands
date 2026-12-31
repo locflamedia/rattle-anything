@@ -233,7 +233,7 @@ said 'got      it died \(2\)'
 expect 0 'new cases match' "$tool" try --seed 2 --count 40
 cp -R "$work/go" "$work/go-wrong"; cd "$work/go-wrong"
 sed -i 's|return a + b|return b + a%1000000|' sums.go
-go run .rattle-anything/driver.go sums.go
+go run .rattle-anything/driver.go --file sums.go
 cd "$work/go"; port "$work/go-wrong/.rattle-anything/run/go/driver"
 expect 1 '^Add  \$' "$tool" check
 rm .rattle-anything/config.json

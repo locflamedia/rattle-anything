@@ -21,6 +21,10 @@ jobs:
       RATTLE_ANYTHING: ${{ github.workspace }}/out/rattle-anything
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25"
+          cache: false
       - name: Fetch the pinned compiler
         run: src/template/common/rattle/toolchain "$TOOLCHAIN"
       - name: Restore Rattle's own library
@@ -64,17 +68,20 @@ jobs:
           sed -i 's/matched != recorded/matched + 1 < recorded/' /tmp/wrong/src/lib.rt
           refuse one-mismatch-forgiven 'goal returns-clause-(matches|proved)_needs'
       - name: Build the ports
-        run: for name in calendar-python wc shop-php semver-js; do src/template/common/rattle/build examples/$name/rattle; done
+        run: for name in calendar-python wc shop-php semver-js path-go; do src/template/common/rattle/build examples/$name/rattle; done
       - name: Check them against the originals
         run: |
           npm --prefix examples/semver-js ci --ignore-scripts --no-audit --no-fund
           bad=0
-          for name in calendar-python wc shop-php semver-js; do
+          for name in calendar-python wc shop-php semver-js path-go; do
             echo "== $name"
             $RATTLE_ANYTHING -C examples/$name record
             $RATTLE_ANYTHING -C examples/$name check || bad=1
             [ $name = shop-php ] || $RATTLE_ANYTHING -C examples/$name try --count 500 --seed 1 || bad=1
             $RATTLE_ANYTHING -C examples/$name status --svg examples/$name/rattle.svg || bad=1
+            if [ $name = path-go ]; then
+              for seed in 2 3 4 5; do $RATTLE_ANYTHING -C examples/$name try --count 5000 --seed $seed || bad=1; done
+            fi
           done
           exit $bad
       - name: Prove the README's example, and the mistake in it

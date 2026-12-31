@@ -1,7 +1,7 @@
 // The driver for Go. It builds a program that calls the exported functions of one package, and follows the driver
 // protocol of docs/contract.md.
 //
-//	go run driver.go FILE.go             the functions declared in that file
+//	go run driver.go --file FILE.go      the functions declared in that file
 //	go run driver.go --package IMPORT    all the functions of a package
 //
 // The program is .rattle-anything/run/go/driver: this file, and a table of the functions that go/types found.
@@ -55,13 +55,13 @@ func generate(arguments []string) {
 	switch {
 	case len(arguments) == 2 && arguments[0] == "--package":
 		pattern = arguments[1]
-	case len(arguments) == 1 && strings.HasSuffix(arguments[0], ".go"):
-		dir, pattern, only = filepath.Dir(arguments[0]), ".", filepath.Base(arguments[0])
-		if _, err := os.Stat(arguments[0]); err != nil {
+	case len(arguments) == 2 && arguments[0] == "--file":
+		dir, pattern, only = filepath.Dir(arguments[1]), ".", filepath.Base(arguments[1])
+		if _, err := os.Stat(arguments[1]); err != nil {
 			fail("%v", err)
 		}
 	default:
-		fail("usage: go run driver.go FILE.go, or --package IMPORT")
+		fail("usage: go run driver.go --file FILE.go, or --package IMPORT")
 	}
 
 	list := exec.Command("go", "list", "-export", "-json=ImportPath,Name,Export", pattern)
