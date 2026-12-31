@@ -23,6 +23,8 @@ pub enum Kind {
 /// The original or the port.
 pub struct Side {
     pub words: Vec<String>,
+    /// What has to run before `words`, for a driver that is compiled.
+    pub build: Vec<String>,
     pub url: String,
 }
 
@@ -60,7 +62,11 @@ pub fn texts(value: Option<&Json>) -> Vec<String> {
 
 fn side(config: &Json, key: &str) -> Side {
     let value = config.get(key);
-    Side { words: texts(value.and_then(|v: &Json| v.get("run"))), url: value.map(|v: &Json| v.text_at("url")).unwrap_or_default() }
+    Side {
+        words: texts(value.and_then(|v: &Json| v.get("run"))),
+        build: texts(value.and_then(|v: &Json| v.get("build"))),
+        url: value.map(|v: &Json| v.text_at("url")).unwrap_or_default(),
+    }
 }
 
 impl Project {

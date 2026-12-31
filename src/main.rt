@@ -38,8 +38,9 @@ use verdict::{passes, ready};
 
 const HELP: &str = "rattle-anything 0.1.3: check a Rattle port against the program it replaces
 
-  init function FILE [NAME[:TYPE,TYPE]..]   one or more functions of a .py, .js, .ts, .php or .rb file
+  init function FILE [NAME[:TYPE,TYPE]..]   one or more functions of a .py, .js, .ts, .php, .rb or .go file
   init function --python-module MODULE ..   the same for an installed Python module
+  init function --go-package IMPORT ..      the same for a Go package, such as path
   init command -- PROGRAM ARGS..            a command
   init server --url URL [-- PROGRAM ARGS..] a server; without a program it has to be running
   init example                              a Python function and a port with a mistake, to try this

@@ -3,7 +3,9 @@
 /// The file of a driver, what runs it, and its text.
 pub struct Driver {
     pub file: &'static str,
-    pub runtime: &'static str,
+    pub runtime: &'static [&'static str],
+    /// The program that the driver builds, for a compiled language. It is empty when the runtime answers the calls itself.
+    pub binary: &'static str,
     pub text: &'static str,
 }
 
@@ -11,14 +13,22 @@ pub fn driver_for(file: &str) -> Option<Driver> {
     let (_, extension) = file.rsplit_once('.')?;
     match extension {
         "py" => Some(PYTHON),
-        "js" | "mjs" | "cjs" | "ts" | "mts" => Some(Driver { file: "driver.mjs", runtime: "node", text: JAVASCRIPT }),
-        "php" => Some(Driver { file: "driver.php", runtime: "php", text: PHP }),
-        "rb" => Some(Driver { file: "driver.rb", runtime: "ruby", text: RUBY }),
+        "js" | "mjs" | "cjs" | "ts" | "mts" => Some(Driver { file: "driver.mjs", runtime: &["node"], binary: "", text: JAVASCRIPT }),
+        "php" => Some(Driver { file: "driver.php", runtime: &["php"], binary: "", text: PHP }),
+        "rb" => Some(Driver { file: "driver.rb", runtime: &["ruby"], binary: "", text: RUBY }),
+        "go" => Some(GO),
         _ => None,
     }
 }
 
-pub const PYTHON: Driver = Driver { file: "driver.py", runtime: "python3", text: PYTHON_TEXT };
+pub const PYTHON: Driver = Driver { file: "driver.py", runtime: &["python3"], binary: "", text: PYTHON_TEXT };
+
+pub const GO: Driver = Driver {
+    file: "driver.go",
+    runtime: &["go", "run"],
+    binary: ".rattle-anything/run/go/driver",
+    text: include_str!("template/drivers/driver.go"),
+};
 
 const PYTHON_TEXT: &str = r##"import base64, contextlib, importlib, importlib.util, inspect, io, json, math, os, sys
 

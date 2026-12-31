@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs every command on real originals, and on copies of them with mistakes. Needs python3, node, php, ruby and curl.
+# Runs every command on real originals, and on copies of them with mistakes. Needs python3, node, php, ruby, go and curl.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 tool=$PWD/out/rattle-anything
@@ -171,6 +171,81 @@ done
 folder js; cp "$work/same.php" "$work/php/.rattle-anything/driver.php" .
 port php driver.php same.php
 expect 0 '2 of 2 units ported' "$tool" check
+
+echo "== functions in Go"
+folder go
+printf 'module example.com/sums\n\ngo 1.22\n' > go.mod
+cat > sums.go <<'END'
+package sums
+
+import (
+	"errors"
+	"fmt"
+)
+
+type Point struct{ X int }
+
+func (p Point) Norm() int                  { return p.X }
+func Origin() Point                        { return Point{} }
+func First[T any](all []T) T               { return all[0] }
+func Apply(f func(int) int) int            { return f(1) }
+func Add(a, b int64) int64                 { return a + b }
+func Same(n uint64) uint64                 { return n }
+func Third(x float64) float64              { return x / 3 }
+func At(text string, i int) byte           { return text[i] }
+func Raw(n uint8) string                   { return "\xff" }
+func Say(words ...string)                  { fmt.Println(words) }
+func Halves(n int) (int, int, error) {
+	if n%2 != 0 {
+		return 0, 0, errors.New("odd")
+	}
+	return n / 2, n / 2, nil
+}
+func Stray(text string) bool {
+	if text == "stray" {
+		go panic("stray")
+		select {}
+	}
+	return true
+}
+END
+expect 0 'skipped Apply: it takes func\(int\) int' "$tool" init function sums.go
+said 'skipped First: it is generic'
+said 'skipped Origin: it returns Point'
+said 'skipped Point.Norm: a method'
+said 'found  Add\(int, int\)'
+said 'found  Say\(list str\)'
+said '8 stubs'
+printf '%s\n' '{"fn":"Add","args":[9223372036854775000,807]}' '{"fn":"Same","args":[18446744073709551615]}' \
+  '{"fn":"Halves","args":[3]}' '{"fn":"At","args":["ab",5]}' '{"fn":"Third","args":[3.0]}' '{"fn":"Raw","args":[300]}' \
+  '{"fn":"Raw","args":[1]}' '{"fn":"Say","args":[["a"]]}' '{"fn":"Stray","args":["stray"]}' > cases.jsonl
+expect 0 'of 8 units' "$tool" record
+for answer in '"ok":9223372036854775807' '"ok":18446744073709551615' '"error":"error: odd"' \
+  '"error":"panic: runtime error: index out of range' '"ok":1.0' '"error":"OutOfRange: argument 1 does not fit uint8"' \
+  '"ok":\{"\$bytes":"/w=="\}' '"printed":"\[a\]\\n"' '"crash":2'; do
+  grep -qE -- "$answer" .rattle-anything/tape.jsonl || { echo "FAILED: no $answer on the tape"; cat .rattle-anything/tape.jsonl; exit 1; }
+done
+expect 0 'same answers twice' "$tool" settle
+cp .rattle-anything/run/go/driver "$work/go-same"
+port "$work/go-same"
+expect 1 '^Stray  \$' "$tool" check
+said 'got      it died \(2\)'
+expect 0 'new cases match' "$tool" try --seed 2 --count 40
+cp -R "$work/go" "$work/go-wrong"; cd "$work/go-wrong"
+sed -i 's|return a + b|return b + a%1000000|' sums.go
+go run .rattle-anything/driver.go sums.go
+cd "$work/go"; port "$work/go-wrong/.rattle-anything/run/go/driver"
+expect 1 '^Add  \$' "$tool" check
+rm .rattle-anything/config.json
+expect 2 'Origin cannot be called: it returns Point' "$tool" init function sums.go Origin
+
+folder go-std
+expect 0 'found  Split\(str\)' "$tool" init function --go-package path Clean Split
+expect 0 'of 2 units' "$tool" record --count 30
+folder go-main
+printf 'module example.com/app\n\ngo 1.22\n' > go.mod
+printf 'package main\n\nfunc One() int { return 1 }\n\nfunc main() {}\n' > main.go
+expect 3 'package main cannot be imported' "$tool" init function main.go
 
 echo "== commands"
 folder command

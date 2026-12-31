@@ -1,6 +1,6 @@
 //! `init`: the config of a project, a driver for its functions, and the Rattle side.
 
-use super::drivers::{Driver, PYTHON, driver_for};
+use super::drivers::{Driver, GO, PYTHON, driver_for};
 use super::inputs::parse_type;
 use super::json::{self, Json};
 use super::options::Options;
@@ -29,14 +29,17 @@ fn stem(path: &str) -> String {
 }
 
 /// `isleap:int` or `isleap`, which keeps the types that the driver found.
-fn wanted(word: &str, found: &Json) -> Result<(String, Json), Stop> {
+fn wanted(word: &str, found: &Json, skipped: &Json) -> Result<(String, Json), Stop> {
     let (name, types) = match word.split_once(':') {
         Some((name, types)) => (name, Some(types)),
         None => (word, None),
     };
     let known = match found.get(name) {
         Some(known) => known.clone(),
-        None => return usage(format!("there is no function {} in it", name)),
+        None => match skipped.get(name).and_then(|why: &Json| why.as_str()) {
+            Some(why) => return usage(format!("{} cannot be called: {}", name, why)),
+            None => return usage(format!("there is no function {} in it", name)),
+        },
     };
     let types = match types {
         None => return Ok((String::from(name), known)),
@@ -53,33 +56,53 @@ fn wanted(word: &str, found: &Json) -> Result<(String, Json), Stop> {
 }
 
 fn function(root: &str, options: &Options, config: Json) -> Result<Json, Stop> {
-    let (driver, source, names) = match options.get("python-module") {
-        Some(module) => (PYTHON, module.clone(), options.words.get(2..).unwrap_or(&[])),
-        None => match options.words.get(2) {
+    let rest = options.words.get(2..).unwrap_or(&[]);
+    let (driver, source, flag, names) = match (options.get("python-module"), options.get("go-package")) {
+        (Some(module), _) => (PYTHON, module.clone(), None, rest),
+        (None, Some(package)) => (GO, package.clone(), Some("--package"), rest),
+        (None, None) => match options.words.get(2) {
             Some(file) => match driver_for(file) {
-                Some(driver) => (driver, file.clone(), options.words.get(3..).unwrap_or(&[])),
+                Some(driver) => (driver, file.clone(), None, options.words.get(3..).unwrap_or(&[])),
                 None => return usage(format!("{}: there is no driver for this language. docs/contract.md says how to write one.", file)),
             },
             None => return usage(String::from("init function needs a file")),
         },
     };
-    let Driver { file, runtime, text } = driver;
+    let Driver { file, runtime, binary, text } = driver;
     let path = format!(".rattle-anything/{}", file);
     write(&format!("{}/{}", root, path), text.as_bytes())?;
-    let run = [String::from(runtime), path, source.clone()];
+    let mut run: Vec<String> = Vec::new();
+    for word in runtime.iter() {
+        run.push(String::from(*word));
+    }
+    run.push(path);
+    if let Some(flag) = flag {
+        run.push(String::from(flag));
+    }
+    run.push(source.clone());
+    let original = if binary.is_empty() {
+        Json::object().with("run", list(&run))
+    } else {
+        Json::object().with("build", list(&run)).with("run", list(&[String::from(binary)]))
+    };
     let config = config
         .with("name", Json::Str(stem(&source)))
-        .with("original", Json::object().with("run", list(&run)))
+        .with("original", original)
         .with("port", Json::object().with("run", list(&[String::from("rattle/out/port")])));
 
-    let found = describe(&Project::from(root, config.clone())?)?;
+    let described = describe(&Project::from(root, config.clone())?)?;
+    let found = described.get("functions").cloned().unwrap_or_else(Json::object);
+    let skipped = described.get("skipped").cloned().unwrap_or_else(Json::object);
     let mut functions = Json::object();
     for word in names.iter() {
-        let (name, types) = wanted(word, &found)?;
+        let (name, types) = wanted(word, &found, &skipped)?;
         functions.set(&name, types);
     }
     if names.is_empty() {
         functions = found;
+        for (name, why) in skipped.fields().iter() {
+            println!("skipped {}: {}", name, why.as_str().unwrap_or(""));
+        }
     }
     if functions.fields().is_empty() {
         return usage(format!("{} has no function to port", source));

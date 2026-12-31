@@ -31,7 +31,25 @@ pub fn is_answer(answer: &Json) -> bool {
     answer.get("crash").is_none() && answer.get("timeout").is_none()
 }
 
+/// The first build of a driver may take far longer than a case.
+const BUILD_SECONDS: u64 = 600;
+
+fn build(project: &Project, side: &Side) -> Result<(), Stop> {
+    if side.build.is_empty() {
+        return Ok(());
+    }
+    let ended = match run(&project.program(&side.build, &project.env), b"", BUILD_SECONDS, &project.scratch()?) {
+        Ok(ended) => ended,
+        Err(why) => return unreachable(why),
+    };
+    if ended.timed_out || ended.code != 0 {
+        return unreachable(format!("{} failed{}", side.build.join(" "), tail(&ended.stderr)));
+    }
+    Ok(())
+}
+
 fn calls(project: &Project, side: &Side, cases: &[&Json]) -> Result<Vec<Json>, Stop> {
+    build(project, side)?;
     let scratch = project.scratch()?;
     let name = side.words.join(" ");
     let mut answers: Vec<Json> = Vec::new();
@@ -201,8 +219,9 @@ pub fn answers(project: &Project, side: &Side, cases: &[&Json], extra: &Headers)
     Ok(out)
 }
 
-/// The functions that the driver of a project finds, with the types of their parameters.
+/// What the driver of a project finds: `functions` with the types of their parameters, and `skipped` with the reasons.
 pub fn describe(project: &Project) -> Result<Json, Stop> {
+    build(project, &project.original)?;
     let mut words = project.original.words.clone();
     words.push(String::from("--describe"));
     let scratch = project.scratch()?;
@@ -211,8 +230,8 @@ pub fn describe(project: &Project) -> Result<Json, Stop> {
         Err(why) => return unreachable(why),
     };
     let answer = std::str::from_utf8(&ended.stdout).ok().and_then(|t: &str| json::parse(t));
-    match answer.as_ref().and_then(|a: &Json| a.get("functions")) {
-        Some(functions) if ended.code == 0 => Ok(functions.clone()),
+    match answer {
+        Some(answer) if ended.code == 0 && answer.get("functions").is_some() => Ok(answer),
         _ => unreachable(format!("{} did not list its functions{}", project.original.words.join(" "), tail(&ended.stderr))),
     }
 }

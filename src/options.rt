@@ -36,7 +36,7 @@ impl Options {
             };
             match key.as_str() {
                 "write" | "keep-secrets" | "help" | "all" => options.flags.push(key),
-                "url" | "port" | "cases" | "count" | "seed" | "only" | "svg" | "header" | "project" | "python-module" => {
+                "url" | "port" | "cases" | "count" | "seed" | "only" | "svg" | "header" | "project" | "python-module" | "go-package" => {
                     match given {
                         Some(value) => options.values.push((key, value)),
                         None => match args.next() {
