@@ -46,7 +46,7 @@ const HELP: &str = "rattle-anything 0.1.2: check a Rattle port against the progr
   record [--cases FILE] [--count 100]       run the original, write the tape
   settle [--write]                          find what changes by itself, such as a clock
   stubs                                     add what the tape has and the port doesn't to rattle/port
-  check [--only UNIT]                       run the tape on the port
+  check [--only UNIT] [--all]               run the tape on the port; --all lists every case that differs
   try [--count 200] [--seed N]              run new cases on both, and keep those that differ
   status [--svg FILE]                       one line for each unit, and the figure
   front [--port 4200]                       a server's matching units to the port, the rest to the original
@@ -139,6 +139,15 @@ fn record(project: &Project, options: &Options) -> Result<u8, Stop> {
         Kind::Server if file.is_none() => return proxy(project, options),
         _ => {}
     }
+    // A program that reads this folder sees the same names at record time as later.
+    if project.kind == Kind::Command {
+        for name in ["tape.jsonl", "evidence.json"] {
+            let path = project.path(name);
+            if std::fs::metadata(path.as_str()).is_err() {
+                write(&path, b"")?;
+            }
+        }
+    }
     let entries = ask_original(project, cases, options)?;
     let mut recorder = Recorder::open(project, options.has("keep-secrets"), true)?;
     for entry in entries.iter() {
@@ -216,11 +225,11 @@ fn settle(project: &Project, options: &Options, tape: &Tape) -> Result<u8, Stop>
     Ok(if found == outcome.bugs.len() { 0 } else { 1 })
 }
 
-fn print_bugs(outcome: &Outcome) {
+fn print_bugs(project: &Project, entries: &[&Entry], outcome: &Outcome, all: bool) {
     for bug in outcome.bugs.iter() {
         let ported = outcome.rows.iter().any(|r: &Row| r.unit == bug.unit && r.todo < r.recorded);
         if ported {
-            println!("{}", bug.text());
+            println!("{}", bug.text(project, entries, all));
         }
     }
 }
@@ -275,7 +284,7 @@ fn check_port(project: &Project, options: &Options, tape: &Tape) -> Result<u8, S
         .with("units", Json::Arr(saved));
     project.save("evidence.json", &evidence)?;
 
-    print_bugs(&outcome);
+    print_bugs(project, &entries, &outcome, options.has("all"));
     for (rule, covered) in project.ignore.iter().zip(outcome.covered.iter()) {
         match covered {
             None => {}
@@ -289,6 +298,10 @@ fn check_port(project: &Project, options: &Options, tape: &Tape) -> Result<u8, S
     let units = outcome.rows.len() as u64;
     println!("{} of {} cases match. {} of {} ported.", matched, recorded, ported, plural(units, "unit"));
     Ok(if passes(units, matching, idle) { 0 } else { 1 })
+}
+
+fn has_stdin(case: &Json) -> bool {
+    !tape::unpack_body(case.get("stdin")).unwrap_or_default().is_empty()
 }
 
 fn new_cases(project: &Project, tape: &Tape, count: u64, seed: u64) -> Result<Vec<Json>, Stop> {
@@ -311,14 +324,16 @@ fn new_cases(project: &Project, tape: &Tape, count: u64, seed: u64) -> Result<Ve
             }
         }
     } else {
-        for _ in 0..count {
-            let mut case = tape.entries[random.below(tape.entries.len())].case.clone();
+        // Only standard input is changed. A changed argument could name a file to write or delete, and the original runs too.
+        let fed: Vec<&Entry> = tape.entries.iter().filter(|e: &&Entry| has_stdin(&e.case)).collect();
+        for _ in 0..if fed.is_empty() { 0 } else { count } {
+            let mut case = fed[random.below(fed.len())].case.clone();
             let stdin = tape::unpack_body(case.get("stdin")).unwrap_or_default();
             case.set("stdin", tape::pack_body(&inputs::change(&stdin, &mut random)));
             cases.push(case);
         }
     }
-    cases.retain(|c: &Json| !known.contains(&c.compact()));
+    cases.retain(|c: &Json| known.insert(c.compact()));
     Ok(cases)
 }
 
@@ -330,17 +345,22 @@ fn try_new(project: &Project, options: &Options, tape: &Tape) -> Result<u8, Stop
         Ok(elapsed) => elapsed.as_micros() as u64 % 1000000,
         Err(_) => 1,
     };
+    if project.kind == Kind::Command && !tape.entries.iter().any(|e: &Entry| has_stdin(&e.case)) {
+        println!("No new cases: try changes only standard input, never arguments, and no recorded case has any.");
+        println!("Add cases to cases.jsonl and record again.");
+        return Ok(1);
+    }
     let seed = options.number("seed", clock)?;
     let cases = new_cases(project, tape, options.number("count", 200)?, seed)?;
     let entries = ask_original(project, cases, options)?;
     let all: Vec<&Entry> = entries.iter().collect();
     let outcome = check(project, &project.port, &all, &options.headers()?)?;
-    print_bugs(&outcome);
+    print_bugs(project, &all, &outcome, false);
     let todo: u64 = outcome.rows.iter().map(|r: &Row| r.todo).sum();
     let tried = entries.len() as u64 - todo;
     println!("Seed {}: {} of {} match.", seed, tried - outcome.wrong.len() as u64, plural(tried, "new case"));
     if outcome.wrong.is_empty() {
-        keep_count(project, &outcome, tape)?;
+        keep_count(project, &outcome, tape, &tape.sha256)?;
         return Ok(if tried == 0 { 1 } else { 0 });
     }
     let mut recorder = Recorder::open(project, true, false)?;
@@ -348,12 +368,14 @@ fn try_new(project: &Project, options: &Options, tape: &Tape) -> Result<u8, Stop
         let entry = &entries[at];
         recorder.add(&entry.unit, &entry.case, &entry.answer)?;
     }
+    keep_count(project, &outcome, tape, &tape::read(project)?.sha256)?;
     println!("The {} that differ are on the tape now.", outcome.wrong.len());
     Ok(1)
 }
 
-/// Adds the new cases that matched to the evidence of the last check, if it is about this tape.
-fn keep_count(project: &Project, outcome: &Outcome, tape: &Tape) -> Result<(), Stop> {
+/// Adds the new cases that matched to the evidence of the last check, if it is about this tape. Cases that `try` added to
+/// the tape count as not matching, so the evidence goes on to the tape that has them.
+fn keep_count(project: &Project, outcome: &Outcome, tape: &Tape, now: &str) -> Result<(), Stop> {
     let mut evidence = match project.read("evidence.json") {
         Some(evidence) => evidence,
         None => return Ok(()),
@@ -372,6 +394,7 @@ fn keep_count(project: &Project, outcome: &Outcome, tape: &Tape) -> Result<(), S
         units.push(unit);
     }
     evidence.set("units", Json::Arr(units));
+    evidence.set("tapeSha256", json::text(now));
     project.save("evidence.json", &evidence)
 }
 

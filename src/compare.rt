@@ -3,7 +3,7 @@
 use super::json::{self, Json, quote};
 use super::project::{Kind, Project, Rule};
 use super::tape::{unpack_body, unpack_headers};
-use super::text::cut;
+use super::text::{chars_of, cut};
 use verdict::same;
 
 pub struct Difference {
@@ -108,11 +108,28 @@ fn canonical(value: &Json) -> String {
     value.compact()
 }
 
-fn line_of(text: &[u8], at: usize) -> String {
-    match text.split(|b: &u8| *b == b'\n').nth(at) {
-        Some(line) => cut(&quote(&String::from_utf8_lossy(line)), 60),
-        None => String::from("(no such line)"),
+/// Line `at`, from byte `from` on, quoted. A byte that is not UTF-8 shows as `\xff`.
+fn line_of(text: &[u8], at: usize, from: usize) -> String {
+    let line = match line_at(text, at) {
+        Some(line) => line,
+        None => return String::from("(no such line)"),
+    };
+    let mut start = from.min(line.len());
+    while start > 0 && line.get(start).is_some_and(|b: &u8| *b & 0xc0 == 0x80) {
+        start -= 1;
     }
+    let mut out = String::from(if start > 0 { "...\"" } else { "\"" });
+    for piece in chars_of(line.get(start..).unwrap_or(&[])) {
+        match piece {
+            Ok(c) => {
+                let quoted = quote(&format!("{}", c));
+                out.push_str(quoted.get(1..quoted.len() - 1).unwrap_or(""));
+            }
+            Err(byte) => out.push_str(&format!("\\x{:02x}", byte)),
+        }
+    }
+    out.push('"');
+    cut(&out, 60)
 }
 
 struct Walk<'a> {
@@ -151,7 +168,15 @@ impl<'a> Walk<'a> {
         while line_at(expected, at) == line_at(got, at) {
             at += 1;
         }
-        self.differ(&format!("{} line {}", path, at + 1), line_of(expected, at), line_of(got, at));
+        let (mut left, mut right) = (line_of(expected, at, 0), line_of(got, at, 0));
+        if left == right {
+            // They differ further on than is shown.
+            let (a, b) = (line_at(expected, at).unwrap_or(&[]), line_at(got, at).unwrap_or(&[]));
+            let shared = a.iter().zip(b.iter()).take_while(|pair: &(&u8, &u8)| pair.0 == pair.1).count();
+            let from = shared.saturating_sub(20);
+            (left, right) = (line_of(expected, at, from), line_of(got, at, from));
+        }
+        self.differ(&format!("{} line {}", path, at + 1), left, right);
     }
 
     fn value(&mut self, path: &str, expected: Option<&Json>, got: Option<&Json>) {

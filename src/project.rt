@@ -1,7 +1,7 @@
 //! The `.rattle-anything` folder of a project.
 
 use super::json::{self, Json};
-use super::process::Program;
+use super::process::{Program, Scratch, scratch};
 use super::sha256::sha256;
 
 pub enum Stop {
@@ -133,10 +133,11 @@ impl Project {
     }
 
     /// The folder for the input and output of what runs.
-    pub fn scratch(&self) -> Result<String, Stop> {
-        let folder = self.path("run");
-        make_folder(&folder)?;
-        Ok(folder)
+    pub fn scratch(&self) -> Result<Scratch, Stop> {
+        match scratch() {
+            Ok(folder) => Ok(folder),
+            Err(why) => usage(why),
+        }
     }
 
     pub fn program<'a>(&'a self, words: &'a [String], env: &'a [(String, String)]) -> Program<'a> {

@@ -3,10 +3,11 @@
 use super::compare::{any_index, compare};
 use super::http::Headers;
 use super::json::Json;
-use super::project::{Kind, Project, Side, Stop};
+use super::project::{Kind, Project, Side, Stop, write};
 use super::run::answers;
-use super::tape::Entry;
-use super::text::{cut, plural};
+use super::tape::{Entry, unpack_body};
+use super::sha256::sha256;
+use super::text::{cut, escaped, plural, shell_word};
 use verdict::{State, state};
 
 pub struct Row {
@@ -28,8 +29,8 @@ pub struct Bug {
     pub path: String,
     pub expected: String,
     pub got: String,
-    pub case: String,
-    pub count: u64,
+    /// The entries that differ here.
+    pub at: Vec<usize>,
 }
 
 pub struct Outcome {
@@ -39,6 +40,39 @@ pub struct Outcome {
     pub covered: Vec<Option<u64>>,
     /// The entries that differ, though the unit is ported.
     pub wrong: Vec<usize>,
+}
+
+/// A command as bash takes it in the project folder: the original, with these exact arguments and standard input.
+fn pasted(project: &Project, case: &Json) -> String {
+    // Through `env`, which takes any name as a name. The config comes last and wins, as when the tool runs it.
+    let mut words: Vec<String> = Vec::new();
+    for field in case.get("env").map(|e: &Json| e.fields()).unwrap_or(&[]) {
+        words.push(shell_word(&format!("{}={}", field.0, field.1.as_str().unwrap_or(""))));
+    }
+    for entry in project.env.iter() {
+        words.push(shell_word(&format!("{}={}", entry.0, entry.1)));
+    }
+    if !words.is_empty() {
+        words.insert(0, String::from("env"));
+    }
+    for word in project.original.words.iter() {
+        words.push(shell_word(word));
+    }
+    for arg in case.get("args").map(|a: &Json| a.items()).unwrap_or(&[]) {
+        words.push(shell_word(arg.as_str().unwrap_or("")));
+    }
+    let command = words.join(" ");
+    let stdin = unpack_body(case.get("stdin")).unwrap_or_default();
+    if stdin.is_empty() {
+        return format!("{} < /dev/null", command);
+    }
+    if stdin.len() > 2000 {
+        let file = format!("run/stdin-{}", sha256(&stdin).get(..16).unwrap_or(""));
+        if write(&project.path(&file), &stdin).is_ok() {
+            return format!("{} < .rattle-anything/{}", command, file);
+        }
+    }
+    format!("printf %b '{}' | {}", escaped(&stdin), command)
 }
 
 pub fn shown(project: &Project, case: &Json) -> String {
@@ -52,21 +86,13 @@ pub fn shown(project: &Project, case: &Json) -> String {
     let mut args = String::new();
     for arg in case.get("args").map(|a: &Json| a.items()).unwrap_or(&[]) {
         if !args.is_empty() {
-            args.push_str(if project.kind == Kind::Function { ", " } else { " " });
+            args.push_str(", ");
         }
-        match (project.kind, arg.as_str()) {
-            (Kind::Command, Some(text)) if !text.is_empty() && !text.contains(' ') => args.push_str(text),
-            _ => args.push_str(&arg.compact()),
-        }
+        args.push_str(&arg.compact());
     }
     match project.kind {
         Kind::Function => format!("{}({})", case.text_at("fn"), cut(&args, 90)),
-        Kind::Command => {
-            let stdin = body("stdin");
-            let from = if stdin.is_empty() { stdin } else { format!(" <<< {}", stdin) };
-            let gap = if args.is_empty() { "" } else { " " };
-            format!("{}{}{}{}", project.name, gap, cut(&args, 90), from)
-        }
+        Kind::Command => pasted(project, case),
         Kind::Server => format!("{} {} {}", case.text_at("method"), case.text_at("path"), body("body")),
     }
 }
@@ -80,17 +106,25 @@ fn sort_of(path: &str) -> String {
 }
 
 impl Bug {
-    pub fn text(&self) -> String {
-        let more = if self.count > 1 { format!(", and {}", plural(self.count - 1, "more case")) } else { String::new() };
-        format!(
-            "{}  {}\n  expected {}\n  got      {}\n  {}{}\n",
-            self.unit,
-            self.path,
-            self.expected,
-            self.got,
-            self.case.trim_end(),
-            more
-        )
+    /// With the first case that differs, or with all of them.
+    pub fn text(&self, project: &Project, entries: &[&Entry], all: bool) -> String {
+        let mut out = format!("{}  {}\n  expected {}\n  got      {}\n", self.unit, self.path, self.expected, self.got);
+        for &at in self.at.iter().take(if all { self.at.len() } else { 1 }) {
+            out.push_str("  ");
+            out.push_str(shown(project, &entries[at].case).trim_end());
+            out.push('\n');
+        }
+        if !all && self.at.len() > 1 {
+            // A command stays on a line of its own, so that it can be pasted.
+            if project.kind == Kind::Command {
+                out.push_str("  ");
+            } else {
+                let _ = out.pop();
+                out.push_str(", ");
+            }
+            out.push_str(&format!("and {}\n", plural(self.at.len() as u64 - 1, "more case")));
+        }
+        out
     }
 }
 
@@ -118,14 +152,14 @@ pub fn check(project: &Project, side: &Side, entries: &[&Entry], extra: &Headers
     }
     let answers = answers(project, side, &cases, extra)?;
     for (i, (&entry, got)) in entries.iter().zip(answers.iter()).enumerate() {
-        if add(project, &mut outcome, entry, got) {
+        if add(project, &mut outcome, i, entry, got) {
             outcome.wrong.push(i);
         }
     }
     Ok(outcome)
 }
 
-fn add(project: &Project, outcome: &mut Outcome, entry: &Entry, got: &Json) -> bool {
+fn add(project: &Project, outcome: &mut Outcome, at: usize, entry: &Entry, got: &Json) -> bool {
     let mut places: Vec<usize> = Vec::new();
     let mut rules: Vec<&super::project::Rule> = Vec::new();
     for (i, rule) in project.ignore.iter().enumerate() {
@@ -159,7 +193,9 @@ fn add(project: &Project, outcome: &mut Outcome, entry: &Entry, got: &Json) -> b
         let mut known = false;
         for bug in outcome.bugs.iter_mut() {
             if bug.unit == entry.unit && sort_of(&bug.path) == sort {
-                bug.count += 1;
+                if bug.at.last() != Some(&at) {
+                    bug.at.push(at);
+                }
                 known = true;
                 break;
             }
@@ -170,8 +206,7 @@ fn add(project: &Project, outcome: &mut Outcome, entry: &Entry, got: &Json) -> b
                 path: d.path,
                 expected: d.expected,
                 got: d.got,
-                case: shown(project, &entry.case),
-                count: 1,
+                at: vec![at],
             });
         }
     }

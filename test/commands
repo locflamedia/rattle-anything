@@ -113,7 +113,7 @@ port python3 .rattle-anything/driver.py memorised.py
 expect 0 '3 of 3 units ported' "$tool" check
 expect 1 'got      "made up"' "$tool" try --seed 9 --count 40
 said 'that differ are on the tape now'
-expect 0 'The tape changed since the last check' "$tool" status
+expect 1 '^differs  ' "$tool" status
 expect 1 'got      "made up"' "$tool" check
 
 # A port that dies, one that hangs, one that says too little, and one that isn't there.
@@ -185,10 +185,93 @@ port sort -u
 expect 1 'that differ are on the tape now' "$tool" try --count 60 --seed 3
 port cat
 expect 1 '^sort -n  stdout line 1$' "$tool" check
-said '^  sort -n <<< "b 1\\na 10\\n"'
+said "^  printf %b 'b 1\\\\na 10\\\\n' [|] sort -n\$"
 said '^sort --nope  exit code$'
 port sh -c 'echo "not ported" >&2; exit 70'
 expect 1 '0 of 5 units ported' "$tool" check
+
+echo "== try says when it can't make a new case"
+folder files; echo verse > poem
+printf '%s\n' '{"args":["poem"]}' '{"args":["-n","poem"]}' > cases.jsonl
+"$tool" init command -- cat > /dev/null; "$tool" record > /dev/null; port cat
+expect 1 'No new cases: try changes only standard input' "$tool" try --count 30 --seed 1
+
+echo "== a printed command gives the same bytes when pasted"
+folder paste
+printf '%s\n' '#!/bin/sh' 'od -An -v -tx1' 'printf "[%s]" "$@" "$GREETING"' > show; chmod +x show
+python3 - <<'END'
+import base64, json
+cases = [
+    {"args": ["-a"], "stdin": "1e2\n"},
+    {"args": ["-b", "it's $HOME", "two\nlines", "", "-7 % 3"], "stdin": {"base64": base64.b64encode(b"\xff\x00'\\c%s\n\xc3").decode()}},
+    {"args": ["-c"], "env": {"GREETING": "hi 'there'"}},
+    {"args": ["-d"], "stdin": "Đường Láng\t" * 3},
+    {"args": ["-e"], "stdin": "long line\n" * 900},
+]
+open("cases.jsonl", "w").write("".join(json.dumps(case) + "\n" for case in cases))
+END
+"$tool" init command -- ./show > /dev/null; "$tool" record > /dev/null; port true
+python3 - <<'END'
+import base64, json, os, subprocess
+with open("wanted", "wb") as out:
+    for line in open("cases.jsonl"):
+        case = json.loads(line)
+        stdin = case.get("stdin", "")
+        stdin = stdin.encode() if isinstance(stdin, str) else base64.b64decode(stdin["base64"])
+        env = {**os.environ, **case.get("env", {})}
+        out.write(subprocess.run(["./show", *case["args"]], input=stdin, env=env, capture_output=True).stdout)
+END
+expect 1 '^0 of 5 cases match|^  expected' "$tool" check
+sed -n '/^  got /{n;s/^  //;p;}' "$work/said" > lines
+[ "$(wc -l < lines)" = 5 ] || { echo "FAILED: not 5 commands"; cat "$work/said"; exit 1; }
+while IFS= read -r line; do bash -c "$line" < /dev/null || { echo "FAILED: pasting $line"; exit 1; }; done < lines > pasted
+cmp wanted pasted || { echo "FAILED: the pasted commands give other bytes"; cat lines; diff wanted pasted; exit 1; }
+echo "ok  five pasted commands"
+
+echo "== bytes that are not UTF-8 look different"
+folder bytes
+printf '{"args":["-a"]}\n' > cases.jsonl
+"$tool" init command -- sh -c 'printf "\377\n%080d\377" 0' x > /dev/null; "$tool" record > /dev/null
+port sh -c 'printf "\376\n%080d\377" 0' x
+expect 1 '^  expected "\\xff"$' "$tool" check
+said '^  got      "\\xfe"$'
+port sh -c 'printf "\377\n%080d\376" 0' x
+expect 1 '^  expected \.\.\."0+\\xff"$' "$tool" check
+said '^  got      \.\.\."0+\\xfe"$'
+
+echo "== check --all, and what is not a flag"
+folder every
+printf '%s\n' '{"stdin":"b\na\n"}' '{"stdin":"d\nc\n"}' '{"args":["-n","-7 % 3"]}' > cases.jsonl
+"$tool" init command -- sh -c true x > /dev/null; "$tool" record > /dev/null
+grep -q '"unit":"x -n",' .rattle-anything/tape.jsonl || { echo "FAILED: the unit"; cat .rattle-anything/tape.jsonl; exit 1; }
+port sh -c 'echo wrong' x
+expect 1 '^  and 1 more case$' "$tool" check
+expect 1 "printf %b 'd" "$tool" check --all
+said "printf %b 'b"
+
+echo "== a program that reads its folder"
+folder walk
+printf '{}\n' > cases.jsonl
+"$tool" init command -- sh -c 'find . | sort' x > /dev/null; "$tool" record > /dev/null
+expect 0 'same answers twice' "$tool" settle
+port sh -c 'find . | sort' x
+expect 0 '1 of 1 cases match|1 of 1 case' "$tool" check
+expect 0 '1 of 1 unit ported' "$tool" check
+
+echo "== status agrees after try"
+folder after
+printf '{"stdin":"b\\na\\n"}\n' > cases.jsonl
+"$tool" init command -- sort > /dev/null; "$tool" record > /dev/null; port sort -u
+expect 0 '1 of 1 unit ported' "$tool" check
+expect 1 'that differ are on the tape now' "$tool" try --count 60 --seed 3
+expect 1 '^differs  sort +1/[0-9]+' "$tool" status
+
+echo "== a command that prints the time"
+folder clock; printf '{}\n' > cases.jsonl
+"$tool" init command -- date +%N > /dev/null; "$tool" record > /dev/null
+expect 0 'Added 1 ignore rule' "$tool" settle --write
+port date +%N
+expect 0 '1 of 1 unit ported' "$tool" check
 
 echo "== servers"
 folder server

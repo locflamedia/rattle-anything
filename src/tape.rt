@@ -170,12 +170,14 @@ pub fn unit_of(project: &Project, case: &Json) -> String {
                 if arg == "--" {
                     break;
                 }
-                if arg.len() > 1 && arg.starts_with('-') {
+                let flag = match arg.split_once('=') {
+                    Some((flag, _)) => flag,
+                    None => arg,
+                };
+                // `-7 % 3` begins like a flag, and is none.
+                if arg.len() > 1 && arg.starts_with('-') && !flag.contains(' ') {
                     unit.push(' ');
-                    unit.push_str(match arg.split_once('=') {
-                        Some((flag, _)) => flag,
-                        None => arg,
-                    });
+                    unit.push_str(flag);
                 }
             }
             unit

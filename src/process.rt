@@ -32,6 +32,7 @@ unsafe extern "C" {
     fn posix_spawnattr_setsigmask(attributes: *mut u64, signals: *const u64) -> c_int;
     fn waitpid(pid: c_int, status: &mut c_int, options: c_int) -> c_int;
     fn kill(pid: c_int, signal: c_int) -> c_int;
+    fn mkdtemp(template: *mut u8) -> *const c_char;
 }
 
 const NEW_GROUP: i16 = 2;
@@ -51,6 +52,40 @@ fn swap_group(from: i32, to: i32) {
         if slot.compare_exchange(from, to, Ordering::SeqCst, Ordering::SeqCst).is_ok() {
             return;
         }
+    }
+}
+
+/// A folder that only this user can read, gone when it is dropped.
+pub struct Scratch {
+    pub folder: String,
+}
+
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        for name in ["in", "out", "err"] {
+            let _ = std::fs::remove_file(format!("{}/{}", self.folder, name).as_str());
+        }
+        let _ = std::fs::remove_dir(self.folder.as_str());
+    }
+}
+
+/// Outside the project, so that a program that reads its folder doesn't find what this one writes.
+pub fn scratch() -> Result<Scratch, String> {
+    let mut parent = String::from("/tmp");
+    for (key, value) in std::env::vars() {
+        if key == "TMPDIR" && value.starts_with('/') {
+            parent = value;
+        }
+    }
+    let mut template = format!("{}/rattle-anything-XXXXXX", parent).into_bytes();
+    template.push(0);
+    if unsafe { mkdtemp(template.as_mut_ptr()) }.is_null() {
+        return Err(format!("cannot make a folder in {}", parent));
+    }
+    let _ = template.pop();
+    match String::from_utf8(template) {
+        Ok(folder) => Ok(Scratch { folder }),
+        Err(_) => Err(String::from("the folder for temporary files has no UTF-8 name")),
     }
 }
 

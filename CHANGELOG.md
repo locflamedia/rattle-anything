@@ -3,6 +3,16 @@
 ## Unreleased
 
 - A plugin for Claude Code, with the skill for porting.
+- A command is printed as a line that can be pasted into bash, with the same arguments and bytes of standard input. Binary
+  input was printed as JSON, and `\n` as two characters.
+- `check --all` lists every case that differs.
+- Lines that differ only in bytes that are not UTF-8, or far to the right, no longer look the same.
+- `try` on a command changes only the standard input of cases that have one, and says when there is none. Before, a program
+  that reads files got its old cases again, counted as new. It still never changes arguments.
+- After `try` added cases, `status` called every unit `todo`. It now shows the units with those cases as `differs`.
+- The input and output of what runs are no longer written inside the project, where a program that lists its folder saw them.
+- "and 3 more cases" counts cases, not differences.
+- An argument such as `-7 % 3` is no longer part of the name of a unit. Record again to rename units.
 
 ## 0.1.2
 

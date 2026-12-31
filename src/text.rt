@@ -24,6 +24,74 @@ pub fn cut(text: &str, longest: usize) -> String {
     out
 }
 
+/// The characters of these bytes, and each byte that is no part of one.
+pub fn chars_of(bytes: &[u8]) -> Vec<Result<char, u8>> {
+    let mut out: Vec<Result<char, u8>> = Vec::new();
+    let mut at = 0usize;
+    while at < bytes.len() {
+        let mut length = 1usize;
+        let found = loop {
+            if let Some(Ok(text)) = bytes.get(at..at + length).map(|piece: &[u8]| std::str::from_utf8(piece)) {
+                break text.chars().next();
+            }
+            if length == 4 {
+                break None;
+            }
+            length += 1;
+        };
+        match found {
+            Some(c) => {
+                out.push(Ok(c));
+                at += length;
+            }
+            None => {
+                out.push(Err(bytes[at]));
+                at += 1;
+            }
+        }
+    }
+    out
+}
+
+/// Bytes as bash reads them back, inside `$'..'` or as the argument of `printf %b '..'`.
+pub fn escaped(bytes: &[u8]) -> String {
+    let mut out = String::new();
+    for piece in chars_of(bytes) {
+        match piece {
+            Ok('\\') => out.push_str("\\\\"),
+            Ok('\'') => out.push_str("\\x27"),
+            Ok('\n') => out.push_str("\\n"),
+            Ok('\r') => out.push_str("\\r"),
+            Ok('\t') => out.push_str("\\t"),
+            Ok(c) if (c as u32) < 32 || (c as u32) == 127 => out.push_str(&format!("\\x{:02x}", c as u32)),
+            Ok(c) => out.push(c),
+            Err(byte) => out.push_str(&format!("\\x{:02x}", byte)),
+        }
+    }
+    out
+}
+
+/// One word of a shell command.
+pub fn shell_word(text: &str) -> String {
+    let plain = |b: u8| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'/' | b'=' | b':' | b',' | b'+' | b'@' | b'%');
+    if !text.is_empty() && text.bytes().all(plain) {
+        return String::from(text);
+    }
+    if text.bytes().any(|b: u8| b < 32 || b == 127) {
+        return format!("$'{}'", escaped(text.as_bytes()));
+    }
+    let mut out = String::from("'");
+    for c in text.chars() {
+        if c == '\'' {
+            out.push_str("'\\''");
+        } else {
+            out.push(c);
+        }
+    }
+    out.push('\'');
+    out
+}
+
 pub fn hex(bytes: &[u8]) -> String {
     let digits = b"0123456789abcdef";
     let mut out = String::new();
@@ -93,6 +161,13 @@ fn base64_goes_both_ways() {
         assert!(from_base64(&to_base64(bytes)).unwrap() == bytes);
     }
     assert!(to_base64(b"fo") == "Zm8=");
+}
+
+#[test]
+fn words_are_quoted_for_a_shell() {
+    assert!(shell_word("-n") == "-n" && shell_word("") == "''" && shell_word("a b") == "'a b'");
+    assert!(shell_word("it's") == "'it'\\''s'" && shell_word("a\nb'") == "$'a\\nb\\x27'");
+    assert!(escaped(&[255u8, 0, b'\\', 195, 169]) == "\\xff\\x00\\\\é");
 }
 
 #[test]

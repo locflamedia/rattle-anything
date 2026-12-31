@@ -84,6 +84,11 @@ GitHub. Then `record`. `rattle-anything settle` finds what changes by itself, su
 `rattle/port/src/main.rt`, and repeat `rattle/build`, `check` and `try` until they agree. `rattle/prove` checks the contracts in
 `rattle/rules`: it needs `gcc` and 16 GB of memory, and its first run takes about 15 minutes. `status` shows where you are.
 
+For a command, `check` prints each difference as a line that you can paste into bash in the project folder: it runs the original
+with the same arguments and standard input. It shows the first case of each difference, and `check --all` shows every one. `try`
+makes new cases only by changing the standard input that recorded cases have, so for a program that reads files there is nothing
+new to make: add cases to `cases.jsonl`.
+
 ## What it found in our own ports
 
 These are the first versions of the ports in [examples](examples), and what the tool said about them.
@@ -118,7 +123,8 @@ printable ASCII character.
 wc  stdout line 1
   expected " 2  2 31"
   got      " 2  4 31"
-  wc <<< "Đường Láng\n日本語 😀\n", and 2 more cases
+  printf %b 'Đường Láng\n日本語 😀\n' | env LC_ALL=C wc
+  and 2 more cases
 ```
 
 **A shop in PHP.** A discount was proved to add up: for every total and percentage, `off + pay = total`. It still gave a wrong answer
@@ -131,7 +137,7 @@ After the fixes:
 |---|---|---:|---:|---|
 | [semver-js](examples/semver-js) | 38 functions of npm's semver 7.8.6 | 11,083 / 11,083 | 14,876 / 14,876 | the three numbers in `compare`, `inc`, `diff` |
 | [calendar-python](examples/calendar-python) | 4 functions of CPython 3.12 | 714 / 714 | 1,783 / 1,783 | `isleap`, days of a month |
-| [wc](examples/wc) | GNU coreutils 9.4 | 73 / 73 | 448 / 448 | nothing |
+| [wc](examples/wc) | GNU coreutils 9.4 | 73 / 73 | 466 / 466 | nothing |
 | [shop-php](examples/shop-php) | 6 HTTP endpoints | 86 / 86 | not for servers | price, discount, shipping |
 
 [The workflow](.github/workflows/example.yml) runs all of this on every change.
@@ -141,7 +147,7 @@ After the fixes:
 | The original is | A case is | Compared | New cases with `try` |
 |---|---|---|---|
 | a function | its arguments, generated from their types or yours | the value or the error, and what it printed | yes |
-| a command | arguments, standard input, environment | exit code, standard output, standard error | yes, from changed input |
+| a command | arguments, standard input, environment | exit code, standard output, standard error | only by changing standard input, never arguments |
 | a server | an HTTP request, from a file or recorded through a proxy | status, chosen headers, body | no |
 
 Functions need a small driver in their own language. Python, JavaScript, TypeScript, PHP and Ruby have one. For another
@@ -160,7 +166,7 @@ Random text is no use to a function that wants a version or a date. Give such an
 | **differs** | At least one case doesn't. A crash and a timeout count as different. |
 | **todo** | Not ported yet. |
 
-If the tape or the rules change, these go back until you check or prove again.
+If the tape or the rules change, these go back until you check or prove again. What `try` finds shows as **differs** at once.
 
 A proof and a match are different things, and the tool never adds them up. `monthrange` is proved for the number of days in a
 month, and only compared for the weekday that it starts on. `status` says which contract stands behind a unit.

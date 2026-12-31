@@ -3,7 +3,7 @@
 use super::http::{self, Headers, send};
 use super::json::{self, Json};
 use super::process::{Running, background, run};
-use super::project::{Kind, Project, Side, Stop, usage};
+use super::project::{Kind, Project, Side, Stop, make_folder, usage};
 use super::tape::{REDACTED, answer_of, pack_body, request_of, unpack_body, unpack_headers};
 use super::text::cut;
 use std::time::{Duration, Instant};
@@ -47,7 +47,7 @@ fn calls(project: &Project, side: &Side, cases: &[&Json]) -> Result<Vec<Json>, S
             stdin.extend_from_slice(case.compact().as_bytes());
             stdin.push(b'\n');
         }
-        let ended = match run(&project.program(&side.words, &project.env), &stdin, project.seconds, &scratch) {
+        let ended = match run(&project.program(&side.words, &project.env), &stdin, project.seconds, &scratch.folder) {
             Ok(ended) => ended,
             Err(why) => return unreachable(why),
         };
@@ -128,7 +128,9 @@ pub fn up(project: &Project, side: &Side) -> Result<Option<Running>, Stop> {
     if listening {
         return unreachable(format!("something else already answers at {}", side.url));
     }
-    let log = format!("{}/server", project.scratch()?);
+    let folder = project.path("run");
+    make_folder(&folder)?;
+    let log = format!("{}/server", folder);
     let mut running = match background(&project.program(&side.words, &project.env), &log) {
         Ok(running) => running,
         Err(why) => return unreachable(why),
@@ -183,7 +185,7 @@ pub fn answers(project: &Project, side: &Side, cases: &[&Json], extra: &Headers)
                 out.push(Json::object().with("timeout", json::number(project.seconds)));
                 continue;
             }
-            let answer = command(project, side, case, &scratch)?;
+            let answer = command(project, side, case, &scratch.folder)?;
             if answer.get("timeout").is_some() {
                 slow += 1;
             }
@@ -203,7 +205,8 @@ pub fn answers(project: &Project, side: &Side, cases: &[&Json], extra: &Headers)
 pub fn describe(project: &Project) -> Result<Json, Stop> {
     let mut words = project.original.words.clone();
     words.push(String::from("--describe"));
-    let ended = match run(&project.program(&words, &project.env), b"", project.seconds, &project.scratch()?) {
+    let scratch = project.scratch()?;
+    let ended = match run(&project.program(&words, &project.env), b"", project.seconds, &scratch.folder) {
         Ok(ended) => ended,
         Err(why) => return unreachable(why),
     };

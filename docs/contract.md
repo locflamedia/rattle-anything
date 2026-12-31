@@ -29,7 +29,7 @@ One folder holds one port. Its parts are called **units**:
 .rattle-anything/evidence.json  the last check
 .rattle-anything/proofs.json    the contracts that Rattle accepted
 .rattle-anything/driver.*       for a function: calls the original
-.rattle-anything/run/           scratch, not committed
+.rattle-anything/run/           a server's output, and a long standard input to paste. Not committed
 rattle/port/src/main.rt         the port
 rattle/rules/                   the part with contracts: src/lib.rt, specs/, proofs/, BUILD.bazel
 rattle/bridge/                  for a function: reads the calls, writes the answers
@@ -52,13 +52,24 @@ Exit codes: 0 pass, 1 a check failed, 2 usage error, 3 a program or a server can
 | `record [--cases FILE] [--count 100] [--port 4100]` | Runs the original and writes the tape. The usual FILE is `cases.jsonl`. Functions get generated arguments as well. A server without `--cases` is recorded through a proxy on `--port`. |
 | `stubs` | Puts a stub for each unit of the tape that the port doesn't name into `rattle/port/src/main.rt`, above the line `// UNITS`. |
 | `settle [--write]` | Runs the tape on the original again. What differs is printed as `ignore` rules, and `--write` adds them. |
-| `check [--only UNIT]` | Runs the tape on the port, prints each difference, writes `evidence.json`. |
-| `try [--count 200] [--seed N]` | Functions and commands: runs new cases on the original and on the port. A case that differs is added to the tape, so the next `check` has it. |
+| `check [--only UNIT] [--all]` | Runs the tape on the port, prints each difference with the first case that has it, or with `--all` every case, writes `evidence.json`. |
+| `try [--count 200] [--seed N]` | Functions and commands: runs new cases on the original and on the port. For a command only the standard input of recorded cases that have one is changed, never an argument or the environment: a changed argument could make the original write or delete a file. With nothing to change it says so and exits with 1. A case that differs is added to the tape, so the next `check` has it, and `status` shows its unit as `differs`. |
 | `status [--svg FILE]` | One line for each unit, and the figure. |
 | `front [--port 4200]` | Servers: units that are `matches` or `proved` go to the port, the rest to the original. |
 | `proofs FOLDER` | Lists the contracts of a crate. `rattle/prove` runs it after Rattle accepted that crate. |
 
 `-C DIR` picks the project folder. `init` never overwrites a file.
+
+A unit of a command is its name and the arguments that begin with `-`, up to `--` and without what follows `=`. One with a
+space in that part, as `-7 % 3`, is not a flag.
+
+For a command, `check` and `try` print a case as a line for bash, to be run in the project folder:
+`printf %b '1e2\n' | jq -c .`, or `jq -n 1 < /dev/null` for no input. It has the environment of the config and of the case,
+the original's words and the arguments. A standard input of more than 2000 bytes is written to `.rattle-anything/run/` instead.
+
+The input and output of what runs are in a temporary folder outside the project. A program that reads its folder still sees
+`.rattle-anything/` and `rattle/`. `record` makes `tape.jsonl` and `evidence.json` before it runs a command, so that the names
+there stay the same, but their contents and sizes change: keep such a program's files in a subfolder and name that.
 
 ## config.json
 
@@ -82,6 +93,9 @@ Exit codes: 0 pass, 1 a check failed, 2 usage error, 3 a program or a server can
 - `"env"` has environment variables for both sides, such as `{"LC_ALL": "C"}`.
 - A command has `"stderr": false` if its messages needn't match.
 - An `ignore` rule needs a `why`. `check` prints how many values each one hid, and fails on a rule that hid none.
+- A command that prints the time it took: `settle --write` ignores the whole of `stdout` (or `stderr`) of that unit, not only
+  the number. The exit code is still compared. To compare the rest, or lines in any order, run both sides through a script of
+  your own that removes the time or sorts the lines, and keeps the exit code.
 
 ## The driver protocol
 
@@ -126,7 +140,8 @@ differs from `null`. Everything else is compared byte for byte. A crash or a tim
 | `proved` | the same, and a function in `proofs.json` that names the unit |
 
 `evidence.json` has the SHA-256 of the tape, and `proofs.json` that of the `rules` folder. If either changed, the state falls back
-and the tool says why. The functions that decide this are in the crate `verdict`, with contracts of their own.
+and the tool says why. When `try` itself adds cases that differ, `evidence.json` moves on to
+the new tape, where they count as not matching. The functions that decide this are in the crate `verdict`, with contracts of their own.
 
 ## proofs.json
 
