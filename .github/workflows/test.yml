@@ -3,6 +3,7 @@ on:
   push:
     paths: ["src/**", "verdict/**", "src/template/**", "test/**", "build", "examples/shop-php/*", ".github/workflows/test.yml"]
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: test-${{ github.ref }}
