@@ -79,6 +79,8 @@ rattle-anything init command -- python3 slug.py
 rattle-anything init server --url http://127.0.0.1:8000 -- php -S 127.0.0.1:8000 index.php
 ```
 
+Go, C and Java are not in release 0.1.3. Until the next one, build the tool from this repository with `./build`.
+
 This writes a Rattle project in `rattle/`, with a stub for each function, and a workflow that proves, builds and checks it on
 GitHub. Then `record`. `rattle-anything settle` finds what changes by itself, such as a clock. Write the port in
 `rattle/port/src/main.rt`, and repeat `rattle/build`, `check` and `try` until they agree. `rattle/prove` checks the contracts in
