@@ -89,7 +89,7 @@ with the same arguments and standard input. It shows the first case of each diff
 makes new cases only by changing the standard input that recorded cases have, so for a program that reads files there is nothing
 new to make: add cases to `cases.jsonl`.
 
-## What it found in our own ports
+## What it found
 
 These are the first versions of the ports in [examples](examples), and what the tool said about them.
 
@@ -141,6 +141,10 @@ After the fixes:
 | [shop-php](examples/shop-php) | 6 HTTP endpoints | 86 / 86 | not for servers | price, discount, shipping |
 
 [The workflow](.github/workflows/example.yml) runs all of this on every change.
+
+**Someone else's `ripgrep`.** A Rattle port marked `"proved": true` finds 8,690 of the 50,694 word characters from U+0080 to
+U+FFFF with `\w`. ripgrep finds all of them. [The write-up](https://beru.io.vn/blog/rattle-port-marked-proved-wrong-search-results)
+has the commands and the cause, which is one line.
 
 ## What it can check
 
