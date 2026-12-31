@@ -29,13 +29,22 @@ awk -v file="/* $source:" '
     sub(/\)$/, "", takes)
     sub(/ +$/, "", returns)
     if (returns ~ /\(/ || takes ~ /\(/) { print name "|?"; next }
-    gsub(/, /, "|", takes)
+    # gcc writes the names of the parameters after their types, and "const const" for a const typedef.
+    count = split(takes, all, /, /)
+    takes = ""
+    for (i = 1; i <= count; i++) {
+      one = all[i]
+      gsub(/const const /, "const ", one)
+      if (one ~ /\]$/) one = "an array"
+      else if (one != "void" && one != "...") sub(/ *[A-Za-z_][A-Za-z0-9_]*$/, "", one)
+      takes = takes (i > 1 ? "|" : "") one
+    }
     print name "|" returns "|" takes
   }
 ' "$out/declared" > "$out/functions"
 
 # The kind of each type, asked of the compiler.
-awk -F '|' '{ for (i = 2; i <= NF; i++) if ($i != "" && $i != "void" && $i != "?" && $i != "...") print $i }' \
+awk -F '|' '{ for (i = 2; i <= NF; i++) if ($i != "" && $i != "void" && $i != "?" && $i != "..." && $i != "an array") print $i }' \
   "$out/functions" | sort -u > "$out/types"
 {
   printf '#include "%s"\n#include <stdio.h>\n' "$source"
