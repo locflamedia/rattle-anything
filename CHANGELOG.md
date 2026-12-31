@@ -3,6 +3,7 @@
 ## Unreleased
 
 - `init function` takes Go, a `.go` file or `--go-package`, and names the functions that it skips.
+- `init function` takes C. It needs `gcc`.
 
 ## 0.1.3
 

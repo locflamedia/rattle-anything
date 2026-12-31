@@ -11,6 +11,12 @@ examples/semver-js/rattle/port is a translation of semver 7.8.6 (https://github.
 calls that semver's own tests make. Copyright (c) Isaac Z. Schlueter and Contributors, ISC License, in
 examples/semver-js/LICENSE-semver.
 
+examples/path-go has a port of the path package of Go (https://github.com/golang/go), with the calls of its tests.
+Copyright 2009 The Go Authors, BSD licence, in examples/path-go/LICENSE-go.
+
+examples/levenshtein-c has levenshtein.c (https://github.com/wooorm/levenshtein.c), a port of it and the calls of its tests.
+Copyright (c) 2015 Titus Wormer, MIT License, in examples/levenshtein-c/LICENSE-levenshtein.
+
 Rattle and AnTT are by Anthropic (https://github.com/anthropics/rattle), Apache License 2.0. They are downloaded by
 the workflow and are not part of this repository. This project is not affiliated with Anthropic.
 

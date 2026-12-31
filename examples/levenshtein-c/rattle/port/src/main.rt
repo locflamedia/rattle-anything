@@ -1,19 +1,18 @@
 #![dialect(Rust)]
 #![targets("x86_64-linux")]
 
-//! `levenshtein` of levenshtein.c.
+//! `levenshtein` of levenshtein.c. C sees bytes, so this counts bytes, not characters.
 
 use bridge::json::{Json, number};
 use bridge::{Fault, todo};
 
-fn distance(a: &str, b: &str) -> usize {
-    let a: Vec<char> = a.chars().collect();
+fn distance(a: &[u8], b: &[u8]) -> usize {
     let mut cache: Vec<usize> = Vec::new();
     for index in 0..a.len() {
         cache.push(index + 1);
     }
     let mut result = a.len();
-    for (at, code) in b.chars().enumerate() {
+    for (at, &code) in b.iter().enumerate() {
         let mut diagonal = at;
         result = at + 1;
         for index in 0..a.len() {
@@ -28,7 +27,7 @@ fn distance(a: &str, b: &str) -> usize {
 
 fn call(name: &str, arguments: &[Json]) -> Result<Json, Fault> {
     match (name, arguments.get(0), arguments.get(1)) {
-        ("levenshtein", Some(Json::Str(a)), Some(Json::Str(b))) => Ok(number(distance(a, b) as u64)),
+        ("levenshtein", Some(Json::Str(a)), Some(Json::Str(b))) => Ok(number(distance(a.as_bytes(), b.as_bytes()) as u64)),
         _ => todo(),
     }
 }

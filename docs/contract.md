@@ -45,7 +45,7 @@ Exit codes: 0 pass, 1 a check failed, 2 usage error, 3 a program or a server can
 
 | Command | Does |
 |---|---|
-| `init function FILE [NAME[:TYPE,TYPE]..]` | Writes the config, a driver for the language of FILE (`.py`, `.js`, `.mjs`, `.cjs`, `.ts`, `.mts`, `.php`, `.rb`, `.go`) and the Rattle project, with a stub for each function. Without names it takes all that the driver finds. `--python-module calendar` takes an installed module instead of FILE, and `--go-package path` a Go package. |
+| `init function FILE [NAME[:TYPE,TYPE]..]` | Writes the config, a driver for the language of FILE (`.py`, `.js`, `.mjs`, `.cjs`, `.ts`, `.mts`, `.php`, `.rb`, `.go`, `.c`) and the Rattle project, with a stub for each function. Without names it takes all that the driver finds. `--python-module calendar` takes an installed module instead of FILE, and `--go-package path` a Go package. |
 | `init command -- PROGRAM ARGS..` | The same for a command. |
 | `init server --url URL [-- PROGRAM ARGS..]` | The same for a server. Without a program, it has to be running already. |
 | `init example` | Writes a Python function and a port of it with a mistake, for the README. |
@@ -115,6 +115,10 @@ a few lines of its own.
 
 The driver for Go answers `error: MESSAGE` for a returned error and `panic: MESSAGE` for a panic. A number that doesn't fit
 the parameter, such as 300 for a `uint8`, is `OutOfRange: ..`. A nil slice is `[]`. Two or more results are a list.
+
+The driver for C answers a returned null pointer as `null`. It has no error answer of its own, except `OutOfRange: ..` and
+`BadArgument: ..` for an argument that the parameter can't hold, such as a zero byte in a `const char *`. `record` leaves out
+a case that crashes the original, as it does for every language.
 
 A command that isn't ported exits with 70 and `not ported` on standard error. A server answers 501.
 
