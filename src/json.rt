@@ -1,0 +1,385 @@
+//! JSON that keeps every number as it was written, so that 1 and 1.0 stay apart.
+
+#[derive(Clone)]
+pub enum Json {
+    Null,
+    Bool(bool),
+    Num(String),
+    Str(String),
+    Arr(Vec<Json>),
+    Obj(Vec<(String, Json)>),
+}
+
+const DEEPEST: usize = 200;
+
+struct Reader<'a> {
+    text: &'a [u8],
+    at: usize,
+}
+
+/// `None` for anything that isn't JSON, nests too deeply or has half a surrogate pair. Such a body is compared as bytes.
+pub fn parse(text: &str) -> Option<Json> {
+    let mut reader = Reader { text: text.as_bytes(), at: 0 };
+    let value = reader.value(0)?;
+    reader.space();
+    if reader.at == reader.text.len() { Some(value) } else { None }
+}
+
+impl<'a> Reader<'a> {
+    fn peek(&self) -> Option<u8> {
+        self.text.get(self.at).copied()
+    }
+
+    fn take(&mut self, byte: u8) -> Option<()> {
+        if self.peek() == Some(byte) {
+            self.at += 1;
+            Some(())
+        } else {
+            None
+        }
+    }
+
+    fn space(&mut self) {
+        while let Some(byte) = self.peek() {
+            if byte == b' ' || byte == b'\n' || byte == b'\r' || byte == b'\t' {
+                self.at += 1;
+            } else {
+                break;
+            }
+        }
+    }
+
+    fn word(&mut self, word: &str, value: Json) -> Option<Json> {
+        for byte in word.bytes() {
+            self.take(byte)?;
+        }
+        Some(value)
+    }
+
+    fn value(&mut self, depth: usize) -> Option<Json> {
+        if depth > DEEPEST {
+            return None;
+        }
+        self.space();
+        match self.peek()? {
+            b'n' => self.word("null", Json::Null),
+            b't' => self.word("true", Json::Bool(true)),
+            b'f' => self.word("false", Json::Bool(false)),
+            b'"' => Some(Json::Str(self.string()?)),
+            b'[' => self.array(depth),
+            b'{' => self.object(depth),
+            _ => self.number(),
+        }
+    }
+
+    fn array(&mut self, depth: usize) -> Option<Json> {
+        self.take(b'[')?;
+        let mut items: Vec<Json> = Vec::new();
+        self.space();
+        if self.take(b']').is_some() {
+            return Some(Json::Arr(items));
+        }
+        loop {
+            items.push(self.value(depth + 1)?);
+            self.space();
+            if self.take(b']').is_some() {
+                return Some(Json::Arr(items));
+            }
+            self.take(b',')?;
+        }
+    }
+
+    fn object(&mut self, depth: usize) -> Option<Json> {
+        self.take(b'{')?;
+        let mut fields: Vec<(String, Json)> = Vec::new();
+        self.space();
+        if self.take(b'}').is_some() {
+            return Some(Json::Obj(fields));
+        }
+        loop {
+            self.space();
+            let key = self.string()?;
+            self.space();
+            self.take(b':')?;
+            let value = self.value(depth + 1)?;
+            put(&mut fields, &key, value);
+            self.space();
+            if self.take(b'}').is_some() {
+                return Some(Json::Obj(fields));
+            }
+            self.take(b',')?;
+        }
+    }
+
+    fn digits(&mut self) -> Option<()> {
+        let start = self.at;
+        while let Some(byte) = self.peek() {
+            if !byte.is_ascii_digit() {
+                break;
+            }
+            self.at += 1;
+        }
+        if self.at > start { Some(()) } else { None }
+    }
+
+    fn number(&mut self) -> Option<Json> {
+        let start = self.at;
+        let _ = self.take(b'-');
+        if self.take(b'0').is_none() {
+            self.digits()?;
+        }
+        if self.take(b'.').is_some() {
+            self.digits()?;
+        }
+        if self.take(b'e').is_some() || self.take(b'E').is_some() {
+            if self.take(b'+').is_none() {
+                let _ = self.take(b'-');
+            }
+            self.digits()?;
+        }
+        let bytes = self.text.get(start..self.at)?;
+        Some(Json::Num(String::from(std::str::from_utf8(bytes).ok()?)))
+    }
+
+    fn four(&mut self) -> Option<u32> {
+        let mut value = 0u32;
+        for _ in 0..4 {
+            value = value * 16 + (self.peek()? as char).to_digit(16)?;
+            self.at += 1;
+        }
+        Some(value)
+    }
+
+    fn string(&mut self) -> Option<String> {
+        self.take(b'"')?;
+        let mut out: Vec<u8> = Vec::new();
+        loop {
+            let byte = self.peek()?;
+            self.at += 1;
+            if byte == b'"' {
+                return String::from_utf8(out).ok();
+            }
+            if byte < 32 {
+                return None;
+            }
+            if byte != b'\\' {
+                out.push(byte);
+                continue;
+            }
+            let escape = self.peek()?;
+            self.at += 1;
+            match escape {
+                b'"' | b'\\' | b'/' => out.push(escape),
+                b'b' => out.push(8),
+                b'f' => out.push(12),
+                b'n' => out.push(10),
+                b'r' => out.push(13),
+                b't' => out.push(9),
+                b'u' => {
+                    let mut code = self.four()?;
+                    if code >= 0xd800 && code < 0xdc00 {
+                        self.take(b'\\')?;
+                        self.take(b'u')?;
+                        let low = self.four()?;
+                        if low < 0xdc00 || low > 0xdfff {
+                            return None;
+                        }
+                        code = 0x10000 + ((code - 0xd800) << 10) + (low - 0xdc00);
+                    }
+                    let mut buffer = [0u8; 4];
+                    let text = char::from_u32(code)?.encode_utf8(&mut buffer);
+                    out.extend_from_slice(text.as_bytes());
+                }
+                _ => return None,
+            }
+        }
+    }
+}
+
+fn put(fields: &mut Vec<(String, Json)>, key: &str, value: Json) {
+    for field in fields.iter_mut() {
+        if field.0 == key {
+            field.1 = value;
+            return;
+        }
+    }
+    fields.push((String::from(key), value));
+}
+
+pub fn text(value: &str) -> Json {
+    Json::Str(String::from(value))
+}
+
+pub fn number(value: u64) -> Json {
+    Json::Num(format!("{}", value))
+}
+
+pub fn quote(text: &str) -> String {
+    let mut out = String::from("\"");
+    for c in text.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            '\u{8}' => out.push_str("\\b"),
+            '\u{c}' => out.push_str("\\f"),
+            _ => {
+                if (c as u32) < 32 {
+                    out.push_str(&format!("\\u{:04x}", c as u32));
+                } else {
+                    out.push(c);
+                }
+            }
+        }
+    }
+    out.push('"');
+    out
+}
+
+impl Json {
+    pub fn object() -> Json {
+        Json::Obj(Vec::new())
+    }
+
+    pub fn with(mut self, key: &str, value: Json) -> Json {
+        self.set(key, value);
+        self
+    }
+
+    pub fn set(&mut self, key: &str, value: Json) {
+        if let Json::Obj(fields) = self {
+            put(fields, key, value);
+        }
+    }
+
+    pub fn get(&self, key: &str) -> Option<&Json> {
+        if let Json::Obj(fields) = self {
+            for field in fields.iter() {
+                if field.0 == key {
+                    return Some(&field.1);
+                }
+            }
+        }
+        None
+    }
+
+    pub fn as_str(&self) -> Option<&str> {
+        match self {
+            Json::Str(text) => Some(text.as_str()),
+            _ => None,
+        }
+    }
+
+    pub fn as_u64(&self) -> Option<u64> {
+        match self {
+            Json::Num(text) => text.parse::<u64>().ok(),
+            _ => None,
+        }
+    }
+
+    pub fn items(&self) -> &[Json] {
+        match self {
+            Json::Arr(items) => items.as_slice(),
+            _ => &[],
+        }
+    }
+
+    /// The text at `key`, or nothing.
+    pub fn text_at(&self, key: &str) -> String {
+        String::from(self.get(key).and_then(|v: &Json| v.as_str()).unwrap_or(""))
+    }
+
+    pub fn number_at(&self, key: &str) -> u64 {
+        self.get(key).and_then(|v: &Json| v.as_u64()).unwrap_or(0)
+    }
+
+    pub fn compact(&self) -> String {
+        let mut out = String::new();
+        self.write(&mut out, None);
+        out
+    }
+
+    pub fn pretty(&self) -> String {
+        let mut out = String::new();
+        self.write(&mut out, Some(0));
+        out.push('\n');
+        out
+    }
+
+    fn write(&self, out: &mut String, indent: Option<usize>) {
+        match self {
+            Json::Null => out.push_str("null"),
+            Json::Bool(true) => out.push_str("true"),
+            Json::Bool(false) => out.push_str("false"),
+            Json::Num(text) => out.push_str(text),
+            Json::Str(text) => out.push_str(&quote(text)),
+            Json::Arr(items) => {
+                out.push('[');
+                let inner = indent.map(|n: usize| n + 1);
+                for (i, item) in items.iter().enumerate() {
+                    if i > 0 {
+                        out.push(',');
+                    }
+                    line(out, inner);
+                    item.write(out, inner);
+                }
+                if !items.is_empty() {
+                    line(out, indent);
+                }
+                out.push(']');
+            }
+            Json::Obj(fields) => {
+                out.push('{');
+                let inner = indent.map(|n: usize| n + 1);
+                for (i, field) in fields.iter().enumerate() {
+                    if i > 0 {
+                        out.push(',');
+                    }
+                    line(out, inner);
+                    out.push_str(&quote(&field.0));
+                    out.push_str(if indent.is_some() { ": " } else { ":" });
+                    field.1.write(out, inner);
+                }
+                if !fields.is_empty() {
+                    line(out, indent);
+                }
+                out.push('}');
+            }
+        }
+    }
+}
+
+fn line(out: &mut String, indent: Option<usize>) {
+    if let Some(depth) = indent {
+        out.push('\n');
+        for _ in 0..depth {
+            out.push_str("  ");
+        }
+    }
+}
+
+#[test]
+fn keeps_numbers_and_order() {
+    let text = "{\"b\":1.0,\"a\":[9007199254740993,-0.5e+3,null,true],\"c\":\"\\u00e9\\ud83d\\ude00\\n\"}";
+    let value = parse(text).unwrap();
+    assert!(value.compact() == "{\"b\":1.0,\"a\":[9007199254740993,-0.5e+3,null,true],\"c\":\"é😀\\n\"}");
+}
+
+#[test]
+fn the_last_of_two_equal_keys_wins() {
+    assert!(parse("{\"a\":1,\"a\":2}").unwrap().number_at("a") == 2);
+}
+
+#[test]
+fn refuses_what_is_not_json() {
+    for text in ["", "{", "[1,]", "01", "1.", "nul", "\"\\ud800\"", "\"a", "1 2", "{\"a\"}", "+1"] {
+        assert!(parse(text).is_none());
+    }
+    let mut deep = String::new();
+    for _ in 0..5000 {
+        deep.push('[');
+    }
+    assert!(parse(&deep).is_none());
+}

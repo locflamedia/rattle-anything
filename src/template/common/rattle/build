@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Compiles the port into out/port. Proves nothing: rattle/prove does that.
+#
+#   TOOLCHAIN=DIR rattle/build [folder with rules/ and port/]
+#
+# After scripts/build of omnet-systems/rattle-http (MIT).
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+project=$(cd "${1:-$here}" && pwd)
+toolchain=$(cd "${TOOLCHAIN:?set TOOLCHAIN to the folder that rattle/toolchain filled}" && pwd)
+root=$toolchain/source/rattle
+out=$project/out
+mkdir -p "$out"
+
+# The library crates that this port uses. In the repository of Rattle Anything itself they come from the templates.
+crates=() uses=core,std,rules
+if grep -q 'bridge' "$project/port/src/main.rt"; then
+  bridge=$project/bridge
+  if [ ! -d "$bridge" ]; then
+    bridge=$out/bridge
+    mkdir -p "$bridge"
+    cp "$here/../../function/rattle/bridge/lib.rt" "$here/../../../json.rt" "$bridge"
+  fi
+  crates+=("bridge=$bridge/lib.rt,core,std") uses+=,bridge
+fi
+if grep -q 'rattle_http' "$project/port/src/main.rt"; then
+  http=$project/vendor/rattle_http
+  [ -d "$http" ] || http=$here/../../server/rattle/vendor/rattle_http
+  crates+=("rattle_http=$http/lib.rt,core,std") uses+=,rattle_http
+fi
+
+library() { echo "$1=library/$1/src/lib.rt"; }
+log=$out/build.log
+if ! (cd "$root" && build/rattle build --unproved -O3 --whole-program --crate-name port \
+    --library-crates core,os,access,heap,global,alloc,std --output "$out/port" \
+    "$(library core)" "$(library os),core" "$(library access),core,os" "$(library global),core" \
+    "$(library alloc),core,global" "$(library heap),core,access,os" \
+    "$(library std),core,access,alloc,global,heap,os" \
+    "${crates[@]}" "rules=$project/rules/src/lib.rt,core" "port=$project/port/src/main.rt,$uses") > "$log" 2>&1; then
+  cat "$log" >&2
+  exit 1
+fi
+grep -v '^note: this build checks no proof' "$log" || true
+ls -l "$out/port"

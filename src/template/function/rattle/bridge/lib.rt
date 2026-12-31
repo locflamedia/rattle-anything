@@ -1,0 +1,50 @@
+#![dialect(Rust)]
+#![targets("x86_64-linux")]
+
+//! Reads calls from standard input and writes one answer for each.
+
+pub mod json;
+
+use json::Json;
+use std::io::Write;
+
+pub enum Fault {
+    /// What the original throws, as `Type: message`.
+    Error(String),
+    /// Not ported yet.
+    Todo,
+}
+
+pub fn todo<T>() -> Result<T, Fault> {
+    Err(Fault::Todo)
+}
+
+pub fn error<T>(text: &str) -> Result<T, Fault> {
+    Err(Fault::Error(String::from(text)))
+}
+
+pub fn serve(call: fn(&str, &[Json]) -> Result<Json, Fault>) {
+    for line in std::io::stdin().lines() {
+        let line = match line {
+            Ok(line) => line,
+            Err(_) => return,
+        };
+        let answer = match json::parse(&line) {
+            Some(case) => {
+                let arguments = case.get("args").map(|a: &Json| Vec::from(a.items())).unwrap_or_default();
+                match call(&case.text_at("fn"), &arguments) {
+                    Ok(value) => Json::object().with("ok", value),
+                    Err(Fault::Error(text)) => Json::object().with("error", json::text(&text)),
+                    Err(Fault::Todo) => Json::object().with("todo", Json::Bool(true)),
+                }
+            }
+            None => Json::object().with("error", json::text("the call is not JSON")),
+        };
+        let mut bytes = answer.compact().into_bytes();
+        bytes.push(b'\n');
+        let mut out = std::io::stdout();
+        if out.write_all(&bytes).and_then(|_| out.flush()).is_err() {
+            return;
+        }
+    }
+}

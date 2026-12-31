@@ -1,0 +1,137 @@
+//! The `.rattle-anything` folder of a project.
+
+use super::json::{self, Json};
+use super::sha256::sha256;
+
+pub enum Stop {
+    Usage(String),
+    Unreachable(String),
+}
+
+pub fn usage<T>(message: String) -> Result<T, Stop> {
+    Err(Stop::Usage(message))
+}
+
+pub struct Rule {
+    pub route: String,
+    pub path: String,
+    pub why: String,
+}
+
+pub struct Project {
+    pub root: String,
+    pub config: Json,
+    pub headers: Vec<String>,
+    pub routes: Vec<String>,
+    pub ignore: Vec<Rule>,
+}
+
+fn texts(value: Option<&Json>) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    if let Some(list) = value {
+        for item in list.items() {
+            out.push(String::from(item.as_str().unwrap_or("")));
+        }
+    }
+    out
+}
+
+impl Project {
+    pub fn open(root: &str) -> Result<Project, Stop> {
+        let mut config = Json::object()
+            .with("old", Json::Null)
+            .with("new", json::text("http://127.0.0.1:4260"))
+            .with("headers", Json::Arr(vec![json::text("content-type")]))
+            .with("routes", Json::Arr(Vec::new()))
+            .with("ignore", Json::Arr(Vec::new()));
+        let path = format!("{}/.rattle-anything/config.json", root);
+        if let Ok(text) = std::fs::read_to_string(path.as_str()) {
+            match json::parse(&text) {
+                Some(Json::Obj(fields)) => {
+                    for field in fields {
+                        config.set(&field.0, field.1);
+                    }
+                }
+                _ => return usage(format!("{} is not a JSON object", path)),
+            }
+        }
+        let mut ignore: Vec<Rule> = Vec::new();
+        if let Some(rules) = config.get("ignore") {
+            for rule in rules.items() {
+                let read = Rule { route: rule.text_at("route"), path: rule.text_at("path"), why: rule.text_at("why") };
+                if read.route.is_empty() || read.path.is_empty() || read.why.is_empty() {
+                    return usage(format!("ignore rule needs route, path and why: {}", rule.compact()));
+                }
+                ignore.push(read);
+            }
+        }
+        let headers = texts(config.get("headers"));
+        let routes = texts(config.get("routes"));
+        Ok(Project { root: String::from(root), config, headers, routes, ignore })
+    }
+
+    pub fn path(&self, name: &str) -> String {
+        format!("{}/.rattle-anything/{}", self.root, name)
+    }
+
+    pub fn read(&self, name: &str) -> Option<Json> {
+        json::parse(&std::fs::read_to_string(self.path(name).as_str()).ok()?)
+    }
+
+    pub fn make_folder(&self) -> Result<(), Stop> {
+        let folder = format!("{}/.rattle-anything", self.root);
+        match std::fs::create_dir_all(folder.as_str()) {
+            Ok(()) => Ok(()),
+            Err(error) => usage(format!("cannot make {}: {}", folder, error)),
+        }
+    }
+
+    pub fn save(&self, name: &str, value: &Json) -> Result<(), Stop> {
+        self.make_folder()?;
+        write(&self.path(name), value.pretty().as_bytes())
+    }
+
+    pub fn old(&self, given: Option<&String>, message: &str) -> Result<String, Stop> {
+        if let Some(url) = given {
+            return Ok(url.clone());
+        }
+        match self.config.get("old").and_then(|v: &Json| v.as_str()) {
+            Some(url) => Ok(String::from(url)),
+            None => usage(String::from(message)),
+        }
+    }
+}
+
+pub fn write(path: &str, bytes: &[u8]) -> Result<(), Stop> {
+    match std::fs::write(path, bytes) {
+        Ok(()) => Ok(()),
+        Err(error) => usage(format!("cannot write {}: {}", path, error)),
+    }
+}
+
+fn walk(folder: &str, prefix: &str, files: &mut Vec<String>) -> std::io::Result<()> {
+    for entry in std::fs::read_dir(folder)? {
+        let entry = entry?;
+        let name = entry.file_name().to_string_lossy().into_owned();
+        let kind = entry.file_type()?;
+        if kind.is_dir() {
+            walk(&format!("{}/{}", folder, name), &format!("{}{}/", prefix, name), files)?;
+        } else if kind.is_file() {
+            files.push(format!("{}{}", prefix, name));
+        }
+    }
+    Ok(())
+}
+
+/// One SHA-256 over the paths and contents of a folder, as docs/contract.md says.
+pub fn hash_folder(folder: &str) -> Option<String> {
+    let mut files: Vec<String> = Vec::new();
+    walk(folder, "", &mut files).ok()?;
+    files.sort();
+    let mut all = String::new();
+    for name in files.iter() {
+        let bytes = std::fs::read(format!("{}/{}", folder, name).as_str()).ok()?;
+        all.push_str(&format!("{}\n{}\n", name, sha256(&bytes)));
+    }
+    Some(sha256(all.as_bytes()))
+}

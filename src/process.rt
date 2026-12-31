@@ -1,0 +1,242 @@
+//! Runs other programs. Rattle's own library can't start one, so this asks libc.
+
+use std::ffi::{c_char, c_int};
+use std::time::{Duration, Instant};
+
+unsafe extern "C" {
+    fn posix_spawnp(
+        pid: &mut c_int,
+        file: *const c_char,
+        actions: *const u64,
+        attributes: *const u64,
+        arguments: *const *const c_char,
+        environment: *const *const c_char,
+    ) -> c_int;
+    fn posix_spawn_file_actions_init(actions: *mut u64) -> c_int;
+    fn posix_spawn_file_actions_destroy(actions: *mut u64) -> c_int;
+    fn posix_spawn_file_actions_addopen(
+        actions: *mut u64,
+        descriptor: c_int,
+        path: *const c_char,
+        flags: c_int,
+        mode: u32,
+    ) -> c_int;
+    fn posix_spawn_file_actions_addchdir_np(actions: *mut u64, path: *const c_char) -> c_int;
+    fn posix_spawnattr_init(attributes: *mut u64) -> c_int;
+    fn posix_spawnattr_destroy(attributes: *mut u64) -> c_int;
+    fn posix_spawnattr_setflags(attributes: *mut u64, flags: i16) -> c_int;
+    fn posix_spawnattr_setpgroup(attributes: *mut u64, group: c_int) -> c_int;
+    fn posix_spawnattr_setsigdefault(attributes: *mut u64, signals: *const u64) -> c_int;
+    fn waitpid(pid: c_int, status: &mut c_int, options: c_int) -> c_int;
+    fn kill(pid: c_int, signal: c_int) -> c_int;
+}
+
+const NEW_GROUP: i16 = 2;
+const DEFAULT_SIGNALS: i16 = 4;
+const SIGPIPE: u64 = 1 << 12;
+const SIGKILL: c_int = 9;
+const NO_WAIT: c_int = 1;
+const READ: c_int = 0;
+const WRITE: c_int = 0o1101;
+
+/// A program, its arguments, and where it runs.
+pub struct Program<'a> {
+    pub words: &'a [String],
+    pub env: &'a [(String, String)],
+    pub folder: &'a str,
+}
+
+pub struct Ended {
+    /// The exit code, or 128 and the signal that ended it.
+    pub code: i32,
+    pub stdout: Vec<u8>,
+    pub stderr: Vec<u8>,
+    pub timed_out: bool,
+}
+
+/// A program that goes on until it is dropped.
+pub struct Running {
+    pid: c_int,
+}
+
+fn c_text(text: &str) -> Result<Vec<u8>, String> {
+    if text.bytes().any(|b| b == 0) {
+        return Err(String::from("an argument has a zero byte"));
+    }
+    let mut out = Vec::from(text.as_bytes());
+    out.push(0);
+    Ok(out)
+}
+
+fn pointers(texts: &[Vec<u8>]) -> Vec<*const c_char> {
+    let mut out: Vec<*const c_char> = Vec::new();
+    for text in texts.iter() {
+        out.push(text.as_ptr() as *const c_char);
+    }
+    out.push(0 as *const c_char);
+    out
+}
+
+fn start(program: &Program, input: &str, output: &str, errors: &str) -> Result<Running, String> {
+    let name = match program.words.first() {
+        Some(name) => name,
+        None => return Err(String::from("there is no program to run")),
+    };
+    let mut words: Vec<Vec<u8>> = Vec::new();
+    for word in program.words.iter() {
+        words.push(c_text(word)?);
+    }
+    let mut settings: Vec<Vec<u8>> = Vec::new();
+    for (key, value) in std::env::vars() {
+        if !program.env.iter().any(|e: &(String, String)| e.0 == key) {
+            settings.push(c_text(&format!("{}={}", key, value))?);
+        }
+    }
+    for entry in program.env.iter() {
+        settings.push(c_text(&format!("{}={}", entry.0, entry.1))?);
+    }
+    let paths = [c_text(input)?, c_text(output)?, c_text(errors)?];
+    let folder = c_text(program.folder)?;
+    let arguments = pointers(&words);
+    let environment = pointers(&settings);
+
+    // Both structs are smaller than this in glibc (80 and 336 bytes) and in musl.
+    let mut actions = [0u64; 64];
+    let mut attributes = [0u64; 64];
+    let mut signals = [0u64; 16];
+    signals[0] = SIGPIPE;
+    let mut pid: c_int = 0;
+    let failed = unsafe {
+        let a = actions.as_mut_ptr();
+        let b = attributes.as_mut_ptr();
+        let _ = posix_spawn_file_actions_init(a);
+        let _ = posix_spawnattr_init(b);
+        let mut failed = posix_spawn_file_actions_addopen(a, 0, paths[0].as_ptr() as *const c_char, READ, 0);
+        failed |= posix_spawn_file_actions_addopen(a, 1, paths[1].as_ptr() as *const c_char, WRITE, 0o600);
+        failed |= posix_spawn_file_actions_addopen(a, 2, paths[2].as_ptr() as *const c_char, WRITE, 0o600);
+        failed |= posix_spawn_file_actions_addchdir_np(a, folder.as_ptr() as *const c_char);
+        failed |= posix_spawnattr_setflags(b, NEW_GROUP | DEFAULT_SIGNALS);
+        failed |= posix_spawnattr_setpgroup(b, 0);
+        failed |= posix_spawnattr_setsigdefault(b, signals.as_ptr());
+        if failed == 0 {
+            failed = posix_spawnp(
+                &mut pid,
+                words[0].as_ptr() as *const c_char,
+                a as *const u64,
+                b as *const u64,
+                arguments.as_ptr(),
+                environment.as_ptr(),
+            );
+        }
+        let _ = posix_spawn_file_actions_destroy(a);
+        let _ = posix_spawnattr_destroy(b);
+        failed
+    };
+    if failed != 0 {
+        return Err(format!("cannot start {}: {}", name, std::io::Error::from_raw_os_error(failed)));
+    }
+    Ok(Running { pid })
+}
+
+impl Running {
+    /// The exit code, or `None` while it runs.
+    pub fn ended(&mut self) -> Option<i32> {
+        let mut status: c_int = 0;
+        if self.pid == 0 || unsafe { waitpid(self.pid, &mut status, NO_WAIT) } != self.pid {
+            return None;
+        }
+        let signal = status & 127;
+        Some(if signal == 0 { (status >> 8) & 255 } else { 128 + signal })
+    }
+
+    fn stop(&mut self) {
+        if self.pid != 0 {
+            let mut status: c_int = 0;
+            unsafe {
+                let _ = kill(-self.pid, SIGKILL);
+                let _ = waitpid(self.pid, &mut status, 0);
+            }
+            self.pid = 0;
+        }
+    }
+}
+
+impl Drop for Running {
+    fn drop(&mut self) {
+        self.stop();
+    }
+}
+
+/// Starts a server. Its output goes to a file.
+pub fn background(program: &Program, log: &str) -> Result<Running, String> {
+    start(program, "/dev/null", log, &format!("{}.err", log))
+}
+
+/// Runs a program to its end. `scratch` is a folder for its input and output.
+pub fn run(program: &Program, stdin: &[u8], seconds: u64, scratch: &str) -> Result<Ended, String> {
+    let paths = [format!("{}/in", scratch), format!("{}/out", scratch), format!("{}/err", scratch)];
+    if let Err(error) = std::fs::write(paths[0].as_str(), stdin) {
+        return Err(format!("cannot write {}: {}", paths[0], error));
+    }
+    let mut running = start(program, &paths[0], &paths[1], &paths[2])?;
+    let began = Instant::now();
+    let mut pause = 200u64;
+    let mut timed_out = false;
+    let code = loop {
+        if let Some(code) = running.ended() {
+            break code;
+        }
+        if began.elapsed() > Duration::from_secs(seconds) {
+            timed_out = true;
+            break 124;
+        }
+        std::thread::sleep(Duration::from_micros(pause));
+        if pause < 5000 {
+            pause *= 2;
+        }
+    };
+    running.stop();
+    let read = |path: &String| std::fs::read(path.as_str()).unwrap_or_default();
+    Ok(Ended { code, stdout: read(&paths[1]), stderr: read(&paths[2]), timed_out })
+}
+
+#[cfg(test)]
+fn try_shell(script: &str, stdin: &[u8], seconds: u64, name: &str) -> Ended {
+    let scratch = format!("/tmp/rattle-anything-test-{}", name);
+    std::fs::create_dir_all(scratch.as_str()).unwrap();
+    let words = [String::from("sh"), String::from("-c"), String::from(script), String::from("sh"), String::from("a b")];
+    let env = [(String::from("GREETING"), String::from("hi there"))];
+    let program = Program { words: &words, env: &env, folder: "/usr" };
+    run(&program, stdin, seconds, &scratch).unwrap()
+}
+
+#[test]
+fn passes_everything_in_and_out() {
+    let ended = try_shell("cat; pwd; echo \"$GREETING|$1\"; echo oops >&2; exit 3", b"in\xff\n", 10, "all");
+    assert!(ended.code == 3 && !ended.timed_out);
+    assert!(ended.stdout == b"in\xff\n/usr\nhi there|a b\n");
+    assert!(ended.stderr == b"oops\n");
+}
+
+#[test]
+fn tells_a_signal_from_an_exit() {
+    assert!(try_shell("kill -9 $$", b"", 10, "signal").code == 137);
+    let slow = try_shell("sleep 30 & sleep 30", b"", 1, "slow");
+    assert!(slow.timed_out && slow.code == 124);
+}
+
+#[test]
+fn a_closed_pipe_ends_the_writer() {
+    assert!(try_shell("yes | head -1", b"", 10, "pipe").stdout == b"y\n");
+}
+
+#[test]
+fn says_what_is_missing() {
+    let words = [String::from("no-such-program-here")];
+    std::fs::create_dir_all("/tmp/rattle-anything-test-none").unwrap();
+    let program = Program { words: &words, env: &[], folder: "/" };
+    match run(&program, b"", 5, "/tmp/rattle-anything-test-none") {
+        Ok(_) => assert!(false),
+        Err(why) => assert!(why.starts_with("cannot start no-such-program-here: ")),
+    }
+}

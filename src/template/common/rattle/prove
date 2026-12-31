@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Proves the `rules` crate and, only if Rattle accepted it, writes proofs.json.
+#
+#   TOOLCHAIN=DIR rattle/prove [rules folder] [proofs.json]
+#
+# TOOLCHAIN is the folder that rattle/toolchain filled. CACHE keeps Rattle's own library between runs.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+rules=$(cd "${1:-$here/rules}" && pwd)
+out=$(realpath -m "${2:-$here/../.rattle-anything/proofs.json}")
+toolchain=$(cd "${TOOLCHAIN:?set TOOLCHAIN to the folder that rattle/toolchain filled}" && pwd)
+bazel=$toolchain/bazel
+flags=(--disk_cache="${CACHE:-$toolchain/cache}" --color=no --curses=no --noshow_progress)
+
+work=$here/out/prove
+rm -rf "$work" && mkdir -p "$work"
+cp -R "$rules/." "$work/"
+echo 9.3.1 > "$work/.bazelversion"
+cat > "$work/MODULE.bazel" <<EOF
+bazel_dep(name = "rattle")
+local_path_override(module_name = "rattle", path = "$toolchain/source/rattle")
+EOF
+
+rm -f "$out"
+cd "$work"
+"$bazel" build "${flags[@]}" //:rules
+# A build with proofs switched off passes too, but has no theorem in it.
+"$bazel" aquery "${flags[@]}" --output=summary "mnemonic('RattleTheorem', //:rules)" | tee theorem.txt
+grep -q 'RattleTheorem: 1' theorem.txt || { echo "the build has no theorem in it" >&2; exit 1; }
+
+mkdir -p "$(dirname "$out")"
+"${RATTLE_ANYTHING:-rattle-anything}" proofs "$rules" > "$out"
+cat "$out"

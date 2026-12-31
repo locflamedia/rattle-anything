@@ -1,0 +1,56 @@
+{
+  "tapeSha256": "3de133b8cc4c67436c1aa496587262d09d2b7170bfc5456e547bbba636c8d87d",
+  "at": "2026-12-31T08:04:54.104Z",
+  "to": "http://127.0.0.1:4260",
+  "routes": [
+    {
+      "route": "GET /health",
+      "recorded": 1,
+      "matched": 1,
+      "ignored": 0,
+      "state": "matches"
+    },
+    {
+      "route": "GET /price/:n",
+      "recorded": 16,
+      "matched": 16,
+      "ignored": 0,
+      "state": "matches"
+    },
+    {
+      "route": "(not found)",
+      "recorded": 7,
+      "matched": 7,
+      "ignored": 0,
+      "state": "matches"
+    },
+    {
+      "route": "POST /discount",
+      "recorded": 27,
+      "matched": 27,
+      "ignored": 0,
+      "state": "matches"
+    },
+    {
+      "route": "GET /shipping",
+      "recorded": 15,
+      "matched": 15,
+      "ignored": 0,
+      "state": "matches"
+    },
+    {
+      "route": "GET /slug",
+      "recorded": 18,
+      "matched": 18,
+      "ignored": 0,
+      "state": "matches"
+    },
+    {
+      "route": "GET /now",
+      "recorded": 2,
+      "matched": 2,
+      "ignored": 2,
+      "state": "matches"
+    }
+  ]
+}

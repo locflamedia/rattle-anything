@@ -1,0 +1,156 @@
+#![dialect(Rust)]
+
+use rattle_http::{App, Config, Engine, Request, Response, json};
+
+fn number(text: &[u8]) -> Option<u64> {
+    if text.is_empty() || text.len() > 9 {
+        return None;
+    }
+    let mut value = 0u64;
+    for &byte in text {
+        if !byte.is_ascii_digit() {
+            return None;
+        }
+        value = value * 10 + (byte - b'0') as u64;
+    }
+    Some(value)
+}
+
+fn hex(byte: Option<&u8>) -> Option<u8> {
+    byte.and_then(|b| (*b as char).to_digit(16)).map(|digit| digit as u8)
+}
+
+/// Decodes as PHP does: the bytes needn't be UTF-8, and a stray `%` stays.
+fn decode(text: &str) -> Vec<u8> {
+    let bytes = text.as_bytes();
+    let mut out: Vec<u8> = Vec::new();
+    let mut i = 0usize;
+    while let Some(&byte) = bytes.get(i) {
+        if byte == b'%' {
+            if let (Some(high), Some(low)) = (hex(bytes.get(i + 1)), hex(bytes.get(i + 2))) {
+                out.push(high * 16 + low);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(if byte == b'+' { b' ' } else { byte });
+        i += 1;
+    }
+    out
+}
+
+/// The last value of that name, as in PHP.
+fn query(request: &Request, name: &str) -> Option<Vec<u8>> {
+    let mut found = None;
+    for pair in request.query.split('&') {
+        let (key, value) = pair.split_once('=').unwrap_or((pair, ""));
+        if key == name {
+            found = Some(decode(value));
+        }
+    }
+    found
+}
+
+fn refuse(status: u16, why: &str) -> Response {
+    Response::json(status, &json::object().with("error", why))
+}
+
+fn price(request: &Request) -> Response {
+    let cents = match request.param("n").and_then(|n| number(n.as_bytes())) {
+        Some(cents) => cents,
+        None => return refuse(404, "not found"),
+    };
+    let qty = match query(request, "qty") {
+        Some(text) => number(&text),
+        None => Some(1),
+    };
+    match qty.and_then(|qty| rules::price(cents, qty).map(|total| (qty, total))) {
+        Some((qty, total)) => {
+            Response::json(200, &json::object().with("cents", cents).with("qty", qty).with("total", total))
+        }
+        None => refuse(400, "bad qty"),
+    }
+}
+
+/// The last value of that name, as in PHP.
+fn whole(body: &json::Value, name: &str) -> Option<u64> {
+    let mut found = None;
+    for (key, value) in body.as_object()? {
+        if key == name {
+            found = value.as_i64().and_then(|n| u64::try_from(n).ok());
+        }
+    }
+    found
+}
+
+fn discount(request: &Request) -> Response {
+    let body = match request.body_text().and_then(|text| json::parse(text).ok()) {
+        Some(body) => body,
+        None => return refuse(400, "bad discount"),
+    };
+    let asked = match (whole(&body, "total"), whole(&body, "percent")) {
+        (Some(total), Some(percent)) => rules::discount(total, percent),
+        _ => None,
+    };
+    match asked {
+        Some((off, pay)) => Response::json(200, &json::object().with("off", off).with("pay", pay)),
+        None => refuse(400, "bad discount"),
+    }
+}
+
+fn shipping(request: &Request) -> Response {
+    match query(request, "grams").and_then(|text| number(&text)) {
+        Some(grams) => {
+            Response::json(200, &json::object().with("grams", grams).with("fee", rules::shipping(grams)))
+        }
+        None => refuse(400, "bad grams"),
+    }
+}
+
+fn slug(request: &Request) -> Response {
+    let text = query(request, "text").unwrap_or_default();
+    let mut out = String::new();
+    let mut gap = false;
+    for &byte in &text {
+        if byte.is_ascii_alphanumeric() {
+            if gap && !out.is_empty() {
+                out.push('-');
+            }
+            gap = false;
+            out.push(byte.to_ascii_lowercase() as char);
+        } else {
+            gap = true;
+        }
+    }
+    Response::json(200, &json::object().with("slug", out.as_str()))
+}
+
+fn now(_request: &Request) -> Response {
+    let seconds = match std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) {
+        Ok(elapsed) => elapsed.as_secs(),
+        Err(_) => 0,
+    };
+    Response::json(200, &json::object().with("now", seconds).with("zone", "UTC"))
+}
+
+fn main() {
+    let mut app = App::new();
+    app.get("/health", |_request: &Request| Response::json(200, &json::object().with("ok", true)));
+    app.get("/price/:n", price);
+    app.post("/discount", discount);
+    app.get("/shipping", shipping);
+    app.get("/slug", slug);
+    app.get("/now", now);
+    app.not_found(|_request: &Request| refuse(404, "not found"));
+    app.after(|_request: &Request, response: &mut Response| {
+        if response.status == 405 {
+            *response = refuse(404, "not found");
+        }
+    });
+    let port = std::env::var("PORT").ok().and_then(|p| p.parse::<u16>().ok()).unwrap_or(4260);
+    let config = Config::default().port(port).engine(Engine::Threads).access_log(false);
+    if let Err(error) = app.serve(config) {
+        eprintln!("cannot serve: {}", error);
+        std::process::exit(1);
+    }
+}

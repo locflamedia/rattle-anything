@@ -1,0 +1,142 @@
+# Contract between the parts
+
+This file fixes what the tool, the Rattle side, the examples and the brand agree on. Change it first, then the code.
+
+## What the tool is
+
+Rattle Anything checks a [Rattle](https://github.com/anthropics/rattle) port against the program it replaces. The original can
+be **a function, a command or a server**, in any language. The tool records what the original does, runs the same cases
+through the port, tries inputs that nobody recorded, and says which parts match and which also have a proved contract.
+A person or a coding agent writes the port: the tool translates nothing. It is written in Rattle. Unofficial, not affiliated
+with Anthropic.
+
+Three claims are never mixed up: the port **answers the same** on the cases that ran, a **contract is proved** for every
+input, and everything else is **not shown**.
+
+## A project
+
+One folder holds one port. Its parts are called **units**:
+
+| Kind | A unit is | A case is | An answer is |
+|---|---|---|---|
+| `function` | a function, as `isleap` | its arguments | the value, or the error, and what it printed |
+| `command` | the program with the flags it got, as `wc -l` | arguments, standard input, environment | exit code, standard output, standard error |
+| `server` | a method and a path, as `GET /price/:n` | an HTTP request | status, chosen headers, body |
+
+```
+.rattle-anything/config.json    what to run
+.rattle-anything/tape.jsonl     the recorded cases and answers
+.rattle-anything/evidence.json  the last check
+.rattle-anything/proofs.json    the contracts that Rattle accepted
+.rattle-anything/driver.*       for a function: calls the original
+.rattle-anything/run/           scratch, not committed
+rattle/port/src/main.rt         the port
+rattle/rules/                   the part with contracts: src/lib.rt, specs/, proofs/, BUILD.bazel
+rattle/bridge/                  for a function: reads the calls, writes the answers
+rattle/vendor/rattle_http/      for a server
+rattle/{toolchain,build,prove}  scripts
+.github/workflows/rattle.yml    does all of it on GitHub
+```
+
+## Commands
+
+One binary, `rattle-anything`, for x86-64 Linux. Programs are started by libc's `posix_spawnp`, never through a shell.
+Exit codes: 0 pass, 1 a check failed, 2 usage error, 3 a program or a server can't be reached.
+
+| Command | Does |
+|---|---|
+| `init function FILE` | Writes the config, a driver for the language of FILE (`.py`, `.js`, `.mjs`, `.ts`, `.php`, `.rb`) and the Rattle project, with a stub for each function that the driver finds. `init function --python-module calendar` takes an installed module. |
+| `init command -- PROGRAM ARGS..` | The same for a command. |
+| `init server --url URL [-- PROGRAM ARGS..]` | The same for a server. Without a program, it has to be running already. |
+| `record [--cases FILE] [--count 100] [--port 4100]` | Runs the original and writes the tape. Functions get generated arguments as well as those in FILE. A server without `--cases` is recorded through a proxy on `--port`. |
+| `settle [--write]` | Runs the tape on the original again. What differs is printed as `ignore` rules, and `--write` adds them. |
+| `check [--only UNIT]` | Runs the tape on the port, prints each difference, writes `evidence.json`. |
+| `try [--count 200] [--seed N]` | Functions and commands: runs new cases on the original and on the port. A case that differs is added to the tape, so the next `check` has it. |
+| `status [--svg FILE]` | One line for each unit, and the figure. |
+| `front [--port 4200]` | Servers: units that are `matches` or `proved` go to the port, the rest to the original. |
+| `proofs FOLDER` | Lists the contracts of a crate. `rattle/prove` runs it after Rattle accepted that crate. |
+
+`-C DIR` picks the project folder. `init` never overwrites a file.
+
+## config.json
+
+```json
+{
+  "name": "calendar",
+  "kind": "function",
+  "original": {"run": ["python3", ".rattle-anything/driver.py", "calendar"]},
+  "port": {"run": ["rattle/out/port"]},
+  "functions": {"isleap": ["int"], "monthrange": ["int", "int"]},
+  "seconds": 10,
+  "ignore": [{"unit": "GET /now", "path": "$.now", "why": "clock"}]
+}
+```
+
+- Programs run in the project folder. `seconds` is the limit for one case, or for one batch of calls.
+- `functions`: the types that arguments are generated from. `bool`, `int`, `nat`, `float`, `str`, `any`, `list T`, `T?`.
+- A server has `"url"` beside `"run"` in `original` and `port`, and `"headers"` (compared, `content-type` by default) and
+  `"units"` (patterns such as `GET /tag/:name`).
+- A command has `"stderr": false` if its messages needn't match.
+- An `ignore` rule needs a `why`. `check` prints how many values each one hid, and fails on a rule that hid none.
+
+## The driver protocol
+
+Any program that follows this can stand for the original or the port of a function, so a language without a ready driver needs
+a few lines of its own.
+
+- It reads one case a line from standard input: `{"fn":"isleap","args":[2000]}`.
+- It writes one answer a line to standard output, in the same order, and nothing else there:
+  `{"ok":true}`, or `{"error":"ValueError: bad year"}`. What the function printed goes in `"printed"`, if anything.
+  `{"todo":true}` means not ported yet.
+- With the one extra argument `--describe` it writes `{"functions":{"isleap":["int"]}}` instead. Drivers only.
+- A float is written with a `.` or an exponent. `NaN` and the infinities are `{"$float":"nan"}`, `"inf"`, `"-inf"`. Bytes are
+  `{"$bytes":"base64"}`.
+- If it dies in the middle, the case it was on counts as `{"crash":134}`, and it is started again with the rest.
+
+A command that isn't ported exits with 70 and `not ported` on standard error. A server answers 501.
+
+## tape.jsonl
+
+One line for each case: `{"id":"0001","unit":"isleap","case":{..},"answer":{..}}`.
+
+- Function: `case` and `answer` as above.
+- Command: `{"args":["-l"],"stdin":BODY,"env":{}}` and `{"code":0,"stdout":BODY,"stderr":BODY}`.
+- Server: `{"method":"GET","path":"/price/5","headers":{},"body":BODY}` and `{"status":200,"headers":{},"body":BODY}`.
+
+`BODY` is `null`, `{"text":".."}` or `{"base64":".."}`. The line without `id`, `unit` and `answer` is what `--cases` reads, where
+`case` may also stand alone. In headers, `authorization`, `cookie`, `set-cookie` and `x-api-key` are `"[redacted]"` unless
+`--keep-secrets`.
+
+## Comparing
+
+JSON is compared as values: the order of keys doesn't matter, `1` and `1.0` differ, `1e3` and `1000.0` don't, and a missing key
+differs from `null`. Everything else is compared byte for byte. A crash or a timeout is never equal to anything.
+
+## States
+
+| State | Needs |
+|---|---|
+| `todo` | not ported, or no check yet |
+| `differs` | at least one case differs |
+| `matches` | every recorded case matches, and so did every new one that `try` ran |
+| `proved` | the same, and a function in `proofs.json` that names the unit |
+
+`evidence.json` has the SHA-256 of the tape, and `proofs.json` that of the `rules` folder. If either changed, the state falls back
+and the tool says why. The functions that decide this are in the crate `verdict`, with contracts of their own.
+
+## proofs.json
+
+Written only after Rattle accepted the crate **with proofs on**, never with `--unproved`:
+
+```json
+{"compiler":"3237c1496","source":"rattle/rules","sourceSha256":"..","functions":[{"name":"isleap","contract":"ensures ..","units":["isleap"]}]}
+```
+
+In `rules/src/lib.rt`, a line `// unit: NAME` above a function names the unit that it stands behind.
+
+`sourceSha256` is the SHA-256 over the files of the folder in the order of their paths: for each, the path, a newline, the
+SHA-256 of its content in hex and a newline.
+
+## Colours of a unit
+
+`proved` Mojave, `matches` Keratin, `differs` Alarm, `todo` a dashed outline. One segment of the rattle is one unit.

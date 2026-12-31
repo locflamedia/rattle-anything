@@ -1,0 +1,4 @@
+*.rt linguist-language=Rust
+src/template/server/rattle/vendor/** linguist-vendored
+examples/** linguist-documentation
+docs/** linguist-documentation

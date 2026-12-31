@@ -1,0 +1,103 @@
+//! Small helpers on text and bytes.
+
+pub fn plural(count: u64, word: &str) -> String {
+    if count == 1 { format!("1 {}", word) } else { format!("{} {}s", count, word) }
+}
+
+pub fn pad(text: &str, width: usize) -> String {
+    let mut out = String::from(text);
+    for _ in text.chars().count()..width {
+        out.push(' ');
+    }
+    out
+}
+
+pub fn cut(text: &str, longest: usize) -> String {
+    if text.chars().count() <= longest {
+        return String::from(text);
+    }
+    let mut out = String::new();
+    for c in text.chars().take(longest.saturating_sub(3)) {
+        out.push(c);
+    }
+    out.push_str("...");
+    out
+}
+
+pub fn hex(bytes: &[u8]) -> String {
+    let digits = b"0123456789abcdef";
+    let mut out = String::new();
+    for &byte in bytes {
+        out.push(digits[(byte >> 4) as usize] as char);
+        out.push(digits[(byte & 15) as usize] as char);
+    }
+    out
+}
+
+const BASE64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+pub fn to_base64(bytes: &[u8]) -> String {
+    let mut out = String::new();
+    for group in bytes.chunks(3) {
+        let a = group[0] as u32;
+        let b = group.get(1).copied().unwrap_or(0) as u32;
+        let c = group.get(2).copied().unwrap_or(0) as u32;
+        let all = (a << 16) | (b << 8) | c;
+        out.push(BASE64[(all >> 18) as usize] as char);
+        out.push(BASE64[((all >> 12) & 63) as usize] as char);
+        out.push(if group.len() > 1 { BASE64[((all >> 6) & 63) as usize] as char } else { '=' });
+        out.push(if group.len() > 2 { BASE64[(all & 63) as usize] as char } else { '=' });
+    }
+    out
+}
+
+pub fn from_base64(text: &str) -> Option<Vec<u8>> {
+    let mut out: Vec<u8> = Vec::new();
+    let mut held = 0u32;
+    let mut bits = 0u32;
+    for byte in text.bytes() {
+        if byte == b'=' {
+            break;
+        }
+        let digit = BASE64.iter().position(|b: &u8| *b == byte)? as u32;
+        held = ((held << 6) | digit) & 0xffff;
+        bits += 6;
+        if bits >= 8 {
+            bits -= 8;
+            out.push(((held >> bits) & 255) as u8);
+        }
+    }
+    Some(out)
+}
+
+/// Seconds since 1970 as `2026-12-31T08:04:54Z`.
+pub fn utc(seconds: u64) -> String {
+    let days = seconds / 86400;
+    let rest = seconds % 86400;
+    // Howard Hinnant's civil_from_days, for days after 1970.
+    let z = days + 719468;
+    let era = z / 146097;
+    let doe = z % 146097;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = yoe + era * 400 + if month <= 2 { 1 } else { 0 };
+    format!("{:04}-{:02}-{:02}T{:02}:{:02}:{:02}Z", year, month, day, rest / 3600, rest / 60 % 60, rest % 60)
+}
+
+#[test]
+fn base64_goes_both_ways() {
+    for bytes in [&b""[..], &b"f"[..], &b"fo"[..], &b"foo"[..], &[0u8, 255, 254, 10][..]] {
+        assert!(from_base64(&to_base64(bytes)).unwrap() == bytes);
+    }
+    assert!(to_base64(b"fo") == "Zm8=");
+}
+
+#[test]
+fn utc_knows_leap_years() {
+    assert!(utc(0) == "1970-01-01T00:00:00Z");
+    assert!(utc(1709210096) == "2024-02-29T12:34:56Z");
+    assert!(utc(1798704294) == "2026-12-31T08:04:54Z");
+}

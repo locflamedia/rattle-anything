@@ -1,0 +1,93 @@
+name: example
+on:
+  push:
+    paths: ["src/**", "verdict/**", "build", "examples/**", ".github/workflows/example.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: example-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  port:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      TOOLCHAIN: /tmp/toolchain
+      CACHE: /tmp/rattle-cache
+      RATTLE_ANYTHING: ${{ github.workspace }}/out/rattle-anything
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the pinned compiler
+        run: src/template/common/rattle/toolchain "$TOOLCHAIN"
+      - name: Restore Rattle's own library
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.CACHE }}
+          key: rattle-library-3237c1496-1
+      - name: Compile rattle-anything
+        run: ./build
+      - name: Prove the part of rattle-anything that decides
+        run: src/template/common/rattle/prove verdict /tmp/verdict.json
+      - name: Prove the rules
+        run: src/template/common/rattle/prove examples/shop-php/rattle/rules examples/shop-php/.rattle-anything/proofs.json
+      - name: Refuse three wrong versions
+        run: |
+          refuse() {
+            if src/template/common/rattle/prove /tmp/wrong /tmp/wrong.json > "/tmp/$1.log" 2>&1; then
+              echo "Rattle accepted $1, so its yes means nothing"; exit 1
+            fi
+            grep -m1 -E "$2" "/tmp/$1.log"
+          }
+          rules=examples/shop-php/rattle/rules
+          cp -R $rules /tmp/wrong
+          sed -i 's/Some((off, total - off))/Some((off, total))/' /tmp/wrong/src/lib.rt
+          refuse discount-too-high 'goal returns-clause-adds_up'
+          rm -rf /tmp/wrong && cp -R $rules /tmp/wrong
+          sed -i 's/^        3000$/        1000/' /tmp/wrong/src/lib.rt
+          sed -i 's/(leb grams 2000) 3000/(leb grams 2000) 1000/' /tmp/wrong/specs/Lib.antt
+          refuse heavier-is-cheaper 'fee-monotone'
+          rm -rf /tmp/wrong && cp -R verdict /tmp/wrong
+          sed -i 's/matched != recorded/matched + 1 < recorded/' /tmp/wrong/src/lib.rt
+          refuse one-mismatch-forgiven 'goal returns-clause-(matches|proved)_needs'
+      - name: Build the server
+        run: src/template/common/rattle/build examples/shop-php/rattle
+      - name: Record the PHP original
+        run: |
+          php -S 127.0.0.1:8000 examples/shop-php/index.php > /tmp/php.log 2>&1 &
+          sleep 1
+          shop="$RATTLE_ANYTHING -C examples/shop-php"
+          $shop record --from http://127.0.0.1:8000 --requests examples/shop-php/requests.jsonl
+          sleep 1
+          $shop settle --write
+      - name: Replay it against the Rattle port
+        run: |
+          examples/shop-php/rattle/out/port > /tmp/server.log 2>&1 &
+          sleep 1
+          $RATTLE_ANYTHING -C examples/shop-php replay --to http://127.0.0.1:4260
+      - name: Status
+        if: always()
+        run: |
+          $RATTLE_ANYTHING -C examples/shop-php status --svg examples/shop-php/rattle.svg
+      - name: Save Rattle's own library
+        if: always() && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.CACHE }}
+          key: rattle-library-3237c1496-1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: example
+          include-hidden-files: true
+          path: |
+            examples/shop-php/.rattle-anything
+            examples/shop-php/rattle.svg
+            examples/shop-php/rattle/out
+            out/rattle-anything
+            /tmp/*.log
+          retention-days: 14

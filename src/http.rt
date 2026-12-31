@@ -1,0 +1,315 @@
+//! Just enough HTTP/1.1 to stand between a client and a service, and to send requests to one.
+
+use std::io::{Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::sync::Arc;
+use std::time::Duration;
+
+const LONGEST_HEAD: usize = 64 * 1024;
+
+pub type Headers = Vec<(String, String)>;
+
+pub struct Request {
+    pub method: String,
+    pub path: String,
+    pub headers: Headers,
+    pub body: Vec<u8>,
+}
+
+pub struct Response {
+    pub status: u16,
+    pub headers: Headers,
+    pub body: Vec<u8>,
+}
+
+pub struct Failure {
+    pub message: String,
+    /// Nothing listened there, so the request had no effect.
+    pub refused: bool,
+}
+
+pub fn header<'a>(headers: &'a Headers, name: &str) -> Option<&'a str> {
+    for entry in headers.iter() {
+        if entry.0 == name {
+            return Some(entry.1.as_str());
+        }
+    }
+    None
+}
+
+/// Headers that belong to one connection, not to the message.
+pub fn is_hop(name: &str) -> bool {
+    matches!(name, "connection" | "keep-alive" | "transfer-encoding" | "content-length")
+}
+
+struct Wire {
+    stream: TcpStream,
+    held: Vec<u8>,
+}
+
+impl Wire {
+    fn more(&mut self) -> Result<bool, String> {
+        let mut chunk = [0u8; 16384];
+        match self.stream.read(&mut chunk) {
+            Ok(count) => {
+                self.held.extend_from_slice(chunk.get(..count).unwrap_or(&[]));
+                Ok(count > 0)
+            }
+            Err(error) => Err(format!("{}", error)),
+        }
+    }
+
+    fn take(&mut self, count: usize) -> Result<Vec<u8>, String> {
+        while self.held.len() < count {
+            if !self.more()? {
+                return Err(String::from("the connection closed in the middle of a message"));
+            }
+        }
+        let rest = self.held.split_off(count);
+        Ok(std::mem::replace(&mut self.held, rest))
+    }
+
+    /// A line without its end, or `None` if the connection closed before it began.
+    fn line(&mut self) -> Result<Option<String>, String> {
+        let mut seen = 0usize;
+        loop {
+            while seen < self.held.len() {
+                if self.held[seen] == b'\n' {
+                    let mut line = self.take(seen + 1)?;
+                    line.pop();
+                    if line.last() == Some(&b'\r') {
+                        line.pop();
+                    }
+                    return Ok(Some(String::from_utf8_lossy(&line).into_owned()));
+                }
+                seen += 1;
+            }
+            if seen > LONGEST_HEAD {
+                return Err(String::from("a header is too long"));
+            }
+            if !self.more()? {
+                if seen == 0 {
+                    return Ok(None);
+                }
+                return Err(String::from("the connection closed in the middle of a message"));
+            }
+        }
+    }
+
+    fn headers(&mut self) -> Result<Headers, String> {
+        let mut headers: Headers = Vec::new();
+        let mut size = 0usize;
+        loop {
+            let line = match self.line()? {
+                Some(line) => line,
+                None => return Err(String::from("the connection closed in the middle of a message")),
+            };
+            if line.is_empty() {
+                return Ok(headers);
+            }
+            size += line.len();
+            if size > LONGEST_HEAD {
+                return Err(String::from("the headers are too long"));
+            }
+            match line.split_once(':') {
+                Some((name, value)) => {
+                    headers.push((name.trim().to_ascii_lowercase(), String::from(value.trim())));
+                }
+                None => return Err(String::from("a header has no colon")),
+            }
+        }
+    }
+
+    fn chunks(&mut self) -> Result<Vec<u8>, String> {
+        let mut body: Vec<u8> = Vec::new();
+        loop {
+            let line = self.line()?.unwrap_or_default();
+            let digits = match line.split_once(';') {
+                Some((digits, _)) => String::from(digits.trim()),
+                None => String::from(line.trim()),
+            };
+            let size = match usize::from_str_radix(&digits, 16) {
+                Ok(size) => size,
+                Err(_) => return Err(String::from("a chunk has no size")),
+            };
+            if size == 0 {
+                self.headers()?;
+                return Ok(body);
+            }
+            let chunk = self.take(size)?;
+            body.extend_from_slice(&chunk);
+            self.line()?;
+        }
+    }
+
+    fn body(&mut self, headers: &Headers, until_closed: bool) -> Result<Vec<u8>, String> {
+        if let Some(coding) = header(headers, "transfer-encoding") {
+            if coding.to_ascii_lowercase().ends_with("chunked") {
+                return self.chunks();
+            }
+        }
+        if let Some(length) = header(headers, "content-length") {
+            return match length.parse::<usize>() {
+                Ok(length) => self.take(length),
+                Err(_) => Err(String::from("content-length is not a number")),
+            };
+        }
+        if until_closed {
+            while self.more()? {}
+            return Ok(std::mem::take(&mut self.held));
+        }
+        Ok(Vec::new())
+    }
+}
+
+/// The host and port of `http://host:port`.
+pub fn address(base: &str) -> Result<(String, u16), String> {
+    let rest = match base.strip_prefix("http://") {
+        Some(rest) => rest,
+        None => return Err(format!("{}: only http:// works here, so point it at a local address", base)),
+    };
+    let host = match rest.split_once('/') {
+        Some((host, _)) => host,
+        None => rest,
+    };
+    match host.rsplit_once(':') {
+        Some((name, port)) => match port.parse::<u16>() {
+            Ok(port) => Ok((String::from(name), port)),
+            Err(_) => Err(format!("{}: the port is not a number", base)),
+        },
+        None => Ok((String::from(host), 80)),
+    }
+}
+
+pub fn send(base: &str, request: &Request) -> Result<Response, Failure> {
+    let fail = |why: String| Failure {
+        message: format!("{} did not answer {} {}: {}", base, request.method, request.path, why),
+        refused: false,
+    };
+    let (host, port) = match address(base) {
+        Ok(address) => address,
+        Err(why) => return Err(Failure { message: why, refused: false }),
+    };
+    let stream = match TcpStream::connect((host.as_str(), port)) {
+        Ok(stream) => stream,
+        Err(error) => {
+            let mut failure = fail(format!("{}", error));
+            failure.refused = error.kind() == std::io::ErrorKind::ConnectionRefused;
+            return Err(failure);
+        }
+    };
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(30)));
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(30)));
+
+    let mut head = format!("{} {} HTTP/1.1\r\nhost: {}:{}\r\n", request.method, request.path, host, port);
+    for entry in request.headers.iter() {
+        if !is_hop(&entry.0) && entry.0 != "host" && entry.0 != "accept-encoding" && entry.0 != "expect" {
+            head.push_str(&format!("{}: {}\r\n", entry.0, entry.1));
+        }
+    }
+    head.push_str(&format!("accept-encoding: identity\r\ncontent-length: {}\r\nconnection: close\r\n\r\n", request.body.len()));
+    let mut bytes = head.into_bytes();
+    bytes.extend_from_slice(&request.body);
+
+    let mut wire = Wire { stream, held: Vec::new() };
+    if let Err(error) = wire.stream.write_all(&bytes) {
+        return Err(fail(format!("{}", error)));
+    }
+    answer(&mut wire, request.method == "HEAD").map_err(fail)
+}
+
+fn answer(wire: &mut Wire, head_only: bool) -> Result<Response, String> {
+    loop {
+        let line = match wire.line()? {
+            Some(line) => line,
+            None => return Err(String::from("the connection closed without an answer")),
+        };
+        let status = match line.split(' ').nth(1).and_then(|code: &str| code.parse::<u16>().ok()) {
+            Some(status) => status,
+            None => return Err(String::from("the answer is not HTTP")),
+        };
+        let headers = wire.headers()?;
+        if status < 200 {
+            continue;
+        }
+        let body = if head_only || status == 204 || status == 304 { Vec::new() } else { wire.body(&headers, true)? };
+        return Ok(Response { status, headers, body });
+    }
+}
+
+fn receive(wire: &mut Wire) -> Result<Option<Request>, String> {
+    let line = match wire.line()? {
+        Some(line) => line,
+        None => return Ok(None),
+    };
+    let mut parts = line.split(' ');
+    let (method, path) = match (parts.next(), parts.next()) {
+        (Some(method), Some(path)) => (String::from(method), String::from(path)),
+        _ => return Err(String::from("the request has no path")),
+    };
+    let headers = wire.headers()?;
+    if header(&headers, "expect").is_some() {
+        let _ = wire.stream.write_all(b"HTTP/1.1 100 Continue\r\n\r\n");
+    }
+    let body = wire.body(&headers, false)?;
+    Ok(Some(Request { method, path, headers, body }))
+}
+
+fn reply(wire: &mut Wire, response: &Response, head_only: bool) {
+    let mut head = format!("HTTP/1.1 {} -\r\n", response.status);
+    for entry in response.headers.iter() {
+        if !is_hop(&entry.0) {
+            head.push_str(&format!("{}: {}\r\n", entry.0, entry.1));
+        }
+    }
+    head.push_str(&format!("content-length: {}\r\nconnection: close\r\n\r\n", response.body.len()));
+    let mut bytes = head.into_bytes();
+    if !head_only {
+        bytes.extend_from_slice(&response.body);
+    }
+    let _ = wire.stream.write_all(&bytes);
+}
+
+/// Answers on 127.0.0.1 until the process is stopped, each connection on a thread of its own.
+pub fn serve<F>(port: u16, ready: &str, handler: F) -> Result<(), String>
+where
+    F: Fn(&Request) -> Result<Response, Failure> + Send + Sync + 'static,
+{
+    let listener = match TcpListener::bind(("127.0.0.1", port)) {
+        Ok(listener) => listener,
+        Err(error) => return Err(format!("cannot listen on port {}: {}", port, error)),
+    };
+    println!("{}", ready);
+    let handler = Arc::new(handler);
+    loop {
+        let stream = match listener.accept() {
+            Ok((stream, _)) => stream,
+            Err(_) => continue,
+        };
+        let handler = Arc::clone(&handler);
+        let _ = std::thread::spawn(move || {
+            let _ = stream.set_read_timeout(Some(Duration::from_secs(30)));
+            let mut wire = Wire { stream, held: Vec::new() };
+            let request = match receive(&mut wire) {
+                Ok(Some(request)) => request,
+                _ => return,
+            };
+            let response = match (*handler)(&request) {
+                Ok(response) => response,
+                Err(failure) => Response {
+                    status: 502,
+                    headers: vec![(String::from("content-type"), String::from("text/plain"))],
+                    body: format!("{}\n", failure.message).into_bytes(),
+                },
+            };
+            reply(&mut wire, &response, request.method == "HEAD");
+        });
+    }
+}
+
+#[test]
+fn reads_addresses() {
+    assert!(address("http://localhost:8000").ok() == Some((String::from("localhost"), 8000)));
+    assert!(address("http://a.test/x").ok() == Some((String::from("a.test"), 80)));
+    assert!(address("https://a.test").is_err());
+}

@@ -1,0 +1,62 @@
+//! Lists the contracts of a crate that Rattle has just accepted. `rattle/prove` runs this; it proves nothing itself.
+
+use super::json::{self, Json};
+use super::project::{Stop, hash_folder, usage};
+
+fn functions(source: &str) -> Vec<Json> {
+    let mut out: Vec<Json> = Vec::new();
+    let mut routes: Vec<Json> = Vec::new();
+    let mut name = String::new();
+    let mut clauses: Vec<String> = Vec::new();
+    for line in source.split('\n') {
+        if let Some(route) = line.strip_prefix("// route: ") {
+            routes.push(json::text(route.trim()));
+        } else if let Some(rest) = line.strip_prefix("pub fn ") {
+            let end = rest.find(|c: char| !(c.is_ascii_alphanumeric() || c == '_')).unwrap_or(rest.len());
+            name = String::from(rest.get(..end).unwrap_or(""));
+        } else if line == "{" {
+            if !name.is_empty() && !clauses.is_empty() {
+                out.push(
+                    Json::object()
+                        .with("name", json::text(&name))
+                        .with("contract", json::text(&clauses.join("\n")))
+                        .with("routes", Json::Arr(std::mem::take(&mut routes))),
+                );
+            }
+            name.clear();
+            clauses.clear();
+            routes.clear();
+        } else if !name.is_empty() {
+            let clause = line.trim();
+            if clause.starts_with("ensures") || clause.starts_with("requires") {
+                clauses.push(String::from(clause));
+            }
+        }
+    }
+    out
+}
+
+pub fn proofs(rules: &str) -> Result<Json, Stop> {
+    let source = match std::fs::read_to_string(format!("{}/src/lib.rt", rules).as_str()) {
+        Ok(source) => source,
+        Err(error) => return usage(format!("cannot read {}/src/lib.rt: {}", rules, error)),
+    };
+    let hash = match hash_folder(rules) {
+        Some(hash) => hash,
+        None => return usage(format!("cannot read the files of {}", rules)),
+    };
+    Ok(Json::object()
+        .with("compiler", json::text("3237c1496"))
+        .with("source", json::text("rattle/rules"))
+        .with("sourceSha256", Json::Str(hash))
+        .with("functions", Json::Arr(functions(&source))))
+}
+
+#[test]
+fn finds_contracts_and_their_routes() {
+    let source = "// route: GET /a\n#[total]\npub fn a(x: u64) -> u64\n    ensures one { result ≡ x }\n    ensures two { ⊤ }\n{\n    x\n}\n\nfn b()\n{\n}\n\npub fn c()\n{\n}\n";
+    let found = functions(source);
+    assert!(found.len() == 1);
+    assert!(found[0].text_at("contract") == "ensures one { result ≡ x }\nensures two { ⊤ }");
+    assert!(found[0].get("routes").unwrap().compact() == "[\"GET /a\"]");
+}

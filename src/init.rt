@@ -1,0 +1,98 @@
+//! Writes the Rattle project that a port starts from.
+
+use super::json::quote;
+use super::project::{Stop, usage, write};
+use std::os::unix::fs::PermissionsExt;
+
+/// A path in the project, the contents and whether it can be run.
+type File = (&'static str, &'static str, bool);
+
+const COMMON: &[File] = &[
+    (".github/workflows/rattle.yml", include_str!("template/common/.github/workflows/rattle.yml"), false),
+    ("rattle/build", include_str!("template/common/rattle/build"), true),
+    ("rattle/prove", include_str!("template/common/rattle/prove"), true),
+    ("rattle/rules/BUILD.bazel", include_str!("template/common/rattle/rules/BUILD.bazel"), false),
+    ("rattle/rules/proofs/Lib.antt", include_str!("template/common/rattle/rules/proofs/Lib.antt"), false),
+    ("rattle/rules/src/lib.rt", include_str!("template/common/rattle/rules/src/lib.rt"), false),
+    ("rattle/toolchain", include_str!("template/common/rattle/toolchain"), true),
+];
+
+pub const FUNCTION: &[File] = &[
+    ("rattle/bridge/lib.rt", include_str!("template/function/rattle/bridge/lib.rt"), false),
+    ("rattle/port/src/main.rt", include_str!("template/function/rattle/port/src/main.rt"), false),
+    ("rattle/bridge/json.rt", include_str!("json.rt"), false),
+];
+
+pub const COMMAND: &[File] = &[
+    ("rattle/port/src/main.rt", include_str!("template/command/rattle/port/src/main.rt"), false),
+];
+
+pub const SERVER: &[File] = &[
+    ("rattle/port/src/main.rt", include_str!("template/server/rattle/port/src/main.rt"), false),
+    ("rattle/vendor/rattle_http/LICENSE", include_str!("template/server/rattle/vendor/rattle_http/LICENSE"), false),
+    ("rattle/vendor/rattle_http/app.rt", include_str!("template/server/rattle/vendor/rattle_http/app.rt"), false),
+    ("rattle/vendor/rattle_http/config.rt", include_str!("template/server/rattle/vendor/rattle_http/config.rt"), false),
+    ("rattle/vendor/rattle_http/cors.rt", include_str!("template/server/rattle/vendor/rattle_http/cors.rt"), false),
+    ("rattle/vendor/rattle_http/encoding.rt", include_str!("template/server/rattle/vendor/rattle_http/encoding.rt"), false),
+    ("rattle/vendor/rattle_http/events.rt", include_str!("template/server/rattle/vendor/rattle_http/events.rt"), false),
+    ("rattle/vendor/rattle_http/fields.rt", include_str!("template/server/rattle/vendor/rattle_http/fields.rt"), false),
+    ("rattle/vendor/rattle_http/files.rt", include_str!("template/server/rattle/vendor/rattle_http/files.rt"), false),
+    ("rattle/vendor/rattle_http/json.rt", include_str!("template/server/rattle/vendor/rattle_http/json.rt"), false),
+    ("rattle/vendor/rattle_http/lib.rt", include_str!("template/server/rattle/vendor/rattle_http/lib.rt"), false),
+    ("rattle/vendor/rattle_http/method.rt", include_str!("template/server/rattle/vendor/rattle_http/method.rt"), false),
+    ("rattle/vendor/rattle_http/parse.rt", include_str!("template/server/rattle/vendor/rattle_http/parse.rt"), false),
+    ("rattle/vendor/rattle_http/request.rt", include_str!("template/server/rattle/vendor/rattle_http/request.rt"), false),
+    ("rattle/vendor/rattle_http/response.rt", include_str!("template/server/rattle/vendor/rattle_http/response.rt"), false),
+    ("rattle/vendor/rattle_http/router.rt", include_str!("template/server/rattle/vendor/rattle_http/router.rt"), false),
+    ("rattle/vendor/rattle_http/server.rt", include_str!("template/server/rattle/vendor/rattle_http/server.rt"), false),
+];
+
+pub fn stub(route: &str) -> Option<String> {
+    let (method, path) = route.split_once(' ')?;
+    if !matches!(method, "GET" | "POST" | "PUT" | "PATCH" | "DELETE") {
+        return None;
+    }
+    Some(format!(
+        "    app.{}({}, |_request: &Request| Response::json(501, &json::object().with(\"error\", \"not ported\")));\n",
+        method.to_ascii_lowercase(),
+        quote(path)
+    ))
+}
+
+/// Gives the files that it wrote and those that were there already.
+pub fn init(root: &str, routes: &[String]) -> Result<(Vec<String>, Vec<String>), Stop> {
+    let mut stubs = String::new();
+    for route in routes.iter() {
+        if let Some(line) = stub(route) {
+            stubs.push_str(&line);
+        }
+    }
+    let mut written: Vec<String> = Vec::new();
+    let mut kept: Vec<String> = Vec::new();
+    for (name, contents, runs) in COMMON.iter().chain(SERVER.iter()) {
+        let path = format!("{}/{}", root, name);
+        if std::fs::metadata(path.as_str()).is_ok() {
+            kept.push(String::from(*name));
+            continue;
+        }
+        if let Some((folder, _)) = path.rsplit_once('/') {
+            if let Err(error) = std::fs::create_dir_all(folder) {
+                return usage(format!("cannot make {}: {}", folder, error));
+            }
+        }
+        write(&path, contents.replace("    // UNITS\n", &stubs).as_bytes())?;
+        if *runs {
+            if let Err(error) = std::fs::set_permissions(path.as_str(), std::fs::Permissions::from_mode(0o755)) {
+                return usage(format!("cannot make {} runnable: {}", path, error));
+            }
+        }
+        written.push(String::from(*name));
+    }
+    Ok((written, kept))
+}
+
+#[test]
+fn stubs_name_the_route() {
+    assert!(stub("GET /a/:n").unwrap().starts_with("    app.get(\"/a/:n\", |_request: &Request| Response::json(501,"));
+    assert!(stub("(not found)").is_none() && stub("HEAD /a").is_none());
+}

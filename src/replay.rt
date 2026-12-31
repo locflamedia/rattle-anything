@@ -1,0 +1,146 @@
+//! Sends the tape to a server and counts what came back the same.
+
+use super::compare::{any_index, compare};
+use super::http::{Failure, Headers, Request, send};
+use super::project::Rule;
+use super::tape::{Exchange, REDACTED};
+use super::text::{cut, plural, to_base64};
+
+pub struct Row {
+    pub route: String,
+    pub recorded: u64,
+    pub matched: u64,
+    pub ignored: u64,
+    pub unported: u64,
+}
+
+pub struct Bug {
+    pub route: String,
+    pub path: String,
+    pub expected: String,
+    pub got: String,
+    pub request: String,
+    pub count: u64,
+}
+
+pub struct Outcome {
+    pub rows: Vec<Row>,
+    pub bugs: Vec<Bug>,
+    /// For each ignore rule: how many fields it covered, or `None` if its route wasn't replayed.
+    pub covered: Vec<Option<u64>>,
+}
+
+fn sent(exchange: &Exchange) -> String {
+    let body = if exchange.body.is_empty() {
+        String::new()
+    } else {
+        match std::str::from_utf8(&exchange.body) {
+            Ok(text) => format!(" {}", cut(text, 48)),
+            Err(_) => cut(&format!(" base64 {}", to_base64(&exchange.body)), 48),
+        }
+    };
+    format!("{} {}{}", exchange.method, exchange.path, body)
+}
+
+impl Bug {
+    pub fn shown(&self) -> String {
+        let more = if self.count > 1 { format!(", and {}", plural(self.count - 1, "more request")) } else { String::new() };
+        format!(
+            "{}  {}\n  expected {}\n  got      {}\n  {}{}\n",
+            self.route, self.path, self.expected, self.got, self.request, more
+        )
+    }
+}
+
+fn row_of<'a>(rows: &'a mut Vec<Row>, route: &str) -> Option<&'a mut Row> {
+    let at = match rows.iter().position(|r: &Row| r.route == route) {
+        Some(at) => at,
+        None => {
+            rows.push(Row { route: String::from(route), recorded: 0, matched: 0, ignored: 0, unported: 0 });
+            rows.len() - 1
+        }
+    };
+    rows.get_mut(at)
+}
+
+pub fn replay(
+    exchanges: &[&Exchange],
+    to: &str,
+    names: &[String],
+    ignore: &[Rule],
+    extra: &Headers,
+) -> Result<Outcome, Failure> {
+    let mut outcome = Outcome { rows: Vec::new(), bugs: Vec::new(), covered: Vec::new() };
+    for rule in ignore.iter() {
+        let used = exchanges.iter().any(|e: &&Exchange| e.route == rule.route);
+        outcome.covered.push(if used { Some(0) } else { None });
+    }
+    for &exchange in exchanges.iter() {
+        let mut headers: Headers = Vec::new();
+        for entry in exchange.sent.iter() {
+            if entry.1 != REDACTED && !extra.iter().any(|e: &(String, String)| e.0 == entry.0) {
+                headers.push(entry.clone());
+            }
+        }
+        for entry in extra.iter() {
+            headers.push(entry.clone());
+        }
+        let request = Request {
+            method: exchange.method.clone(),
+            path: exchange.path.clone(),
+            headers,
+            body: exchange.body.clone(),
+        };
+        let got = send(to, &request)?;
+
+        let mut places: Vec<usize> = Vec::new();
+        let mut rules: Vec<&Rule> = Vec::new();
+        for (i, rule) in ignore.iter().enumerate() {
+            if rule.route == exchange.route {
+                places.push(i);
+                rules.push(rule);
+            }
+        }
+        let found = compare(exchange, &got, names, &rules);
+
+        let mut ignored = 0u64;
+        for (place, count) in places.iter().zip(found.covered.iter()) {
+            ignored += *count;
+            if let Some(Some(total)) = outcome.covered.get_mut(*place) {
+                *total += *count;
+            }
+        }
+        if let Some(row) = row_of(&mut outcome.rows, &exchange.route) {
+            row.recorded += 1;
+            row.ignored += ignored;
+            if found.differences.is_empty() {
+                row.matched += 1;
+            }
+            if got.status == 501 && exchange.status != 501 {
+                row.unported += 1;
+            }
+        }
+        for d in found.differences {
+            let kind = any_index(&d.path);
+            let mut known = false;
+            for bug in outcome.bugs.iter_mut() {
+                if bug.route == exchange.route && any_index(&bug.path) == kind {
+                    bug.count += 1;
+                    known = true;
+                    break;
+                }
+            }
+            if !known {
+                outcome.bugs.push(Bug {
+                    route: exchange.route.clone(),
+                    path: d.path,
+                    expected: d.expected,
+                    got: d.got,
+                    request: sent(exchange),
+                    count: 1,
+                });
+            }
+        }
+    }
+    Ok(outcome)
+}

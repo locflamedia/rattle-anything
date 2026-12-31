@@ -1,0 +1,6 @@
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌, ◌/◌
+from native.Bool use leb
+from std.Bool use cond
+
+abbrev pub fee : ℕ → ℕ
+fee grams = cond (leb grams 500) 1500 (cond (leb grams 2000) 3000 (3000 + (grams - 2000 + 999) / 1000 * 500))

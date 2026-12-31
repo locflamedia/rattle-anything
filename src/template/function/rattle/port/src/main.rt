@@ -1,0 +1,18 @@
+#![dialect(Rust)]
+#![targets("x86_64-linux")]
+
+//! Answers calls with your port. `bridge` reads them from standard input, one JSON object on each line.
+
+use bridge::json::Json;
+use bridge::{Fault, todo};
+
+fn call(name: &str, _arguments: &[Json]) -> Result<Json, Fault> {
+    match name {
+        // UNITS
+        _ => todo(),
+    }
+}
+
+fn main() {
+    bridge::serve(call);
+}

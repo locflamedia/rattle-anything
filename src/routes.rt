@@ -1,0 +1,77 @@
+//! Which route a request belongs to.
+
+pub const NOT_FOUND: &str = "(not found)";
+
+fn segments(path: &str) -> Vec<&str> {
+    let path = match path.split_once('?') {
+        Some((path, _)) => path,
+        None => path,
+    };
+    path.split('/').skip(1).collect()
+}
+
+fn is_uuid(text: &str) -> bool {
+    text.len() == 36
+        && text.bytes().enumerate().all(|(i, b)| match i {
+            8 | 13 | 18 | 23 => b == b'-',
+            _ => b.is_ascii_hexdigit(),
+        })
+}
+
+fn fits(pattern: &str, method: &str, path: &str) -> bool {
+    let (wanted_method, wanted_path) = match pattern.split_once(' ') {
+        Some(parts) => parts,
+        None => return false,
+    };
+    let want = segments(wanted_path);
+    let have = segments(path);
+    if wanted_method != method || want.len() != have.len() {
+        return false;
+    }
+    for (w, h) in want.iter().zip(have.iter()) {
+        let fine = if w.starts_with(':') { !h.is_empty() } else { *w == *h };
+        if !fine {
+            return false;
+        }
+    }
+    true
+}
+
+pub fn route_of(method: &str, path: &str, configured: &[String]) -> String {
+    for pattern in configured.iter() {
+        if fits(pattern, method, path) {
+            return pattern.clone();
+        }
+    }
+    let mut numbers = 0u32;
+    let mut uuids = 0u32;
+    let mut out = format!("{} ", method);
+    for segment in segments(path) {
+        let (name, count) = if !segment.is_empty() && segment.bytes().all(|b| b.is_ascii_digit()) {
+            numbers += 1;
+            (":n", numbers)
+        } else if is_uuid(segment) {
+            uuids += 1;
+            (":uuid", uuids)
+        } else {
+            (segment, 1)
+        };
+        out.push('/');
+        out.push_str(name);
+        if count > 1 {
+            out.push_str(&format!("{}", count));
+        }
+    }
+    out
+}
+
+#[test]
+fn guesses_parameters_and_config_wins() {
+    let none: [String; 0] = [];
+    assert!(route_of("GET", "/a/12/b/3?x=1", &none) == "GET /a/:n/b/:n2");
+    assert!(route_of("GET", "/u/6f1c2f60-1111-4222-8333-444455556666", &none) == "GET /u/:uuid");
+    assert!(route_of("GET", "/", &none) == "GET /");
+    let configured = [String::from("GET /tag/:name")];
+    assert!(route_of("GET", "/tag/red", &configured) == "GET /tag/:name");
+    assert!(route_of("POST", "/tag/red", &configured) == "POST /tag/red");
+}

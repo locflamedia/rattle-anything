@@ -1,0 +1,403 @@
+//! Percent coding, query strings, HTTP dates and comparisons that hold up
+//! against untrusted input.
+
+/// The value of one hex digit, if `byte` is one.
+#[never_panics]
+pub fn hex_value(byte: u8) -> Option<u8> {
+    match byte {
+        b'0'..=b'9' => Some(byte - b'0'),
+        b'a'..=b'f' => Some(byte - b'a' + 10),
+        b'A'..=b'F' => Some(byte - b'A' + 10),
+        _ => None,
+    }
+}
+
+const HEX_UPPER: &[u8; 16] = b"0123456789ABCDEF";
+
+/// Decodes `%XX` escapes. With `plus_as_space`, `+` becomes a space, as in a
+/// form or a query. Returns `None` for a malformed escape or for bytes that
+/// aren't UTF-8.
+#[never_panics]
+pub fn percent_decode(text: &str, plus_as_space: bool) -> Option<String> {
+    let bytes = text.as_bytes();
+    if !bytes.iter().any(|b: &u8| *b == b'%' || (plus_as_space && *b == b'+')) {
+        return Some(String::from(text));
+    }
+    let mut out: Vec<u8> = Vec::with_capacity(bytes.len());
+    let mut i = 0usize;
+    while i < bytes.len() {
+        let byte = bytes[i];
+        if byte == b'%' {
+            // Both digits have to be there: indices i + 1 and i + 2.
+            if bytes.len() - i < 3 {
+                return None;
+            }
+            let high = hex_value(bytes[i + 1])?;
+            let low = hex_value(bytes[i + 2])?;
+            // Both are below 16, so this is `high * 16 + low`, without
+            // arithmetic that could overflow.
+            out.push(high << 4 | low);
+            i += 3;
+        } else if plus_as_space && byte == b'+' {
+            out.push(b' ');
+            i += 1;
+        } else {
+            out.push(byte);
+            i += 1;
+        }
+    }
+    match String::from_utf8(out) {
+        Ok(text) => Some(text),
+        Err(_) => None,
+    }
+}
+
+/// Escapes everything but RFC 3986's unreserved characters.
+pub fn percent_encode(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for byte in text.bytes() {
+        if byte.is_ascii_alphanumeric() || byte == b'-' || byte == b'.' || byte == b'_' || byte == b'~' {
+            out.push(byte as char);
+        } else {
+            out.push('%');
+            out.push(HEX_UPPER[(byte >> 4) as usize] as char);
+            out.push(HEX_UPPER[(byte & 0xf) as usize] as char);
+        }
+    }
+    out
+}
+
+/// Splits `a=1&b=x+y` into decoded pairs. A pair that fails to decode is
+/// skipped, and so is an empty one. At most `limit` pairs are returned.
+pub fn parse_pairs(text: &str, limit: usize) -> Vec<(String, String)> {
+    let mut pairs: Vec<(String, String)> = Vec::new();
+    for piece in text.split('&') {
+        if pairs.len() >= limit {
+            break;
+        }
+        if piece.is_empty() {
+            continue;
+        }
+        let (name, value) = match piece.split_once('=') {
+            Some((name, value)) => (name, value),
+            None => (piece, ""),
+        };
+        let name = match percent_decode(name, true) {
+            Some(name) => name,
+            None => continue,
+        };
+        let value = match percent_decode(value, true) {
+            Some(value) => value,
+            None => continue,
+        };
+        pairs.push((name, value));
+    }
+    pairs
+}
+
+/// Compares two byte strings in time that depends only on their lengths.
+///
+/// This is best effort: Rattle doesn't yet prove timing properties, so the
+/// compiler is trusted not to add an early exit.
+#[never_panics]
+pub fn constant_time_eq(left: &[u8], right: &[u8]) -> bool {
+    if left.len() != right.len() {
+        return false;
+    }
+    let mut difference = 0u8;
+    let mut i = 0usize;
+    while i < left.len() {
+        difference |= left[i] ^ right[i];
+        i += 1;
+    }
+    difference == 0
+}
+
+/// Formats seconds since the Unix epoch as an IMF-fixdate, such as
+/// `Sun, 06 Nov 1994 08:49:37 GMT`.
+pub fn http_date(seconds: u64) -> String {
+    let days = seconds / 86_400;
+    let rest = seconds % 86_400;
+    let (year, month, day) = civil_from_days(days);
+    let weekday = ((days + 4) % 7) as usize;
+    let names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    let months = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ];
+    let mut out = String::with_capacity(29);
+    out.push_str(names[weekday]);
+    out.push_str(", ");
+    push_two(&mut out, day);
+    out.push(' ');
+    out.push_str(months[((month - 1) % 12) as usize]);
+    out.push(' ');
+    out.push_str(&year.to_string());
+    out.push(' ');
+    push_two(&mut out, rest / 3600);
+    out.push(':');
+    push_two(&mut out, rest / 60 % 60);
+    out.push(':');
+    push_two(&mut out, rest % 60);
+    out.push_str(" GMT");
+    out
+}
+
+fn push_two(out: &mut String, value: u64) {
+    let value = value % 100;
+    out.push((b'0' + (value / 10) as u8) as char);
+    out.push((b'0' + (value % 10) as u8) as char);
+}
+
+/// The proleptic Gregorian date of a day count since 1970-01-01, after
+/// Howard Hinnant's `civil_from_days`, for days that aren't negative.
+fn civil_from_days(days: u64) -> (u64, u64, u64) {
+    let z = days + 719_468;
+    let era = z / 146_097;
+    let day_of_era = z - era * 146_097;
+    let year_of_era =
+        (day_of_era - day_of_era / 1460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;
+    let day_of_year = day_of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
+    let shifted_month = (5 * day_of_year + 2) / 153;
+    let day = day_of_year - (153 * shifted_month + 2) / 5 + 1;
+    let month = if shifted_month < 10 {
+        shifted_month + 3
+    } else {
+        shifted_month - 9
+    };
+    let year = year_of_era + era * 400 + if month <= 2 { 1 } else { 0 };
+    (year, month, day)
+}
+
+/// Whether `text` is an RFC 9110 token, as a method or a header name must be.
+#[never_panics]
+pub fn is_token(text: &str) -> bool {
+    !text.is_empty() && all_token_bytes(text.as_bytes())
+}
+
+const TOKEN: u8 = 1;
+const HOST: u8 = 2;
+
+/// The classes of each byte: `TOKEN` for RFC 9110's `tchar`, that is
+/// letters, digits and ``!#$%&'*+-.^_`|~``, and `HOST` for the bytes
+/// `is_host` allows, letters, digits and `.-:[]_`. A table makes each test
+/// one load; the tests check all 256 entries against those definitions.
+static CLASSES: [u8; 256] = [
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 1, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 3, 3, 0,
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 0, 0, 0, 0, 0,
+    0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 0, 2, 1, 3,
+    1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 1, 0, 1, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+];
+
+#[never_panics]
+pub fn is_token_byte(byte: u8) -> bool {
+    CLASSES[byte as usize] & TOKEN != 0
+}
+
+/// Whether every byte is a `tchar`, without branching on each one.
+#[never_panics]
+pub fn all_token_bytes(bytes: &[u8]) -> bool {
+    let mut all = TOKEN;
+    for byte in bytes.iter() {
+        all &= CLASSES[*byte as usize];
+    }
+    all & TOKEN != 0
+}
+
+#[never_panics]
+pub fn is_host_byte(byte: u8) -> bool {
+    CLASSES[byte as usize] & HOST != 0
+}
+
+/// A byte of a header value: tab, a visible character or a space, or any
+/// byte from 0x80, which `is_field_value` leaves to UTF-8 to judge.
+#[never_panics]
+pub fn is_field_byte(byte: u8) -> bool {
+    byte == b'\t' || (byte >= 0x20 && byte != 0x7f)
+}
+
+/// Whether a header value has only visible characters, spaces and tabs.
+#[never_panics]
+pub fn is_field_value(text: &str) -> bool {
+    all_field_bytes(text.as_bytes())
+}
+
+/// Whether every byte passes `is_field_byte`. The same test, written without
+/// branches so that the compiler can check many bytes at once.
+#[never_panics]
+pub fn all_field_bytes(bytes: &[u8]) -> bool {
+    let mut bad = 0u8;
+    let mut i = 0usize;
+    while i < bytes.len() {
+        let byte = bytes[i];
+        bad |= ((byte < 0x20) & (byte != b'\t')) as u8 | (byte == 0x7f) as u8;
+        i += 1;
+    }
+    bad == 0
+}
+
+/// The position of the first `target` in `bytes[from..to]`, or `to`.
+/// Sixteen bytes at a time first: a block is skipped when a branch-free test
+/// finds no `target` in it, and the first block with one is searched byte by
+/// byte. Up to 8 times faster than a plain loop.
+#[never_panics]
+pub fn find_byte(bytes: &[u8], from: usize, to: usize, target: u8) -> usize
+    ensures { (result ≤ length bytes.now) × (result ≤ to) × ((from ≤ to) → (from ≤ length bytes.now) → (from ≤ result)) }
+{
+    let end = if to > bytes.len() { bytes.len() } else { to };
+    let mut i = if from > end { end } else { from };
+    // A block fits while `i + 16 <= end`, that is `i <= end - 16`, written so
+    // that nothing can overflow and the test on `end` stays out of the loop.
+    let wide = end >= 16;
+    let limit = if wide { end - 16 } else { 0 };
+    while wide && i <= limit {
+        let block = &bytes[i..i + 16];
+        let mut hit = false;
+        for byte in block.iter() {
+            hit |= *byte == target;
+        }
+        if hit {
+            break;
+        }
+        i += 16;
+    }
+    while i < end {
+        if bytes[i] == target {
+            return i;
+        }
+        i += 1;
+    }
+    end
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn finds_bytes_like_a_plain_loop() {
+        // Every placement of up to two targets in buffers up to 34 bytes (two blocks and a tail),
+        // searched from every start to every end.
+        let mut length = 0usize;
+        while length <= 34 {
+            let mut first = 0usize;
+            while first <= length {
+                let mut second = first;
+                while second <= length {
+                    let mut bytes = vec![b'a'; length];
+                    if first < length {
+                        bytes[first] = b'\n';
+                    }
+                    if second < length {
+                        bytes[second] = b'\n';
+                    }
+                    let mut from = 0usize;
+                    while from <= length {
+                        let mut to = from;
+                        while to <= length + 1 {
+                            let end = if to > length { length } else { to };
+                            let mut expected = from;
+                            while expected < end && bytes[expected] != b'\n' {
+                                expected += 1;
+                            }
+                            assert!(find_byte(&bytes, from, to, b'\n') == expected);
+                            to += 1;
+                        }
+                        from += 1;
+                    }
+                    second += 1;
+                }
+                first += 1;
+            }
+            length += 1;
+        }
+    }
+
+    #[test]
+    fn checks_field_bytes_like_the_definition() {
+        let mut byte = 0u32;
+        while byte < 256 {
+            let b = byte as u8;
+            let spec = b == b'\t' || (b >= 0x20 && b != 0x7f);
+            assert!(is_field_byte(b) == spec);
+            // Alone and in the middle of a long run, past the first block.
+            assert!(all_field_bytes(&[b]) == spec);
+            let mut long = vec![b'x'; 40];
+            long[33] = b;
+            assert!(all_field_bytes(&long) == spec);
+            byte += 1;
+        }
+    }
+
+    #[test]
+    fn byte_sets_match_their_definitions() {
+        let mut byte = 0u32;
+        while byte < 256 {
+            let b = byte as u8;
+            let token = b.is_ascii_alphanumeric() || b"!#$%&'*+-.^_`|~".contains(&b);
+            let host = b.is_ascii_alphanumeric() || b".-:[]_".contains(&b);
+            assert!(is_token_byte(b) == token);
+            assert!(is_host_byte(b) == host);
+            assert!(all_token_bytes(&[b'a', b, b'z']) == token);
+            byte += 1;
+        }
+    }
+
+    #[test]
+    fn decodes_percent_escapes() {
+        assert!(percent_decode("a%20b", false) == Some(String::from("a b")));
+        assert!(percent_decode("a+b", true) == Some(String::from("a b")));
+        assert!(percent_decode("a+b", false) == Some(String::from("a+b")));
+        assert!(percent_decode("%E2%98%80", false) == Some(String::from("\u{2600}")));
+        assert!(percent_decode("%", false) == None);
+        assert!(percent_decode("%4", false) == None);
+        assert!(percent_decode("%zz", false) == None);
+        assert!(percent_decode("%ff", false) == None);
+        assert!(percent_decode("ab%", false) == None);
+    }
+
+    #[test]
+    fn encodes_round_trip() {
+        let text = "a b/c?d=e&\u{2600}";
+        assert!(percent_decode(&percent_encode(text), false) == Some(String::from(text)));
+        assert!(percent_encode("a-b_c.d~") == "a-b_c.d~");
+    }
+
+    #[test]
+    fn splits_pairs() {
+        let pairs = parse_pairs("a=1&b=x+y&&c&bad=%zz&d=%41", 10);
+        assert!(pairs.len() == 4);
+        assert!(pairs[0] == (String::from("a"), String::from("1")));
+        assert!(pairs[1] == (String::from("b"), String::from("x y")));
+        assert!(pairs[2] == (String::from("c"), String::new()));
+        assert!(pairs[3] == (String::from("d"), String::from("A")));
+        assert!(parse_pairs("a&b&c", 2).len() == 2);
+    }
+
+    #[test]
+    fn compares_in_constant_time() {
+        assert!(constant_time_eq(b"secret", b"secret"));
+        assert!(!constant_time_eq(b"secret", b"secreT"));
+        assert!(!constant_time_eq(b"secret", b"secrets"));
+        assert!(constant_time_eq(b"", b""));
+    }
+
+    #[test]
+    fn formats_dates() {
+        assert!(http_date(0) == "Thu, 01 Jan 1970 00:00:00 GMT");
+        assert!(http_date(784_111_777) == "Sun, 06 Nov 1994 08:49:37 GMT");
+        assert!(http_date(951_782_400) == "Tue, 29 Feb 2000 00:00:00 GMT");
+        assert!(http_date(4_102_444_799) == "Thu, 31 Dec 2099 23:59:59 GMT");
+    }
+}

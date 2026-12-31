@@ -1,0 +1,52 @@
+#![targets("x86_64-linux")]
+
+//! The shop's money rules. `None` means that the shop refuses the request.
+
+// route: GET /price/:n
+#[total]
+pub fn price(cents: u64, qty: u64) -> Option<u64>
+    ensures exact { (t : ℕ) → result ≡ Some t → t ≡ cents * qty }
+    ensures refuses { result ≡ None → (999999999 < cents) ⊎ (qty < 1) ⊎ (999 < qty) }
+{
+    if cents > 999999999 {
+        return None;
+    }
+    if qty < 1 {
+        return None;
+    }
+    if qty > 999 {
+        return None;
+    }
+    Some(cents * qty)
+}
+
+// route: POST /discount
+#[total]
+pub fn discount(total: u64, percent: u64) -> Option<(u64, u64)>
+    ensures adds_up { (off pay : ℕ) → result ≡ Some (off, pay) → off + pay ≡ total }
+    ensures rounds_down { (off pay : ℕ) → result ≡ Some (off, pay) → (off * 100 ≤ total * percent) × (total * percent < off * 100 + 100) }
+    ensures refuses { result ≡ None → (999999999 < total) ⊎ (100 < percent) }
+{
+    if total > 999999999 {
+        return None;
+    }
+    if percent > 100 {
+        return None;
+    }
+    let off = total * percent / 100;
+    Some((off, total - off))
+}
+
+// route: GET /shipping
+#[total]
+pub fn shipping(grams: u64) -> u64
+    ensures { result ≡ specs.fee grams }
+{
+    if grams <= 500 {
+        1500
+    } else if grams <= 2000 {
+        3000
+    } else {
+        3000 + (grams - 2000 + 999) / 1000 * 500
+    }
+}

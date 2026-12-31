@@ -1,0 +1,9 @@
+#![dialect(Rust)]
+#![targets("x86_64-linux")]
+
+//! Your port of the command. It gets the same arguments and standard input as the original.
+
+fn main() {
+    eprintln!("not ported");
+    std::process::exit(70);
+}

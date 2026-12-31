@@ -1,0 +1,14 @@
+#![dialect(Rust)]
+
+use rattle_http::{App, Config, Engine, Request, Response, json};
+
+fn main() {
+    let mut app = App::new();
+    // UNITS
+    let port = std::env::var("PORT").ok().and_then(|p| p.parse::<u16>().ok()).unwrap_or(4260);
+    let config = Config::default().port(port).engine(Engine::Threads).access_log(false);
+    if let Err(error) = app.serve(config) {
+        eprintln!("cannot serve: {}", error);
+        std::process::exit(1);
+    }
+}

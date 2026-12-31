@@ -1,0 +1,162 @@
+//! The rattle: one segment for each route.
+
+use super::evidence::{Route, name};
+use super::text::cut;
+use verdict::State;
+
+fn meaning(state: State) -> &'static str {
+    match state {
+        State::Proved => "proved and matching",
+        State::Matches => "matching",
+        State::Differs => "answers differ",
+        State::Old => "still on the original",
+    }
+}
+
+fn order(state: State) -> usize {
+    match state {
+        State::Proved => 0,
+        State::Matches => 1,
+        State::Differs => 2,
+        State::Old => 3,
+    }
+}
+
+/// A number with at most two decimals.
+fn n(value: f64) -> String {
+    let hundredths = (value * 100.0 + 0.5).floor() as i64;
+    let size = hundredths.unsigned_abs();
+    let mut out = String::new();
+    if hundredths < 0 {
+        out.push('-');
+    }
+    out.push_str(&format!("{}", size / 100));
+    let rest = size % 100;
+    if rest % 10 != 0 {
+        out.push_str(&format!(".{:02}", rest));
+    } else if rest != 0 {
+        out.push_str(&format!(".{}", rest / 10));
+    }
+    out
+}
+
+const LOBE: [(char, &[(f64, f64)]); 5] = [
+    ('M', &[(-0.8, -1.0)]),
+    ('C', &[(-0.3, -1.22), (0.3, -1.22), (0.8, -1.0)]),
+    ('C', &[(1.1, -0.8), (1.1, 0.05), (0.86, 0.55)]),
+    ('C', &[(0.7, 1.02), (0.34, 1.06), (0.0, 1.06)]),
+    ('C', &[(-0.34, 1.06), (-0.7, 1.02), (-0.86, 0.55)]),
+];
+
+fn lobe(w: f64, h: f64) -> String {
+    let point = |x: f64, y: f64| format!("{} {}", n(x * (w / 2.0)), n(y * (h / 2.0)));
+    let mut out = String::new();
+    for (letter, points) in LOBE {
+        out.push(letter);
+        for (i, p) in points.iter().enumerate() {
+            if i > 0 {
+                out.push(' ');
+            }
+            out.push_str(&point(p.0, p.1));
+        }
+    }
+    out.push_str(&format!("C{} {} {}Z", point(-1.1, 0.05), point(-1.1, -0.8), point(-0.8, -1.0)));
+    out
+}
+
+fn escape(text: &str) -> String {
+    let mut out = String::new();
+    for c in text.chars() {
+        if matches!(c, '&' | '<' | '>' | '"') {
+            out.push_str(&format!("&#{};", c as u32));
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
+const STYLE: &str = ":root{--ink:#17200F;--soft:#5C6650;--ground:#EEF0E4;--proved:#8DA83F;--matches:#C9AE63;--differs:#E8391B}
+@media (prefers-color-scheme:dark){:root{--ink:#EEF0E4;--soft:#9BA68C;--ground:#17200F;--proved:#A9C25D;--matches:#D9C58C;--differs:#FF5A3C}}
+text{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:var(--ink)}
+.soft{fill:var(--soft)}.ground,.band{fill:var(--ground)}.tail{fill:var(--ink)}
+.proved{fill:var(--proved)}.matches{fill:var(--matches)}.differs{fill:var(--differs)}
+.old{fill:none;stroke:var(--soft);stroke-width:1.5;stroke-dasharray:4 3}";
+
+pub fn figure(routes: &[Route]) -> String {
+    let mut sorted: Vec<&Route> = Vec::new();
+    let mut counts: Vec<String> = Vec::new();
+    for place in 0..4usize {
+        let before = sorted.len();
+        for route in routes.iter() {
+            if order(route.state) == place {
+                sorted.push(route);
+            }
+        }
+        if let Some(route) = sorted.get(before) {
+            counts.push(format!("{} {}", sorted.len() - before, meaning(route.state)));
+        }
+    }
+    let summary = counts.join(", ");
+    let total = sorted.len();
+    let last = if total > 1 { (total - 1) as f64 } else { 1.0 };
+    let wide = 630.0 / (if total > 0 { total as f64 } else { 1.0 });
+    let step = if wide < 46.0 { wide } else { 46.0 };
+    let rows = total.div_ceil(2);
+    let height = 218 + rows * 26 + 8;
+
+    let mut segments = String::new();
+    let mut list = String::new();
+    for (i, route) in sorted.iter().enumerate() {
+        let class = name(route.state);
+        let w = 84.0 - 42.0 * (i as f64 / last);
+        let y = match route.state {
+            State::Differs => if i % 2 == 1 { 105 } else { 79 },
+            _ => 92,
+        };
+        segments.push_str(&format!(
+            "<path class=\"{}\" transform=\"translate({} {}) rotate(-90)\" d=\"{}\"><title>{}</title></path>\n",
+            class,
+            n(196.0 + i as f64 * step),
+            y,
+            lobe(w, step * 0.82),
+            escape(&format!("{}: {}", route.route, meaning(route.state))),
+        ));
+        let x = if i < rows { 40 } else { 460 };
+        let top = 218 + (i % rows) * 26;
+        list.push_str(&format!(
+            "<path class=\"{}\" transform=\"translate({} {}) rotate(-90)\" d=\"{}\"/><text x=\"{}\" y=\"{}\">{}</text>\
+<text class=\"soft\" x=\"{}\" y=\"{}\" text-anchor=\"end\">{}/{}</text>\n",
+            class,
+            x + 8,
+            top - 5,
+            lobe(17.0, 13.0),
+            x + 28,
+            top,
+            escape(&cut(&route.route, 32)),
+            x + 380,
+            top,
+            route.matched,
+            route.recorded,
+        ));
+    }
+    format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 880 {h}\" width=\"880\" height=\"{h}\" role=\"img\" aria-label=\"Rattle Anything: {s}\">\n\
+<style>\n{style}\n</style>\n\
+<rect class=\"ground\" width=\"880\" height=\"{h}\" rx=\"14\"/>\n\
+<path class=\"tail\" d=\"M0 40C60 40 120 47 164 50C172 51 172 133 164 134C120 137 60 144 0 144Z\"/>\
+<rect class=\"band\" x=\"110\" y=\"44\" width=\"10\" height=\"96\"/><rect class=\"band\" x=\"130\" y=\"44\" width=\"10\" height=\"96\"/>\
+<rect class=\"band\" x=\"150\" y=\"44\" width=\"10\" height=\"96\"/>\n\
+{segments}<text x=\"40\" y=\"182\">{s}</text>\n{list}</svg>\n",
+        h = height,
+        s = escape(&summary),
+        style = STYLE,
+        segments = segments,
+        list = list,
+    )
+}
+
+#[test]
+fn numbers_are_short() {
+    assert!(n(1.0) == "1" && n(-0.8) == "-0.8" && n(12.345) == "12.35" && n(0.0) == "0" && n(3.05) == "3.05");
+}

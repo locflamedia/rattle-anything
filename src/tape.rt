@@ -1,0 +1,194 @@
+//! The recorded exchanges.
+
+use super::http::{Headers, Request, Response};
+use super::json::{self, Json};
+use super::project::{Project, Stop, usage};
+use super::routes::{NOT_FOUND, route_of};
+use super::sha256::sha256;
+use super::text::{from_base64, to_base64};
+use std::io::Write;
+
+pub const REDACTED: &str = "[redacted]";
+
+pub struct Exchange {
+    pub route: String,
+    pub method: String,
+    pub path: String,
+    pub sent: Headers,
+    pub body: Vec<u8>,
+    pub status: u16,
+    pub headers: Headers,
+    pub answer: Vec<u8>,
+}
+
+pub struct Tape {
+    pub exchanges: Vec<Exchange>,
+    pub sha256: String,
+}
+
+fn is_secret(name: &str) -> bool {
+    matches!(name, "authorization" | "cookie" | "set-cookie" | "x-api-key")
+}
+
+fn is_dropped(name: &str) -> bool {
+    matches!(
+        name,
+        "connection" | "keep-alive" | "transfer-encoding" | "host" | "content-length" | "date" | "accept-encoding"
+    )
+}
+
+fn pack_headers(headers: &Headers, keep_secrets: bool) -> Json {
+    let mut out = Json::object();
+    for entry in headers.iter() {
+        if is_dropped(&entry.0) {
+            continue;
+        }
+        let value = if is_secret(&entry.0) && !keep_secrets {
+            String::from(REDACTED)
+        } else {
+            match out.get(&entry.0).and_then(|v: &Json| v.as_str()) {
+                Some(before) => format!("{}, {}", before, entry.1),
+                None => entry.1.clone(),
+            }
+        };
+        out.set(&entry.0, Json::Str(value));
+    }
+    out
+}
+
+fn unpack_headers(value: Option<&Json>) -> Headers {
+    let mut out: Headers = Vec::new();
+    if let Some(Json::Obj(fields)) = value {
+        for field in fields.iter() {
+            out.push((field.0.clone(), String::from(field.1.as_str().unwrap_or(""))));
+        }
+    }
+    out
+}
+
+fn pack_body(body: &[u8]) -> Json {
+    if body.is_empty() {
+        return Json::Null;
+    }
+    match std::str::from_utf8(body) {
+        Ok(text) => Json::object().with("text", json::text(text)),
+        Err(_) => Json::object().with("base64", Json::Str(to_base64(body))),
+    }
+}
+
+fn unpack_body(value: Option<&Json>) -> Option<Vec<u8>> {
+    match value {
+        None | Some(Json::Null) => Some(Vec::new()),
+        Some(body) => {
+            if let Some(text) = body.get("text").and_then(|v: &Json| v.as_str()) {
+                return Some(Vec::from(text.as_bytes()));
+            }
+            from_base64(body.get("base64").and_then(|v: &Json| v.as_str())?)
+        }
+    }
+}
+
+pub struct Recorder {
+    path: String,
+    routes: Vec<String>,
+    keep_secrets: bool,
+    count: usize,
+}
+
+impl Recorder {
+    pub fn open(project: &Project, keep_secrets: bool, fresh: bool) -> Result<Recorder, Stop> {
+        project.make_folder()?;
+        let count = if fresh {
+            super::project::write(&project.path("tape.jsonl"), b"")?;
+            0
+        } else {
+            read(project)?.exchanges.len()
+        };
+        Ok(Recorder { path: project.path("tape.jsonl"), routes: project.routes.clone(), keep_secrets, count })
+    }
+
+    /// Appends an exchange and gives its number and route.
+    pub fn add(&mut self, request: &Request, response: &Response) -> Result<(String, String), String> {
+        self.count += 1;
+        let id = format!("{:04}", self.count);
+        let route = route_of(&request.method, &request.path, &self.routes);
+        let line = Json::object()
+            .with("id", json::text(&id))
+            .with("route", json::text(&route))
+            .with(
+                "request",
+                Json::object()
+                    .with("method", json::text(&request.method))
+                    .with("path", json::text(&request.path))
+                    .with("headers", pack_headers(&request.headers, self.keep_secrets))
+                    .with("body", pack_body(&request.body)),
+            )
+            .with(
+                "response",
+                Json::object()
+                    .with("status", json::number(response.status as u64))
+                    .with("headers", pack_headers(&response.headers, self.keep_secrets))
+                    .with("body", pack_body(&response.body)),
+            );
+        let mut bytes = line.compact().into_bytes();
+        bytes.push(b'\n');
+        let written = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(self.path.as_str())
+            .and_then(|mut file| file.write_all(&bytes));
+        match written {
+            Ok(()) => Ok((id, route)),
+            Err(error) => Err(format!("cannot write {}: {}", self.path, error)),
+        }
+    }
+}
+
+fn exchange(line: &str) -> Option<Exchange> {
+    let value = json::parse(line)?;
+    let request = value.get("request")?;
+    let response = value.get("response")?;
+    Some(Exchange {
+        route: value.text_at("route"),
+        method: request.text_at("method"),
+        path: request.text_at("path"),
+        sent: unpack_headers(request.get("headers")),
+        body: unpack_body(request.get("body"))?,
+        status: u16::try_from(response.get("status")?.as_u64()?).ok()?,
+        headers: unpack_headers(response.get("headers")),
+        answer: unpack_body(response.get("body"))?,
+    })
+}
+
+pub fn read(project: &Project) -> Result<Tape, Stop> {
+    let raw = match std::fs::read(project.path("tape.jsonl").as_str()) {
+        Ok(raw) => raw,
+        Err(_) => return Ok(Tape { exchanges: Vec::new(), sha256: String::new() }),
+    };
+    let text = match std::str::from_utf8(&raw) {
+        Ok(text) => text,
+        Err(_) => return usage(String::from("the tape is not UTF-8")),
+    };
+    let mut exchanges: Vec<Exchange> = Vec::new();
+    for (i, line) in text.split('\n').enumerate() {
+        if line.is_empty() {
+            continue;
+        }
+        match exchange(line) {
+            Some(exchange) => exchanges.push(exchange),
+            None => return usage(format!("line {} of the tape can't be read", i + 1)),
+        }
+    }
+    let mut answered: Vec<String> = Vec::new();
+    for e in exchanges.iter() {
+        if e.status != 404 && !answered.contains(&e.route) {
+            answered.push(e.route.clone());
+        }
+    }
+    for e in exchanges.iter_mut() {
+        if !answered.contains(&e.route) {
+            e.route = String::from(NOT_FOUND);
+        }
+    }
+    Ok(Tape { exchanges, sha256: sha256(&raw) })
+}

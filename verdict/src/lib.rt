@@ -1,0 +1,65 @@
+#![targets("x86_64-linux")]
+
+//! The only code that may call two answers equal, or a route matching or proved.
+
+#[derive(Clone, Copy)]
+pub enum State {
+    Old,
+    Differs,
+    Matches,
+    Proved,
+}
+
+#[total]
+pub fn same(a: &[u8], b: &[u8]) -> bool
+    ensures no_wrong_yes { result ≡ true → a.now ≡ b.now }
+    ensures no_wrong_no { a.now ≡ b.now → result ≡ true }
+{
+    a == b
+}
+
+#[total]
+pub fn state(recorded: u64, matched: u64, unported: u64, proof: bool) -> State
+    ensures proved_needs { result ≡ types.Proved → (0 < recorded) × (matched ≡ recorded) × (proof ≡ true) }
+    ensures matches_needs { result ≡ types.Matches → (0 < recorded) × (matched ≡ recorded) }
+    ensures old_needs { result ≡ types.Old → unported ≡ recorded }
+{
+    if unported == recorded {
+        State::Old
+    } else if matched != recorded {
+        State::Differs
+    } else if recorded == 0 {
+        State::Differs
+    } else if proof {
+        State::Proved
+    } else {
+        State::Matches
+    }
+}
+
+/// Whether the front door may send this route to the port.
+#[total]
+pub fn ready(state: State) -> bool
+    ensures { result ≡ true → (state ≡ types.Matches) ⊎ (state ≡ types.Proved) }
+{
+    match state {
+        State::Old => false,
+        State::Differs => false,
+        State::Matches => true,
+        State::Proved => true,
+    }
+}
+
+/// Whether `replay` exits with 0. `idle` counts ignore rules that matched no field.
+#[total]
+pub fn passes(routes: u64, matching: u64, idle: u64) -> bool
+    ensures { result ≡ true → (0 < routes) × (matching ≡ routes) × (idle ≡ 0) }
+{
+    if routes == 0 {
+        false
+    } else if matching != routes {
+        false
+    } else {
+        idle == 0
+    }
+}

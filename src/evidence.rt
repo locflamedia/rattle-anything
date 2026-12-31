@@ -1,0 +1,100 @@
+//! What still counts: the last replay and the last proof, if nothing changed since.
+
+use super::json::Json;
+use super::project::{Project, hash_folder};
+use super::tape::Tape;
+use verdict::{State, state};
+
+pub struct Route {
+    pub route: String,
+    pub recorded: u64,
+    pub matched: u64,
+    pub ignored: u64,
+    pub state: State,
+    pub contracts: Vec<String>,
+}
+
+pub fn name(state: State) -> &'static str {
+    match state {
+        State::Old => "old",
+        State::Differs => "differs",
+        State::Matches => "matches",
+        State::Proved => "proved",
+    }
+}
+
+/// The functions that have a proved contract, as pairs of a route and a name.
+fn proofs(project: &Project, notes: &mut Vec<String>) -> Vec<(String, String)> {
+    let mut out: Vec<(String, String)> = Vec::new();
+    let proofs = match project.read("proofs.json") {
+        Some(proofs) => proofs,
+        None => return out,
+    };
+    let source = proofs.text_at("source");
+    let now = hash_folder(&format!("{}/{}", project.root, source)).unwrap_or_default();
+    if now.is_empty() || now != proofs.text_at("sourceSha256") {
+        notes.push(format!("{} changed since it was proved, so nothing counts as proved. Prove it again.", source));
+        return out;
+    }
+    if let Some(functions) = proofs.get("functions") {
+        for function in functions.items() {
+            if let Some(routes) = function.get("routes") {
+                for route in routes.items() {
+                    out.push((String::from(route.as_str().unwrap_or("")), function.text_at("name")));
+                }
+            }
+        }
+    }
+    out
+}
+
+pub fn current(project: &Project, tape: &Tape) -> (Vec<Route>, Vec<String>) {
+    let mut notes: Vec<String> = Vec::new();
+    let mut rows: Vec<Json> = Vec::new();
+    if let Some(evidence) = project.read("evidence.json") {
+        if evidence.text_at("tapeSha256") == tape.sha256 {
+            if let Some(list) = evidence.get("routes") {
+                for row in list.items() {
+                    rows.push(row.clone());
+                }
+            }
+        } else {
+            notes.push(String::from(
+                "The tape changed since the last replay, so nothing counts as matching. Run replay again.",
+            ));
+        }
+    }
+    let proved = proofs(project, &mut notes);
+
+    let mut routes: Vec<Route> = Vec::new();
+    for exchange in tape.exchanges.iter() {
+        if let Some(route) = routes.iter_mut().find(|r: &&mut Route| r.route == exchange.route) {
+            route.recorded += 1;
+            continue;
+        }
+        routes.push(Route {
+            route: exchange.route.clone(),
+            recorded: 1,
+            matched: 0,
+            ignored: 0,
+            state: State::Old,
+            contracts: Vec::new(),
+        });
+    }
+    for route in routes.iter_mut() {
+        for pair in proved.iter() {
+            if pair.0 == route.route {
+                route.contracts.push(pair.1.clone());
+            }
+        }
+        for row in rows.iter() {
+            if row.text_at("route") == route.route {
+                route.matched = row.number_at("matched");
+                route.ignored = row.number_at("ignored");
+                let unported = if row.text_at("state") == "old" { route.recorded } else { row.number_at("unported") };
+                route.state = state(route.recorded, route.matched, unported, !route.contracts.is_empty());
+            }
+        }
+    }
+    (routes, notes)
+}

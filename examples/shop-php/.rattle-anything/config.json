@@ -1,0 +1,15 @@
+{
+  "old": "http://127.0.0.1:8000",
+  "new": "http://127.0.0.1:4260",
+  "headers": [
+    "content-type"
+  ],
+  "routes": [],
+  "ignore": [
+    {
+      "route": "GET /now",
+      "path": "$.now",
+      "why": "changed between two runs of the original"
+    }
+  ]
+}

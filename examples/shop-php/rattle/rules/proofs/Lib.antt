@@ -1,0 +1,16 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.rules.specs use fee
+from native.Nat use le_trans, mul-le-mul_left, mul-le-mul_right
+
+pub product-le : (a b c d : ℕ) → a ≤ c → b ≤ d → a * b ≤ c * d
+product-le a b c d first second = le_trans (mul-le-mul_right b first) (mul-le-mul_left c second)
+
+pub ruleset default_tactic = (auto, product-le)
+
+-- A heavier parcel never ships for less.
+pub fee-monotone : (a b : ℕ) → a ≤ b → fee a ≤ fee b
+fee-monotone a b heavier = grind_qf heavier

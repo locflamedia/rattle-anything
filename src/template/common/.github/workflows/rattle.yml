@@ -1,0 +1,62 @@
+name: rattle
+on:
+  push:
+    paths: ["rattle/**", ".rattle-anything/**", ".github/workflows/rattle.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: rattle-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  port:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      TOOLCHAIN: /tmp/toolchain
+      CACHE: /tmp/rattle-cache
+      RATTLE_ANYTHING: /tmp/rattle-anything
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the pinned compiler
+        run: rattle/toolchain "$TOOLCHAIN"
+      - name: Fetch rattle-anything
+        run: |
+          curl -fsSL --retry 3 -o /tmp/rattle-anything https://github.com/locflamedia/rattle-anything/releases/download/v0.1.0/rattle-anything-x86_64-linux
+          chmod +x /tmp/rattle-anything
+      - name: Restore Rattle's own library
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.CACHE }}
+          key: rattle-library-3237c1496-1
+      - name: Prove the rules
+        run: rattle/prove
+      - name: Build the server
+        run: rattle/build
+      - name: Replay the tape
+        run: |
+          rattle/out/port &
+          sleep 1
+          $RATTLE_ANYTHING replay --to http://127.0.0.1:4260
+      - name: Status
+        if: always()
+        run: $RATTLE_ANYTHING status --svg rattle.svg
+      - name: Save Rattle's own library
+        if: always() && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.CACHE }}
+          key: rattle-library-3237c1496-1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rattle
+          include-hidden-files: true
+          path: |
+            .rattle-anything
+            rattle.svg
+            rattle/out/port

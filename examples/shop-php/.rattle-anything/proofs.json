@@ -1,0 +1,28 @@
+{
+  "compiler": "3237c1496",
+  "source": "rattle/rules",
+  "sourceSha256": "d97a855b22933c053030de69b58417811bb2213fa0aa49d5be24d8de3a466a87",
+  "functions": [
+    {
+      "name": "price",
+      "contract": "ensures exact { (t : ℕ) → result ≡ Some t → t ≡ cents * qty }\nensures refuses { result ≡ None → (999999999 < cents) ⊎ (qty < 1) ⊎ (999 < qty) }",
+      "routes": [
+        "GET /price/:n"
+      ]
+    },
+    {
+      "name": "discount",
+      "contract": "ensures adds_up { (off pay : ℕ) → result ≡ Some (off, pay) → off + pay ≡ total }\nensures rounds_down { (off pay : ℕ) → result ≡ Some (off, pay) → (off * 100 ≤ total * percent) × (total * percent < off * 100 + 100) }\nensures refuses { result ≡ None → (999999999 < total) ⊎ (100 < percent) }",
+      "routes": [
+        "POST /discount"
+      ]
+    },
+    {
+      "name": "shipping",
+      "contract": "ensures { result ≡ specs.fee grams }",
+      "routes": [
+        "GET /shipping"
+      ]
+    }
+  ]
+}

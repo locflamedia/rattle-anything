@@ -1,0 +1,265 @@
+//! Two answers, and where they differ. Only `verdict::same` decides that two pieces are equal.
+
+use super::http::{Headers, Response, header};
+use super::json::{self, Json, quote};
+use super::project::Rule;
+use super::tape::Exchange;
+use super::text::cut;
+use verdict::same;
+
+pub struct Difference {
+    pub path: String,
+    pub expected: String,
+    pub got: String,
+}
+
+pub struct Found {
+    pub differences: Vec<Difference>,
+    /// For each rule, how many fields it covered.
+    pub covered: Vec<u64>,
+}
+
+const MISSING: &str = "(missing)";
+
+fn show(value: Option<&Json>) -> String {
+    match value {
+        Some(value) => cut(&value.compact(), 60),
+        None => String::from(MISSING),
+    }
+}
+
+/// Whether a rule's path, in which `[*]` stands for any index, is this path.
+fn covers(rule: &str, path: &str) -> bool {
+    let rule = rule.as_bytes();
+    let path = path.as_bytes();
+    let mut i = 0usize;
+    let mut j = 0usize;
+    while i < rule.len() {
+        if rule.get(i..).unwrap_or(&[]).starts_with(b"[*]") {
+            if path.get(j) != Some(&b'[') {
+                return false;
+            }
+            j += 1;
+            let start = j;
+            while path.get(j).is_some_and(|b: &u8| b.is_ascii_digit()) {
+                j += 1;
+            }
+            if j == start || path.get(j) != Some(&b']') {
+                return false;
+            }
+            i += 3;
+            j += 1;
+        } else {
+            if path.get(j) != rule.get(i) {
+                return false;
+            }
+            i += 1;
+            j += 1;
+        }
+    }
+    j == path.len()
+}
+
+/// `$.a[3].b` as `$.a[*].b`.
+pub fn any_index(path: &str) -> String {
+    let mut out = String::new();
+    let mut held = String::new();
+    for c in path.chars() {
+        if c == '[' {
+            out.push_str(&held);
+            held = String::from("[");
+        } else if !held.is_empty() {
+            if c.is_ascii_digit() {
+                held.push(c);
+            } else if c == ']' && held.len() > 1 {
+                out.push_str("[*]");
+                held.clear();
+            } else {
+                out.push_str(&held);
+                out.push(c);
+                held.clear();
+            }
+        } else {
+            out.push(c);
+        }
+    }
+    out.push_str(&held);
+    out
+}
+
+fn at_key(path: &str, key: &str) -> String {
+    let mut plain = !key.is_empty();
+    for (i, b) in key.bytes().enumerate() {
+        if !(b == b'_' || b.is_ascii_alphabetic() || (i > 0 && b.is_ascii_digit())) {
+            plain = false;
+        }
+    }
+    if plain { format!("{}.{}", path, key) } else { format!("{}[{}]", path, quote(key)) }
+}
+
+struct Walk<'a> {
+    rules: &'a [&'a Rule],
+    found: Found,
+}
+
+impl<'a> Walk<'a> {
+    fn differ(&mut self, path: &str, expected: String, got: String) {
+        self.found.differences.push(Difference { path: String::from(path), expected, got });
+    }
+
+    fn leaf(&mut self, path: &str, expected: &Json, got: &Json) {
+        if !same(expected.compact().as_bytes(), got.compact().as_bytes()) {
+            self.differ(path, show(Some(expected)), show(Some(got)));
+        }
+    }
+
+    fn value(&mut self, path: &str, expected: Option<&Json>, got: Option<&Json>) {
+        for (i, rule) in self.rules.iter().enumerate() {
+            if covers(&rule.path, path) {
+                if let Some(count) = self.found.covered.get_mut(i) {
+                    *count += 1;
+                }
+                return;
+            }
+        }
+        match (expected, got) {
+            (Some(Json::Obj(a)), Some(Json::Obj(b))) => {
+                for field in a.iter() {
+                    let other = got.and_then(|v: &Json| v.get(&field.0));
+                    self.value(&at_key(path, &field.0), Some(&field.1), other);
+                }
+                for field in b.iter() {
+                    if expected.and_then(|v: &Json| v.get(&field.0)).is_none() {
+                        self.value(&at_key(path, &field.0), None, Some(&field.1));
+                    }
+                }
+            }
+            (Some(Json::Arr(a)), Some(Json::Arr(b))) => {
+                if a.len() != b.len() {
+                    self.differ(&format!("{}.length", path), format!("{}", a.len()), format!("{}", b.len()));
+                }
+                for (i, (left, right)) in a.iter().zip(b.iter()).enumerate() {
+                    self.value(&format!("{}[{}]", path, i), Some(left), Some(right));
+                }
+            }
+            (Some(a), Some(b)) => self.leaf(path, a, b),
+            _ => self.differ(path, show(expected), show(got)),
+        }
+    }
+}
+
+fn normal(value: Option<&str>) -> String {
+    let value = match value {
+        Some(value) => value,
+        None => return String::from(MISSING),
+    };
+    let mut out = String::new();
+    for (i, part) in value.split(';').enumerate() {
+        if i > 0 {
+            out.push_str("; ");
+        }
+        out.push_str(&part.trim().to_lowercase());
+    }
+    out
+}
+
+fn as_json(headers: &Headers, body: &[u8]) -> Option<Json> {
+    let kind = header(headers, "content-type")?.to_ascii_lowercase();
+    let media = match kind.split_once(';') {
+        Some((media, _)) => media.trim(),
+        None => kind.trim(),
+    };
+    if !(media.ends_with("/json") || media.ends_with("+json")) {
+        return None;
+    }
+    json::parse(std::str::from_utf8(body).ok()?)
+}
+
+fn near(body: &[u8], at: usize) -> String {
+    let end = body.len().min(at + 24);
+    quote(&String::from_utf8_lossy(body.get(at..end).unwrap_or(&[])))
+}
+
+pub fn compare(expected: &Exchange, got: &Response, names: &[String], rules: &[&Rule]) -> Found {
+    let mut walk = Walk { rules, found: Found { differences: Vec::new(), covered: vec![0; rules.len()] } };
+    let (status, other) = (format!("{}", expected.status), format!("{}", got.status));
+    if !same(status.as_bytes(), other.as_bytes()) {
+        walk.differ("status", status, other);
+    }
+    for name in names.iter() {
+        let (a, b) = (normal(header(&expected.headers, name)), normal(header(&got.headers, name)));
+        if !same(a.as_bytes(), b.as_bytes()) {
+            walk.differ(name, a, b);
+        }
+    }
+    let left = as_json(&expected.headers, &expected.answer);
+    let right = as_json(&got.headers, &got.body);
+    match (left, right) {
+        (Some(left), Some(right)) => walk.value("$", Some(&left), Some(&right)),
+        _ => {
+            if !same(&expected.answer, &got.body) {
+                let mut at = 0usize;
+                while at < expected.answer.len() && expected.answer.get(at) == got.body.get(at) {
+                    at += 1;
+                }
+                walk.differ(&format!("body byte {}", at), near(&expected.answer, at), near(&got.body, at));
+            }
+        }
+    }
+    walk.found
+}
+
+#[cfg(test)]
+fn differences(a: &str, b: &str, kind: &str, rules: &[&Rule]) -> Vec<String> {
+    let headers = |kind: &str| vec![(String::from("content-type"), String::from(kind))];
+    let expected = Exchange {
+        route: String::new(),
+        method: String::new(),
+        path: String::new(),
+        sent: Vec::new(),
+        body: Vec::new(),
+        status: 200,
+        headers: headers(kind),
+        answer: Vec::from(a.as_bytes()),
+    };
+    let got = Response { status: 200, headers: headers(kind), body: Vec::from(b.as_bytes()) };
+    let names = [String::from("content-type")];
+    let mut out: Vec<String> = Vec::new();
+    for d in compare(&expected, &got, &names, rules).differences {
+        out.push(format!("{} {} {}", d.path, d.expected, d.got));
+    }
+    out
+}
+
+#[test]
+fn order_and_spacing_do_not_matter() {
+    assert!(differences("{\"a\":1,\"b\":[2]}", "{ \"b\": [2], \"a\": 1 }", "application/json", &[]).is_empty());
+}
+
+#[test]
+fn numbers_keys_types_and_lengths_do() {
+    let json = "application/problem+json; charset=utf-8";
+    assert!(differences("{\"a\":1}", "{\"a\":1.0}", json, &[]) == ["$.a 1 1.0"]);
+    assert!(differences("[9007199254740993]", "[9007199254740992]", json, &[]) == ["$[0] 9007199254740993 9007199254740992"]);
+    assert!(differences("{\"a\":null}", "{}", json, &[]) == ["$.a null (missing)"]);
+    assert!(differences("{}", "{\"a b\":1}", json, &[]) == ["$[\"a b\"] (missing) 1"]);
+    assert!(differences("[1,2]", "[1]", json, &[]) == ["$.length 2 1"]);
+    assert!(differences("\"1\"", "1", json, &[]) == ["$ \"1\" 1"]);
+    assert!(differences("[]", "{}", json, &[]) == ["$ [] {}"]);
+}
+
+#[test]
+fn other_bodies_are_bytes() {
+    assert!(differences("abc", "abd", "text/plain", &[]) == ["body byte 2 \"c\" \"d\""]);
+    assert!(differences("{\"a\":1", "{\"a\": 1", "application/json", &[]).len() == 1);
+}
+
+#[test]
+fn a_rule_covers_every_index() {
+    let rule = Rule { route: String::new(), path: String::from("$.items[*].at"), why: String::new() };
+    let a = "{\"items\":[{\"at\":1,\"n\":1},{\"at\":2,\"n\":2}]}";
+    let b = "{\"items\":[{\"at\":9,\"n\":1},{\"at\":{},\"n\":3}]}";
+    assert!(differences(a, b, "application/json", &[&rule]) == ["$.items[1].n 2 3"]);
+    assert!(!covers("$.items[*]", "$.items[1].n") && !covers("$.a", "$.ab") && covers("$[*][*]", "$[1][22]"));
+    assert!(any_index("$.a[12].b[\"3\"][4]") == "$.a[*].b[\"3\"][*]");
+}

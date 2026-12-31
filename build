@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Compiles rattle-anything into out/rattle-anything, and with --test runs its #[test] functions first.
+#
+#   src/template/common/rattle/toolchain /tmp/toolchain
+#   TOOLCHAIN=/tmp/toolchain ./build --test
+#
+# The tool calls libc to start programs, so `cc` links that part. After scripts/build of omnet-systems/rattle-http (MIT).
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+toolchain=$(cd "${TOOLCHAIN:?set TOOLCHAIN to the folder that src/template/common/rattle/toolchain filled}" && pwd)
+root=$toolchain/source/rattle
+out=$here/out
+work=$out/objects
+rm -rf "$work" && mkdir -p "$work"
+names=core,os,access,heap,global,alloc,std
+below=() exports=() objects=()
+
+rattle() { (cd "$root" && build/rattle "$@"); }
+crate() { # name, source, flags...
+  local name=$1 source=$2; shift 2
+  rattle interface "$@" --crate-name "$name" --library-crates "$names" "${below[@]}" \
+    --output "$work/$name.rti" --codegen-output "$work/$name.rtc" "$source"
+  object "$name" "$source" "$@"
+  below+=(--interface "$work/$name.rti" --codegen-interface "$work/$name.rtc")
+}
+object() { # name, source, flags...
+  local name=$1 source=$2; shift 2
+  rattle bodies "$@" --crate-name "$name" --library-crates "$names" "${below[@]}" \
+    --output "$work/$name.rtb" --export-output "$work/$name.rtg" "$source"
+  rattle object "$work/$name.rtb" "${exports[@]}" --crate-name "$name" --library-crates "$names" --output "$work/$name.rts"
+  exports+=("$work/$name.rtg")
+  objects+=("$work/$name.rts")
+}
+link() { # crate with main, output
+  rattle imports --crate-name "$1" --output "$work/$1.imports.o" "${objects[@]}"
+  cc -static "$work/$1.imports.o" -o "$work/$1.image"
+  rattle link "${objects[@]}" --unproved --image "$work/$1.image" --crate-name "$1" --library-crates "$names" --output "$2" \
+    2>&1 | { grep -v '^note: this build checks no proof' || true; }
+}
+
+for name in core os global alloc access heap std; do crate "$name" "library/$name/src/lib.rt"; done
+crate verdict "$here/verdict/src/lib.rt"
+
+if [ "${1:-}" = --test ]; then
+  kept_below=("${below[@]}") kept_exports=("${exports[@]}") kept_objects=("${objects[@]}")
+  rattle test-list --crate-name tool --library-crates "$names" "${below[@]}" --output "$work/tests.list" "$here/src/main.rt"
+  crate tool "$here/src/main.rt" --tests
+  object harness bazel/harness/plain.rt
+  link harness "$out/tests"
+  bash "$root/bazel/run_tests.sh" "$out/tests" "$out/tests" "$work/tests.list" 60
+  below=("${kept_below[@]}") exports=("${kept_exports[@]}") objects=("${kept_objects[@]}")
+fi
+
+object main "$here/src/main.rt"
+link main "$out/rattle-anything"
+ls -l "$out/rattle-anything"

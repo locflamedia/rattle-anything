@@ -1,0 +1,520 @@
+#![dialect(Rust)]
+#![targets("x86_64-linux")]
+
+//! rattle-anything: move a web service to Rattle one endpoint at a time.
+
+mod compare;
+mod evidence;
+mod figure;
+mod http;
+mod init;
+mod json;
+mod process;
+mod project;
+mod proofs;
+mod replay;
+mod routes;
+mod sha256;
+mod tape;
+mod text;
+
+use evidence::{Route, current, name};
+use http::{Failure, Headers, Request, header, send, serve};
+use json::Json;
+use project::{Project, Stop, usage, write};
+use replay::{Row, replay};
+use routes::route_of;
+use std::sync::Mutex;
+use tape::{Exchange, Recorder, Tape};
+use text::{pad, plural, utc};
+use verdict::{passes, ready, state};
+
+const HELP: &str = "rattle-anything 0.1.0: move a web service to Rattle one endpoint at a time
+
+  record --from URL [--port 4100]        proxy to the original, write the tape
+  record --from URL --requests FILE      send a JSONL file of requests instead
+  settle --from URL [--write]            find fields that change by themselves
+  init                                   write the Rattle project in rattle/
+  replay --to URL [--route \"GET /x\"]     compare the port with the tape
+  front --old URL --new URL [--port 4200]  matching routes to the port, rest to the original
+  status [--svg FILE]                    one line per route, and the figure
+  proofs FOLDER                          list the contracts there (rattle/prove runs this)
+
+  -C DIR            project folder (default: here)
+  --header \"a: b\"   add a header when sending the tape, such as a token
+  --keep-secrets    keep authorization and cookies on the tape
+
+Exit codes: 0 pass, 1 a check failed, 2 usage error, 3 cannot reach a server.
+Unofficial. Not affiliated with Anthropic.";
+
+struct Options {
+    values: Vec<(String, String)>,
+    flags: Vec<String>,
+    words: Vec<String>,
+}
+
+impl Options {
+    fn read() -> Result<Options, Stop> {
+        let mut options = Options { values: Vec::new(), flags: Vec::new(), words: Vec::new() };
+        let mut args = std::env::args();
+        let _program = args.next();
+        while let Some(arg) = args.next() {
+            let (key, given) = if arg == "-C" {
+                (String::from("project"), None)
+            } else if arg == "-h" {
+                (String::from("help"), None)
+            } else if let Some(long) = arg.strip_prefix("--") {
+                match long.split_once('=') {
+                    Some((key, value)) => (String::from(key), Some(String::from(value))),
+                    None => (String::from(long), None),
+                }
+            } else {
+                options.words.push(arg);
+                continue;
+            };
+            match key.as_str() {
+                "write" | "keep-secrets" | "help" => options.flags.push(key),
+                "from" | "to" | "old" | "new" | "port" | "requests" | "route" | "svg" | "header" | "project" => {
+                    match given {
+                        Some(value) => options.values.push((key, value)),
+                        None => match args.next() {
+                            Some(value) => options.values.push((key, value)),
+                            None => return usage(format!("--{} needs a value", key)),
+                        },
+                    }
+                }
+                _ => return usage(format!("unknown option: --{}", key)),
+            }
+        }
+        Ok(options)
+    }
+
+    fn get(&self, key: &str) -> Option<&String> {
+        for entry in self.values.iter() {
+            if entry.0 == key {
+                return Some(&entry.1);
+            }
+        }
+        None
+    }
+
+    fn has(&self, flag: &str) -> bool {
+        self.flags.iter().any(|f: &String| f == flag)
+    }
+
+    fn port(&self, usual: u16) -> Result<u16, Stop> {
+        match self.get("port") {
+            None => Ok(usual),
+            Some(text) => match text.parse::<u16>() {
+                Ok(port) => Ok(port),
+                Err(_) => usage(format!("--port needs a number, got {}", text)),
+            },
+        }
+    }
+
+    fn headers(&self) -> Result<Headers, Stop> {
+        let mut out: Headers = Vec::new();
+        for entry in self.values.iter() {
+            if entry.0 == "header" {
+                match entry.1.split_once(':') {
+                    Some((key, value)) if !key.trim().is_empty() => {
+                        out.push((key.trim().to_ascii_lowercase(), String::from(value.trim())));
+                    }
+                    _ => return usage(format!("--header needs \"name: value\", got {}", entry.1)),
+                }
+            }
+        }
+        Ok(out)
+    }
+}
+
+fn unreachable<T>(failure: Failure) -> Result<T, Stop> {
+    Err(Stop::Unreachable(failure.message))
+}
+
+fn request_from(line: &str) -> Option<Request> {
+    let value = json::parse(line)?;
+    let path = String::from(value.get("path")?.as_str()?);
+    let method = String::from(value.get("method").and_then(|v: &Json| v.as_str()).unwrap_or("GET"));
+    let mut headers: Headers = Vec::new();
+    if let Some(Json::Obj(fields)) = value.get("headers") {
+        for field in fields.iter() {
+            headers.push((field.0.to_ascii_lowercase(), String::from(field.1.as_str()?)));
+        }
+    }
+    let body = match value.get("body") {
+        None => Vec::new(),
+        Some(Json::Str(text)) => Vec::from(text.as_bytes()),
+        Some(other) => {
+            if header(&headers, "content-type").is_none() {
+                headers.insert(0, (String::from("content-type"), String::from("application/json")));
+            }
+            other.compact().into_bytes()
+        }
+    };
+    Some(Request { method, path, headers, body })
+}
+
+fn record(project: &Project, options: &Options) -> Result<u8, Stop> {
+    let from = project.old(options.get("from"), "record needs --from URL")?;
+    let mut config = project.config.clone();
+    config.set("old", json::text(&from));
+    let keep = options.has("keep-secrets");
+    if let Some(file) = options.get("requests") {
+        let lines = match std::fs::read_to_string(file.as_str()) {
+            Ok(lines) => lines,
+            Err(error) => return usage(format!("cannot read {}: {}", file, error)),
+        };
+        let mut recorder = Recorder::open(project, keep, true)?;
+        let mut routes: Vec<String> = Vec::new();
+        let mut count = 0u64;
+        for line in lines.split('\n') {
+            if line.is_empty() {
+                continue;
+            }
+            let request = match request_from(line) {
+                Some(request) => request,
+                None => return usage(format!("not a request: {}", line)),
+            };
+            let response = match send(&from, &request) {
+                Ok(response) => response,
+                Err(failure) => return unreachable(failure),
+            };
+            match recorder.add(&request, &response) {
+                Ok((_, route)) => {
+                    if !routes.contains(&route) {
+                        routes.push(route);
+                    }
+                }
+                Err(why) => return usage(why),
+            }
+            count += 1;
+        }
+        project.save("config.json", &config)?;
+        println!(
+            "Recorded {} on {} in {}",
+            plural(count, "request"),
+            plural(routes.len() as u64, "route"),
+            project.path("tape.jsonl")
+        );
+        return Ok(0);
+    }
+    let port = options.port(4100)?;
+    if let Err(why) = http::address(&from) {
+        return usage(why);
+    }
+    let recorder = Mutex::new(Recorder::open(project, keep, false)?);
+    project.save("config.json", &config)?;
+    let ready = format!("http://127.0.0.1:{} forwards to {}. Stop with Ctrl-C.", port, from);
+    let served = serve(port, &ready, move |request: &Request| {
+        let response = send(&from, request)?;
+        let added = match recorder.lock() {
+            Ok(mut recorder) => recorder.add(request, &response),
+            Err(_) => Err(String::from("the tape is locked")),
+        };
+        match added {
+            Ok((id, route)) => println!("{}  {}  {}", id, response.status, route),
+            Err(why) => eprintln!("{}", why),
+        }
+        Ok(response)
+    });
+    match served {
+        Ok(()) => Ok(0),
+        Err(why) => usage(why),
+    }
+}
+
+fn all(tape: &Tape) -> Vec<&Exchange> {
+    tape.exchanges.iter().collect()
+}
+
+fn settle(project: &Project, options: &Options, tape: &Tape) -> Result<u8, Stop> {
+    let from = project.old(options.get("from"), "settle needs --from URL")?;
+    let extra = options.headers()?;
+    let outcome = match replay(&all(tape), &from, &project.headers, &project.ignore, &extra) {
+        Ok(outcome) => outcome,
+        Err(failure) => return unreachable(failure),
+    };
+    if outcome.bugs.is_empty() {
+        println!("The original gave the same answers twice.");
+        return Ok(0);
+    }
+    let mut rules: Vec<Json> = Vec::new();
+    for bug in outcome.bugs.iter() {
+        let change = format!("{}  {}  was {}, now {}", bug.route, bug.path, bug.expected, bug.got);
+        if bug.path.starts_with('$') {
+            let path = compare::any_index(bug.path.strip_suffix(".length").unwrap_or(&bug.path));
+            rules.push(
+                Json::object()
+                    .with("route", json::text(&bug.route))
+                    .with("path", json::text(&path))
+                    .with("why", json::text("changed between two runs of the original")),
+            );
+            println!("{}", change);
+        } else {
+            println!("{}  (cannot be ignored: look at it)", change);
+        }
+    }
+    println!();
+    let found = rules.len();
+    if options.has("write") {
+        let mut config = project.config.clone();
+        let mut ignore: Vec<Json> = Vec::new();
+        if let Some(before) = config.get("ignore") {
+            for rule in before.items() {
+                ignore.push(rule.clone());
+            }
+        }
+        ignore.extend(rules);
+        config.set("ignore", Json::Arr(ignore));
+        project.save("config.json", &config)?;
+        println!("Added {} to config.json. Check each reason.", plural(found as u64, "ignore rule"));
+    } else {
+        println!("These fields change by themselves. Run settle --write to ignore them.");
+    }
+    Ok(if found == outcome.bugs.len() { 0 } else { 1 })
+}
+
+fn start(project: &Project, tape: &Tape) -> Result<u8, Stop> {
+    let mut routes: Vec<String> = Vec::new();
+    for exchange in tape.exchanges.iter() {
+        if !routes.contains(&exchange.route) {
+            routes.push(exchange.route.clone());
+        }
+    }
+    let (written, kept) = init::init(&project.root, &routes)?;
+    for file in written.iter() {
+        println!("wrote  {}", file);
+    }
+    for file in kept.iter() {
+        println!("kept   {}", file);
+    }
+    println!();
+    println!(
+        "Write the port in rattle/port and its rules in rattle/rules, then push: the workflow compiles, proves and replays."
+    );
+    Ok(0)
+}
+
+fn state_of(row: &Row) -> verdict::State {
+    state(row.recorded, row.matched, row.unported, false)
+}
+
+fn check(project: &Project, options: &Options, tape: &Tape) -> Result<u8, Stop> {
+    let to = match options.get("to") {
+        Some(url) => url.clone(),
+        None => project.config.text_at("new"),
+    };
+    let mut exchanges = all(tape);
+    if let Some(route) = options.get("route") {
+        exchanges.retain(|e: &&Exchange| e.route == *route);
+        if exchanges.is_empty() {
+            return usage(format!("no request on the tape for {}", route));
+        }
+    }
+    let extra = options.headers()?;
+    let outcome = match replay(&exchanges, &to, &project.headers, &project.ignore, &extra) {
+        Ok(outcome) => outcome,
+        Err(failure) => return unreachable(failure),
+    };
+
+    let mut saved: Vec<Json> = Vec::new();
+    if let (Some(route), Some(before)) = (options.get("route"), project.read("evidence.json")) {
+        if before.text_at("tapeSha256") == tape.sha256 {
+            if let Some(rows) = before.get("routes") {
+                for row in rows.items() {
+                    if row.text_at("route") != *route {
+                        saved.push(row.clone());
+                    }
+                }
+            }
+        }
+    }
+    let (mut matched, mut recorded, mut matching, mut idle) = (0u64, 0u64, 0u64, 0u64);
+    let mut ported: Vec<&str> = Vec::new();
+    for row in outcome.rows.iter() {
+        let state = state_of(row);
+        matched += row.matched;
+        recorded += row.recorded;
+        if ready(state) {
+            matching += 1;
+        }
+        if name(state) != "old" {
+            ported.push(row.route.as_str());
+        }
+        saved.push(
+            Json::object()
+                .with("route", json::text(&row.route))
+                .with("recorded", json::number(row.recorded))
+                .with("matched", json::number(row.matched))
+                .with("ignored", json::number(row.ignored))
+                .with("unported", json::number(row.unported))
+                .with("state", json::text(name(state))),
+        );
+    }
+    let now = match std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) {
+        Ok(elapsed) => elapsed.as_secs(),
+        Err(_) => 0,
+    };
+    let evidence = Json::object()
+        .with("tapeSha256", json::text(&tape.sha256))
+        .with("at", Json::Str(utc(now)))
+        .with("to", json::text(&to))
+        .with("routes", Json::Arr(saved));
+    project.save("evidence.json", &evidence)?;
+
+    for bug in outcome.bugs.iter() {
+        if ported.iter().any(|r: &&str| *r == bug.route.as_str()) {
+            println!("{}", bug.shown());
+        }
+    }
+    for (rule, covered) in project.ignore.iter().zip(outcome.covered.iter()) {
+        match covered {
+            None => {}
+            Some(0) => {
+                idle += 1;
+                println!("ignore rule matched nothing: {} {}. Remove it.", rule.route, rule.path);
+            }
+            Some(count) => {
+                println!("ignored {}: {} {} ({})", plural(*count, "field"), rule.route, rule.path, rule.why);
+            }
+        }
+    }
+    let routes = outcome.rows.len() as u64;
+    println!(
+        "{} of {} requests match. {} of {} ported.",
+        matched,
+        recorded,
+        ported.len(),
+        plural(routes, "route")
+    );
+    Ok(if passes(routes, matching, idle) { 0 } else { 1 })
+}
+
+fn front(project: &Project, options: &Options, tape: &Tape) -> Result<u8, Stop> {
+    let old = project.old(options.get("old"), "front needs --old URL")?;
+    let new = match options.get("new") {
+        Some(url) => url.clone(),
+        None => project.config.text_at("new"),
+    };
+    let port = options.port(4200)?;
+    let (routes, notes) = current(project, tape);
+    let mut moved: Vec<String> = Vec::new();
+    for route in routes.iter() {
+        if ready(route.state) {
+            moved.push(route.route.clone());
+        }
+    }
+    for note in notes.iter() {
+        println!("{}", note);
+    }
+    let shown = if moved.is_empty() { String::from("nothing yet") } else { moved.join(", ") };
+    let hello = format!("http://127.0.0.1:{}\n  to {}: {}\n  to {}: everything else", port, new, shown, old);
+    let configured = project.routes.clone();
+    let served = serve(port, &hello, move |request: &Request| {
+        let route = route_of(&request.method, &request.path, &configured);
+        let by = |name: &str| (String::from("x-served-by"), String::from(name));
+        if moved.contains(&route) {
+            match send(&new, request) {
+                Ok(mut response) => {
+                    response.headers.push(by("rattle"));
+                    return Ok(response);
+                }
+                Err(failure) => {
+                    if !failure.refused {
+                        return Err(failure);
+                    }
+                    println!("{}  the port is down, asking the original", route);
+                }
+            }
+        }
+        let mut response = send(&old, request)?;
+        response.headers.push(by("original"));
+        Ok(response)
+    });
+    match served {
+        Ok(()) => Ok(0),
+        Err(why) => usage(why),
+    }
+}
+
+fn status(project: &Project, options: &Options, tape: &Tape) -> Result<u8, Stop> {
+    let (routes, notes) = current(project, tape);
+    let width = routes.iter().map(|r: &Route| r.route.chars().count()).max().unwrap_or(0);
+    let mut differs = false;
+    for r in routes.iter() {
+        let state = name(r.state);
+        differs = differs || state == "differs";
+        let hidden = if r.ignored > 0 { format!("  {} ignored", plural(r.ignored, "field")) } else { String::new() };
+        let proof = if state == "proved" { format!("  contract of {}", r.contracts.join(", ")) } else { String::new() };
+        println!("{} {}  {}/{}{}{}", pad(state, 8), pad(&r.route, width), r.matched, r.recorded, hidden, proof);
+    }
+    println!();
+    for note in notes.iter() {
+        println!("{}", note);
+    }
+    println!("matches: same answers on the recorded requests. proved: also a contract that holds for every input.");
+    println!("Neither says anything about requests that nobody recorded, or about the HTTP layer.");
+    if let Some(file) = options.get("svg") {
+        write(file, figure::figure(&routes).as_bytes())?;
+        println!("Wrote {}", file);
+    }
+    Ok(if differs { 1 } else { 0 })
+}
+
+fn run() -> Result<u8, Stop> {
+    let options = Options::read()?;
+    if options.has("help") {
+        println!("{}", HELP);
+        return Ok(0);
+    }
+    let command = match options.words.first() {
+        Some(command) => command.clone(),
+        None => {
+            println!("{}", HELP);
+            return Ok(2);
+        }
+    };
+    if command == "proofs" {
+        return match options.words.get(1) {
+            Some(folder) => {
+                print!("{}", proofs::proofs(folder)?.pretty());
+                Ok(0)
+            }
+            None => usage(String::from("proofs needs the folder of a crate")),
+        };
+    }
+    if options.words.len() > 1 || !matches!(command.as_str(), "record" | "settle" | "init" | "replay" | "front" | "status") {
+        return usage(format!("unknown command: {}", options.words.join(" ")));
+    }
+    let project = Project::open(options.get("project").map(|p: &String| p.as_str()).unwrap_or("."))?;
+    if command == "record" {
+        return record(&project, &options);
+    }
+    let tape = tape::read(&project)?;
+    if tape.exchanges.is_empty() {
+        return usage(String::from("the tape is empty: run record first"));
+    }
+    match command.as_str() {
+        "settle" => settle(&project, &options, &tape),
+        "init" => start(&project, &tape),
+        "replay" => check(&project, &options, &tape),
+        "front" => front(&project, &options, &tape),
+        _ => status(&project, &options, &tape),
+    }
+}
+
+fn main() {
+    let code = match run() {
+        Ok(code) => code,
+        Err(Stop::Usage(message)) => {
+            eprintln!("{}", message);
+            2
+        }
+        Err(Stop::Unreachable(message)) => {
+            eprintln!("{}", message);
+            3
+        }
+    };
+    std::process::exit(code as i32);
+}
