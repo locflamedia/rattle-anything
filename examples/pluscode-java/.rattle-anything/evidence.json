@@ -1,0 +1,70 @@
+{
+  "tapeSha256": "f909893fa03720c0971b25211c524704be078a10ca06ea132be9e9e41753218f",
+  "at": "2026-12-31T11:45:46Z",
+  "units": [
+    {
+      "unit": "isValidCode",
+      "recorded": 25,
+      "matched": 25,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 11197
+    },
+    {
+      "unit": "isShortCode",
+      "recorded": 25,
+      "matched": 25,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 11183
+    },
+    {
+      "unit": "isFullCode",
+      "recorded": 25,
+      "matched": 25,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 11220
+    },
+    {
+      "unit": "isShort",
+      "recorded": 25,
+      "matched": 25,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 11104
+    },
+    {
+      "unit": "isFull",
+      "recorded": 25,
+      "matched": 25,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 10995
+    },
+    {
+      "unit": "isPadded",
+      "recorded": 25,
+      "matched": 25,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 11149
+    },
+    {
+      "unit": "encode/3",
+      "recorded": 474,
+      "matched": 474,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 20500
+    },
+    {
+      "unit": "encode/2",
+      "recorded": 180,
+      "matched": 180,
+      "ignored": 0,
+      "todo": 0,
+      "fresh": 20478
+    }
+  ]
+}

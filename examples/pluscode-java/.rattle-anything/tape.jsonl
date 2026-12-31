@@ -1,0 +1,804 @@
+{"id":"0001","unit":"isValidCode","case":{"fn":"isValidCode","args":["8FWC2345+G6"]},"answer":{"ok":true}}
+{"id":"0002","unit":"isShortCode","case":{"fn":"isShortCode","args":["8FWC2345+G6"]},"answer":{"ok":false}}
+{"id":"0003","unit":"isFullCode","case":{"fn":"isFullCode","args":["8FWC2345+G6"]},"answer":{"ok":true}}
+{"id":"0004","unit":"isShort","case":{"fn":"isShort","args":["8FWC2345+G6"]},"answer":{"ok":false}}
+{"id":"0005","unit":"isFull","case":{"fn":"isFull","args":["8FWC2345+G6"]},"answer":{"ok":true}}
+{"id":"0006","unit":"isPadded","case":{"fn":"isPadded","args":["8FWC2345+G6"]},"answer":{"ok":false}}
+{"id":"0007","unit":"isValidCode","case":{"fn":"isValidCode","args":["8FWC2345+G6G"]},"answer":{"ok":true}}
+{"id":"0008","unit":"isShortCode","case":{"fn":"isShortCode","args":["8FWC2345+G6G"]},"answer":{"ok":false}}
+{"id":"0009","unit":"isFullCode","case":{"fn":"isFullCode","args":["8FWC2345+G6G"]},"answer":{"ok":true}}
+{"id":"0010","unit":"isShort","case":{"fn":"isShort","args":["8FWC2345+G6G"]},"answer":{"ok":false}}
+{"id":"0011","unit":"isFull","case":{"fn":"isFull","args":["8FWC2345+G6G"]},"answer":{"ok":true}}
+{"id":"0012","unit":"isPadded","case":{"fn":"isPadded","args":["8FWC2345+G6G"]},"answer":{"ok":false}}
+{"id":"0013","unit":"isValidCode","case":{"fn":"isValidCode","args":["8fwc2345+"]},"answer":{"ok":true}}
+{"id":"0014","unit":"isShortCode","case":{"fn":"isShortCode","args":["8fwc2345+"]},"answer":{"ok":false}}
+{"id":"0015","unit":"isFullCode","case":{"fn":"isFullCode","args":["8fwc2345+"]},"answer":{"ok":true}}
+{"id":"0016","unit":"isShort","case":{"fn":"isShort","args":["8fwc2345+"]},"answer":{"ok":false}}
+{"id":"0017","unit":"isFull","case":{"fn":"isFull","args":["8fwc2345+"]},"answer":{"ok":true}}
+{"id":"0018","unit":"isPadded","case":{"fn":"isPadded","args":["8fwc2345+"]},"answer":{"ok":false}}
+{"id":"0019","unit":"isValidCode","case":{"fn":"isValidCode","args":["8FWCX400+"]},"answer":{"ok":true}}
+{"id":"0020","unit":"isShortCode","case":{"fn":"isShortCode","args":["8FWCX400+"]},"answer":{"ok":false}}
+{"id":"0021","unit":"isFullCode","case":{"fn":"isFullCode","args":["8FWCX400+"]},"answer":{"ok":true}}
+{"id":"0022","unit":"isShort","case":{"fn":"isShort","args":["8FWCX400+"]},"answer":{"ok":false}}
+{"id":"0023","unit":"isFull","case":{"fn":"isFull","args":["8FWCX400+"]},"answer":{"ok":true}}
+{"id":"0024","unit":"isPadded","case":{"fn":"isPadded","args":["8FWCX400+"]},"answer":{"ok":true}}
+{"id":"0025","unit":"isValidCode","case":{"fn":"isValidCode","args":["84000000+"]},"answer":{"ok":true}}
+{"id":"0026","unit":"isShortCode","case":{"fn":"isShortCode","args":["84000000+"]},"answer":{"ok":false}}
+{"id":"0027","unit":"isFullCode","case":{"fn":"isFullCode","args":["84000000+"]},"answer":{"ok":true}}
+{"id":"0028","unit":"isShort","case":{"fn":"isShort","args":["84000000+"]},"answer":{"ok":false}}
+{"id":"0029","unit":"isFull","case":{"fn":"isFull","args":["84000000+"]},"answer":{"ok":true}}
+{"id":"0030","unit":"isPadded","case":{"fn":"isPadded","args":["84000000+"]},"answer":{"ok":true}}
+{"id":"0031","unit":"isValidCode","case":{"fn":"isValidCode","args":["WC2345+G6g"]},"answer":{"ok":true}}
+{"id":"0032","unit":"isShortCode","case":{"fn":"isShortCode","args":["WC2345+G6g"]},"answer":{"ok":true}}
+{"id":"0033","unit":"isFullCode","case":{"fn":"isFullCode","args":["WC2345+G6g"]},"answer":{"ok":false}}
+{"id":"0034","unit":"isShort","case":{"fn":"isShort","args":["WC2345+G6g"]},"answer":{"ok":true}}
+{"id":"0035","unit":"isFull","case":{"fn":"isFull","args":["WC2345+G6g"]},"answer":{"ok":false}}
+{"id":"0036","unit":"isPadded","case":{"fn":"isPadded","args":["WC2345+G6g"]},"answer":{"ok":false}}
+{"id":"0037","unit":"isValidCode","case":{"fn":"isValidCode","args":["2345+G6"]},"answer":{"ok":true}}
+{"id":"0038","unit":"isShortCode","case":{"fn":"isShortCode","args":["2345+G6"]},"answer":{"ok":true}}
+{"id":"0039","unit":"isFullCode","case":{"fn":"isFullCode","args":["2345+G6"]},"answer":{"ok":false}}
+{"id":"0040","unit":"isShort","case":{"fn":"isShort","args":["2345+G6"]},"answer":{"ok":true}}
+{"id":"0041","unit":"isFull","case":{"fn":"isFull","args":["2345+G6"]},"answer":{"ok":false}}
+{"id":"0042","unit":"isPadded","case":{"fn":"isPadded","args":["2345+G6"]},"answer":{"ok":false}}
+{"id":"0043","unit":"isValidCode","case":{"fn":"isValidCode","args":["45+G6"]},"answer":{"ok":true}}
+{"id":"0044","unit":"isShortCode","case":{"fn":"isShortCode","args":["45+G6"]},"answer":{"ok":true}}
+{"id":"0045","unit":"isFullCode","case":{"fn":"isFullCode","args":["45+G6"]},"answer":{"ok":false}}
+{"id":"0046","unit":"isShort","case":{"fn":"isShort","args":["45+G6"]},"answer":{"ok":true}}
+{"id":"0047","unit":"isFull","case":{"fn":"isFull","args":["45+G6"]},"answer":{"ok":false}}
+{"id":"0048","unit":"isPadded","case":{"fn":"isPadded","args":["45+G6"]},"answer":{"ok":false}}
+{"id":"0049","unit":"isValidCode","case":{"fn":"isValidCode","args":["+G6"]},"answer":{"ok":true}}
+{"id":"0050","unit":"isShortCode","case":{"fn":"isShortCode","args":["+G6"]},"answer":{"ok":true}}
+{"id":"0051","unit":"isFullCode","case":{"fn":"isFullCode","args":["+G6"]},"answer":{"ok":false}}
+{"id":"0052","unit":"isShort","case":{"fn":"isShort","args":["+G6"]},"answer":{"ok":true}}
+{"id":"0053","unit":"isFull","case":{"fn":"isFull","args":["+G6"]},"answer":{"ok":false}}
+{"id":"0054","unit":"isPadded","case":{"fn":"isPadded","args":["+G6"]},"answer":{"ok":false}}
+{"id":"0055","unit":"isValidCode","case":{"fn":"isValidCode","args":["G+"]},"answer":{"ok":false}}
+{"id":"0056","unit":"isShortCode","case":{"fn":"isShortCode","args":["G+"]},"answer":{"ok":false}}
+{"id":"0057","unit":"isFullCode","case":{"fn":"isFullCode","args":["G+"]},"answer":{"ok":false}}
+{"id":"0058","unit":"isShort","case":{"fn":"isShort","args":["G+"]},"answer":{"error":"IllegalArgumentException: The provided code 'G+' is not a valid Open Location Code."}}
+{"id":"0059","unit":"isFull","case":{"fn":"isFull","args":["G+"]},"answer":{"error":"IllegalArgumentException: The provided code 'G+' is not a valid Open Location Code."}}
+{"id":"0060","unit":"isPadded","case":{"fn":"isPadded","args":["G+"]},"answer":{"error":"IllegalArgumentException: The provided code 'G+' is not a valid Open Location Code."}}
+{"id":"0061","unit":"isValidCode","case":{"fn":"isValidCode","args":["+"]},"answer":{"ok":false}}
+{"id":"0062","unit":"isShortCode","case":{"fn":"isShortCode","args":["+"]},"answer":{"ok":false}}
+{"id":"0063","unit":"isFullCode","case":{"fn":"isFullCode","args":["+"]},"answer":{"ok":false}}
+{"id":"0064","unit":"isShort","case":{"fn":"isShort","args":["+"]},"answer":{"error":"IllegalArgumentException: The provided code '+' is not a valid Open Location Code."}}
+{"id":"0065","unit":"isFull","case":{"fn":"isFull","args":["+"]},"answer":{"error":"IllegalArgumentException: The provided code '+' is not a valid Open Location Code."}}
+{"id":"0066","unit":"isPadded","case":{"fn":"isPadded","args":["+"]},"answer":{"error":"IllegalArgumentException: The provided code '+' is not a valid Open Location Code."}}
+{"id":"0067","unit":"isValidCode","case":{"fn":"isValidCode","args":["8FWC2345+G"]},"answer":{"ok":false}}
+{"id":"0068","unit":"isShortCode","case":{"fn":"isShortCode","args":["8FWC2345+G"]},"answer":{"ok":false}}
+{"id":"0069","unit":"isFullCode","case":{"fn":"isFullCode","args":["8FWC2345+G"]},"answer":{"ok":false}}
+{"id":"0070","unit":"isShort","case":{"fn":"isShort","args":["8FWC2345+G"]},"answer":{"error":"IllegalArgumentException: The provided code '8FWC2345+G' is not a valid Open Location Code."}}
+{"id":"0071","unit":"isFull","case":{"fn":"isFull","args":["8FWC2345+G"]},"answer":{"error":"IllegalArgumentException: The provided code '8FWC2345+G' is not a valid Open Location Code."}}
+{"id":"0072","unit":"isPadded","case":{"fn":"isPadded","args":["8FWC2345+G"]},"answer":{"error":"IllegalArgumentException: The provided code '8FWC2345+G' is not a valid Open Location Code."}}
+{"id":"0073","unit":"isValidCode","case":{"fn":"isValidCode","args":["8FWC2_45+G6"]},"answer":{"ok":false}}
+{"id":"0074","unit":"isShortCode","case":{"fn":"isShortCode","args":["8FWC2_45+G6"]},"answer":{"ok":false}}
+{"id":"0075","unit":"isFullCode","case":{"fn":"isFullCode","args":["8FWC2_45+G6"]},"answer":{"ok":false}}
+{"id":"0076","unit":"isShort","case":{"fn":"isShort","args":["8FWC2_45+G6"]},"answer":{"error":"IllegalArgumentException: The provided code '8FWC2_45+G6' is not a valid Open Location Code."}}
+{"id":"0077","unit":"isFull","case":{"fn":"isFull","args":["8FWC2_45+G6"]},"answer":{"error":"IllegalArgumentException: The provided code '8FWC2_45+G6' is not a valid Open Location Code."}}
+{"id":"0078","unit":"isPadded","case":{"fn":"isPadded","args":["8FWC2_45+G6"]},"answer":{"error":"IllegalArgumentException: The provided code '8FWC2_45+G6' is not a valid Open Location Code."}}
+{"id":"0079","unit":"isValidCode","case":{"fn":"isValidCode","args":["8FWC2η45+G6"]},"answer":{"ok":false}}
+{"id":"0080","unit":"isShortCode","case":{"fn":"isShortCode","args":["8FWC2η45+G6"]},"answer":{"ok":false}}
+{"id":"0081","unit":"isFullCode","case":{"fn":"isFullCode","args":["8FWC2η45+G6"]},"answer":{"ok":false}}
+{"id":"0082","unit":"isShort","case":{"fn":"isShort","args":["8FWC2η45+G6"]},"answer":{"error":"IllegalArgumentException: The provided code '8FWC2η45+G6' is not a valid Open Location Code."}}
+{"id":"0083","unit":"isFull","case":{"fn":"isFull","args":["8FWC2η45+G6"]},"answer":{"error":"IllegalArgumentException: The provided code '8FWC2η45+G6' is not a valid Open Location Code."}}
+{"id":"0084","unit":"isPadded","case":{"fn":"isPadded","args":["8FWC2η45+G6"]},"answer":{"error":"IllegalArgumentException: The provided code '8FWC2η45+G6' is not a valid Open Location Code."}}
+{"id":"0085","unit":"isValidCode","case":{"fn":"isValidCode","args":["8FWC2345+G6+"]},"answer":{"ok":false}}
+{"id":"0086","unit":"isShortCode","case":{"fn":"isShortCode","args":["8FWC2345+G6+"]},"answer":{"ok":false}}
+{"id":"0087","unit":"isFullCode","case":{"fn":"isFullCode","args":["8FWC2345+G6+"]},"answer":{"ok":false}}
+{"id":"0088","unit":"isShort","case":{"fn":"isShort","args":["8FWC2345+G6+"]},"answer":{"error":"IllegalArgumentException: The provided code '8FWC2345+G6+' is not a valid Open Location Code."}}
+{"id":"0089","unit":"isFull","case":{"fn":"isFull","args":["8FWC2345+G6+"]},"answer":{"error":"IllegalArgumentException: The provided code '8FWC2345+G6+' is not a valid Open Location Code."}}
+{"id":"0090","unit":"isPadded","case":{"fn":"isPadded","args":["8FWC2345+G6+"]},"answer":{"error":"IllegalArgumentException: The provided code '8FWC2345+G6+' is not a valid Open Location Code."}}
+{"id":"0091","unit":"isValidCode","case":{"fn":"isValidCode","args":["8FWC2345G6+"]},"answer":{"ok":false}}
+{"id":"0092","unit":"isShortCode","case":{"fn":"isShortCode","args":["8FWC2345G6+"]},"answer":{"ok":false}}
+{"id":"0093","unit":"isFullCode","case":{"fn":"isFullCode","args":["8FWC2345G6+"]},"answer":{"ok":false}}
+{"id":"0094","unit":"isShort","case":{"fn":"isShort","args":["8FWC2345G6+"]},"answer":{"error":"IllegalArgumentException: The provided code '8FWC2345G6+' is not a valid Open Location Code."}}
+{"id":"0095","unit":"isFull","case":{"fn":"isFull","args":["8FWC2345G6+"]},"answer":{"error":"IllegalArgumentException: The provided code '8FWC2345G6+' is not a valid Open Location Code."}}
+{"id":"0096","unit":"isPadded","case":{"fn":"isPadded","args":["8FWC2345G6+"]},"answer":{"error":"IllegalArgumentException: The provided code '8FWC2345G6+' is not a valid Open Location Code."}}
+{"id":"0097","unit":"isValidCode","case":{"fn":"isValidCode","args":["8FWC2300+G6"]},"answer":{"ok":false}}
+{"id":"0098","unit":"isShortCode","case":{"fn":"isShortCode","args":["8FWC2300+G6"]},"answer":{"ok":false}}
+{"id":"0099","unit":"isFullCode","case":{"fn":"isFullCode","args":["8FWC2300+G6"]},"answer":{"ok":false}}
+{"id":"0100","unit":"isShort","case":{"fn":"isShort","args":["8FWC2300+G6"]},"answer":{"error":"IllegalArgumentException: The provided code '8FWC2300+G6' is not a valid Open Location Code."}}
+{"id":"0101","unit":"isFull","case":{"fn":"isFull","args":["8FWC2300+G6"]},"answer":{"error":"IllegalArgumentException: The provided code '8FWC2300+G6' is not a valid Open Location Code."}}
+{"id":"0102","unit":"isPadded","case":{"fn":"isPadded","args":["8FWC2300+G6"]},"answer":{"error":"IllegalArgumentException: The provided code '8FWC2300+G6' is not a valid Open Location Code."}}
+{"id":"0103","unit":"isValidCode","case":{"fn":"isValidCode","args":["WC2300+G6g"]},"answer":{"ok":false}}
+{"id":"0104","unit":"isShortCode","case":{"fn":"isShortCode","args":["WC2300+G6g"]},"answer":{"ok":false}}
+{"id":"0105","unit":"isFullCode","case":{"fn":"isFullCode","args":["WC2300+G6g"]},"answer":{"ok":false}}
+{"id":"0106","unit":"isShort","case":{"fn":"isShort","args":["WC2300+G6g"]},"answer":{"error":"IllegalArgumentException: The provided code 'WC2300+G6g' is not a valid Open Location Code."}}
+{"id":"0107","unit":"isFull","case":{"fn":"isFull","args":["WC2300+G6g"]},"answer":{"error":"IllegalArgumentException: The provided code 'WC2300+G6g' is not a valid Open Location Code."}}
+{"id":"0108","unit":"isPadded","case":{"fn":"isPadded","args":["WC2300+G6g"]},"answer":{"error":"IllegalArgumentException: The provided code 'WC2300+G6g' is not a valid Open Location Code."}}
+{"id":"0109","unit":"isValidCode","case":{"fn":"isValidCode","args":["WC2345+G"]},"answer":{"ok":false}}
+{"id":"0110","unit":"isShortCode","case":{"fn":"isShortCode","args":["WC2345+G"]},"answer":{"ok":false}}
+{"id":"0111","unit":"isFullCode","case":{"fn":"isFullCode","args":["WC2345+G"]},"answer":{"ok":false}}
+{"id":"0112","unit":"isShort","case":{"fn":"isShort","args":["WC2345+G"]},"answer":{"error":"IllegalArgumentException: The provided code 'WC2345+G' is not a valid Open Location Code."}}
+{"id":"0113","unit":"isFull","case":{"fn":"isFull","args":["WC2345+G"]},"answer":{"error":"IllegalArgumentException: The provided code 'WC2345+G' is not a valid Open Location Code."}}
+{"id":"0114","unit":"isPadded","case":{"fn":"isPadded","args":["WC2345+G"]},"answer":{"error":"IllegalArgumentException: The provided code 'WC2345+G' is not a valid Open Location Code."}}
+{"id":"0115","unit":"isValidCode","case":{"fn":"isValidCode","args":["WC2300+"]},"answer":{"ok":false}}
+{"id":"0116","unit":"isShortCode","case":{"fn":"isShortCode","args":["WC2300+"]},"answer":{"ok":false}}
+{"id":"0117","unit":"isFullCode","case":{"fn":"isFullCode","args":["WC2300+"]},"answer":{"ok":false}}
+{"id":"0118","unit":"isShort","case":{"fn":"isShort","args":["WC2300+"]},"answer":{"error":"IllegalArgumentException: The provided code 'WC2300+' is not a valid Open Location Code."}}
+{"id":"0119","unit":"isFull","case":{"fn":"isFull","args":["WC2300+"]},"answer":{"error":"IllegalArgumentException: The provided code 'WC2300+' is not a valid Open Location Code."}}
+{"id":"0120","unit":"isPadded","case":{"fn":"isPadded","args":["WC2300+"]},"answer":{"error":"IllegalArgumentException: The provided code 'WC2300+' is not a valid Open Location Code."}}
+{"id":"0121","unit":"isValidCode","case":{"fn":"isValidCode","args":["84900000+"]},"answer":{"ok":false}}
+{"id":"0122","unit":"isShortCode","case":{"fn":"isShortCode","args":["84900000+"]},"answer":{"ok":false}}
+{"id":"0123","unit":"isFullCode","case":{"fn":"isFullCode","args":["84900000+"]},"answer":{"ok":false}}
+{"id":"0124","unit":"isShort","case":{"fn":"isShort","args":["84900000+"]},"answer":{"error":"IllegalArgumentException: The provided code '84900000+' is not a valid Open Location Code."}}
+{"id":"0125","unit":"isFull","case":{"fn":"isFull","args":["84900000+"]},"answer":{"error":"IllegalArgumentException: The provided code '84900000+' is not a valid Open Location Code."}}
+{"id":"0126","unit":"isPadded","case":{"fn":"isPadded","args":["84900000+"]},"answer":{"error":"IllegalArgumentException: The provided code '84900000+' is not a valid Open Location Code."}}
+{"id":"0127","unit":"isValidCode","case":{"fn":"isValidCode","args":["849VGJQF+VX7QR3J"]},"answer":{"ok":true}}
+{"id":"0128","unit":"isShortCode","case":{"fn":"isShortCode","args":["849VGJQF+VX7QR3J"]},"answer":{"ok":false}}
+{"id":"0129","unit":"isFullCode","case":{"fn":"isFullCode","args":["849VGJQF+VX7QR3J"]},"answer":{"ok":true}}
+{"id":"0130","unit":"isShort","case":{"fn":"isShort","args":["849VGJQF+VX7QR3J"]},"answer":{"ok":false}}
+{"id":"0131","unit":"isFull","case":{"fn":"isFull","args":["849VGJQF+VX7QR3J"]},"answer":{"ok":true}}
+{"id":"0132","unit":"isPadded","case":{"fn":"isPadded","args":["849VGJQF+VX7QR3J"]},"answer":{"ok":false}}
+{"id":"0133","unit":"isValidCode","case":{"fn":"isValidCode","args":["849VGJQF+VX7QR3U"]},"answer":{"ok":false}}
+{"id":"0134","unit":"isShortCode","case":{"fn":"isShortCode","args":["849VGJQF+VX7QR3U"]},"answer":{"ok":false}}
+{"id":"0135","unit":"isFullCode","case":{"fn":"isFullCode","args":["849VGJQF+VX7QR3U"]},"answer":{"ok":false}}
+{"id":"0136","unit":"isShort","case":{"fn":"isShort","args":["849VGJQF+VX7QR3U"]},"answer":{"error":"IllegalArgumentException: The provided code '849VGJQF+VX7QR3U' is not a valid Open Location Code."}}
+{"id":"0137","unit":"isFull","case":{"fn":"isFull","args":["849VGJQF+VX7QR3U"]},"answer":{"error":"IllegalArgumentException: The provided code '849VGJQF+VX7QR3U' is not a valid Open Location Code."}}
+{"id":"0138","unit":"isPadded","case":{"fn":"isPadded","args":["849VGJQF+VX7QR3U"]},"answer":{"error":"IllegalArgumentException: The provided code '849VGJQF+VX7QR3U' is not a valid Open Location Code."}}
+{"id":"0139","unit":"isValidCode","case":{"fn":"isValidCode","args":["849VGJQF+VX7QR3JW"]},"answer":{"ok":true}}
+{"id":"0140","unit":"isShortCode","case":{"fn":"isShortCode","args":["849VGJQF+VX7QR3JW"]},"answer":{"ok":false}}
+{"id":"0141","unit":"isFullCode","case":{"fn":"isFullCode","args":["849VGJQF+VX7QR3JW"]},"answer":{"ok":true}}
+{"id":"0142","unit":"isShort","case":{"fn":"isShort","args":["849VGJQF+VX7QR3JW"]},"answer":{"ok":false}}
+{"id":"0143","unit":"isFull","case":{"fn":"isFull","args":["849VGJQF+VX7QR3JW"]},"answer":{"ok":true}}
+{"id":"0144","unit":"isPadded","case":{"fn":"isPadded","args":["849VGJQF+VX7QR3JW"]},"answer":{"ok":false}}
+{"id":"0145","unit":"isValidCode","case":{"fn":"isValidCode","args":["849VGJQF+VX7QR3JU"]},"answer":{"ok":false}}
+{"id":"0146","unit":"isShortCode","case":{"fn":"isShortCode","args":["849VGJQF+VX7QR3JU"]},"answer":{"ok":false}}
+{"id":"0147","unit":"isFullCode","case":{"fn":"isFullCode","args":["849VGJQF+VX7QR3JU"]},"answer":{"ok":false}}
+{"id":"0148","unit":"isShort","case":{"fn":"isShort","args":["849VGJQF+VX7QR3JU"]},"answer":{"error":"IllegalArgumentException: The provided code '849VGJQF+VX7QR3JU' is not a valid Open Location Code."}}
+{"id":"0149","unit":"isFull","case":{"fn":"isFull","args":["849VGJQF+VX7QR3JU"]},"answer":{"error":"IllegalArgumentException: The provided code '849VGJQF+VX7QR3JU' is not a valid Open Location Code."}}
+{"id":"0150","unit":"isPadded","case":{"fn":"isPadded","args":["849VGJQF+VX7QR3JU"]},"answer":{"error":"IllegalArgumentException: The provided code '849VGJQF+VX7QR3JU' is not a valid Open Location Code."}}
+{"id":"0151","unit":"encode/3","case":{"fn":"encode/3","args":[20.375,2.775,6]},"answer":{"ok":"7FG49Q00+"}}
+{"id":"0152","unit":"encode/3","case":{"fn":"encode/3","args":[20.3700625,2.7821875,10]},"answer":{"ok":"7FG49QCJ+2V"}}
+{"id":"0153","unit":"encode/2","case":{"fn":"encode/2","args":[20.3700625,2.7821875]},"answer":{"ok":"7FG49QCJ+2V"}}
+{"id":"0154","unit":"encode/3","case":{"fn":"encode/3","args":[20.3701125,2.782234375,11]},"answer":{"ok":"7FG49QCJ+2VX"}}
+{"id":"0155","unit":"encode/3","case":{"fn":"encode/3","args":[20.3701135,2.78223535156,13]},"answer":{"ok":"7FG49QCJ+2VXGJ"}}
+{"id":"0156","unit":"encode/3","case":{"fn":"encode/3","args":[47.0000625,8.0000625,10]},"answer":{"ok":"8FVC2222+22"}}
+{"id":"0157","unit":"encode/2","case":{"fn":"encode/2","args":[47.0000625,8.0000625]},"answer":{"ok":"8FVC2222+22"}}
+{"id":"0158","unit":"encode/3","case":{"fn":"encode/3","args":[-41.2730625,174.7859375,10]},"answer":{"ok":"4VCPPQGP+Q9"}}
+{"id":"0159","unit":"encode/2","case":{"fn":"encode/2","args":[-41.2730625,174.7859375]},"answer":{"ok":"4VCPPQGP+Q9"}}
+{"id":"0160","unit":"encode/3","case":{"fn":"encode/3","args":[0.5,-179.5,4]},"answer":{"ok":"62G20000+"}}
+{"id":"0161","unit":"encode/3","case":{"fn":"encode/3","args":[-89.5,-179.5,4]},"answer":{"ok":"22220000+"}}
+{"id":"0162","unit":"encode/3","case":{"fn":"encode/3","args":[20.5,2.5,4]},"answer":{"ok":"7FG40000+"}}
+{"id":"0163","unit":"encode/3","case":{"fn":"encode/3","args":[-89.9999375,-179.9999375,10]},"answer":{"ok":"22222222+22"}}
+{"id":"0164","unit":"encode/2","case":{"fn":"encode/2","args":[-89.9999375,-179.9999375]},"answer":{"ok":"22222222+22"}}
+{"id":"0165","unit":"encode/3","case":{"fn":"encode/3","args":[0.5,179.5,4]},"answer":{"ok":"6VGX0000+"}}
+{"id":"0166","unit":"encode/3","case":{"fn":"encode/3","args":[1.0,1.0,11]},"answer":{"ok":"6FH32222+222"}}
+{"id":"0167","unit":"encode/3","case":{"fn":"encode/3","args":[90.0,1.0,4]},"answer":{"ok":"CFX30000+"}}
+{"id":"0168","unit":"encode/3","case":{"fn":"encode/3","args":[92.0,1.0,4]},"answer":{"ok":"CFX30000+"}}
+{"id":"0169","unit":"encode/3","case":{"fn":"encode/3","args":[90.0,1.0,10]},"answer":{"ok":"CFX3X2X2+X2"}}
+{"id":"0170","unit":"encode/2","case":{"fn":"encode/2","args":[90.0,1.0]},"answer":{"ok":"CFX3X2X2+X2"}}
+{"id":"0171","unit":"encode/3","case":{"fn":"encode/3","args":[1.0,180.0,4]},"answer":{"ok":"62H20000+"}}
+{"id":"0172","unit":"encode/3","case":{"fn":"encode/3","args":[1.0,181.0,4]},"answer":{"ok":"62H30000+"}}
+{"id":"0173","unit":"encode/3","case":{"fn":"encode/3","args":[20.3701135,362.78223535156,13]},"answer":{"ok":"7FG49QCJ+2VXGJ"}}
+{"id":"0174","unit":"encode/3","case":{"fn":"encode/3","args":[47.0000625,728.0000625,10]},"answer":{"ok":"8FVC2222+22"}}
+{"id":"0175","unit":"encode/2","case":{"fn":"encode/2","args":[47.0000625,728.0000625]},"answer":{"ok":"8FVC2222+22"}}
+{"id":"0176","unit":"encode/3","case":{"fn":"encode/3","args":[-41.2730625,1254.7859375,10]},"answer":{"ok":"4VCPPQGP+Q9"}}
+{"id":"0177","unit":"encode/2","case":{"fn":"encode/2","args":[-41.2730625,1254.7859375]},"answer":{"ok":"4VCPPQGP+Q9"}}
+{"id":"0178","unit":"encode/3","case":{"fn":"encode/3","args":[20.3701135,-357.217764648,13]},"answer":{"ok":"7FG49QCJ+2VXGJ"}}
+{"id":"0179","unit":"encode/3","case":{"fn":"encode/3","args":[47.0000625,-711.9999375,10]},"answer":{"ok":"8FVC2222+22"}}
+{"id":"0180","unit":"encode/2","case":{"fn":"encode/2","args":[47.0000625,-711.9999375]},"answer":{"ok":"8FVC2222+22"}}
+{"id":"0181","unit":"encode/3","case":{"fn":"encode/3","args":[-41.2730625,-905.2140625,10]},"answer":{"ok":"4VCPPQGP+Q9"}}
+{"id":"0182","unit":"encode/2","case":{"fn":"encode/2","args":[-41.2730625,-905.2140625]},"answer":{"ok":"4VCPPQGP+Q9"}}
+{"id":"0183","unit":"encode/3","case":{"fn":"encode/3","args":[1.2,3.4,10]},"answer":{"ok":"6FH56C22+22"}}
+{"id":"0184","unit":"encode/2","case":{"fn":"encode/2","args":[1.2,3.4]},"answer":{"ok":"6FH56C22+22"}}
+{"id":"0185","unit":"encode/3","case":{"fn":"encode/3","args":[37.539669125,-122.375069724,15]},"answer":{"ok":"849VGJQF+VX7QR3J"}}
+{"id":"0186","unit":"encode/3","case":{"fn":"encode/3","args":[37.539669125,-122.375069724,16]},"answer":{"ok":"849VGJQF+VX7QR3J"}}
+{"id":"0187","unit":"encode/3","case":{"fn":"encode/3","args":[37.539669125,-122.375069724,100]},"answer":{"ok":"849VGJQF+VX7QR3J"}}
+{"id":"0188","unit":"encode/3","case":{"fn":"encode/3","args":[35.6,3.033,10]},"answer":{"ok":"8F75J22M+26"}}
+{"id":"0189","unit":"encode/2","case":{"fn":"encode/2","args":[35.6,3.033]},"answer":{"ok":"8F75J22M+26"}}
+{"id":"0190","unit":"encode/3","case":{"fn":"encode/3","args":[-48.71,142.78,8]},"answer":{"ok":"4R347QRJ+"}}
+{"id":"0191","unit":"encode/3","case":{"fn":"encode/3","args":[-70.0,163.7,8]},"answer":{"ok":"3V252P22+"}}
+{"id":"0192","unit":"encode/3","case":{"fn":"encode/3","args":[-2.804,7.003,13]},"answer":{"ok":"6F9952W3+C6222"}}
+{"id":"0193","unit":"encode/3","case":{"fn":"encode/3","args":[13.9,164.88,12]},"answer":{"ok":"7V56WV2J+2222"}}
+{"id":"0194","unit":"encode/3","case":{"fn":"encode/3","args":[-13.23,172.77,8]},"answer":{"ok":"5VRJQQCC+"}}
+{"id":"0195","unit":"encode/3","case":{"fn":"encode/3","args":[40.6,129.7,8]},"answer":{"ok":"8QGFJM2X+"}}
+{"id":"0196","unit":"encode/3","case":{"fn":"encode/3","args":[-52.166,13.694,14]},"answer":{"ok":"3FVMRMMV+JJ2222"}}
+{"id":"0197","unit":"encode/3","case":{"fn":"encode/3","args":[-14.0,106.9,6]},"answer":{"ok":"5PR82W00+"}}
+{"id":"0198","unit":"encode/3","case":{"fn":"encode/3","args":[70.3,-87.64,13]},"answer":{"ok":"C62J8926+22222"}}
+{"id":"0199","unit":"encode/3","case":{"fn":"encode/3","args":[66.89,-106.0,10]},"answer":{"ok":"95RPV2R2+22"}}
+{"id":"0200","unit":"encode/2","case":{"fn":"encode/2","args":[66.89,-106.0]},"answer":{"ok":"95RPV2R2+22"}}
+{"id":"0201","unit":"encode/3","case":{"fn":"encode/3","args":[2.5,-64.23,11]},"answer":{"ok":"67JQGQ29+2X5"}}
+{"id":"0202","unit":"encode/3","case":{"fn":"encode/3","args":[-56.7,-47.2,14]},"answer":{"ok":"38MJ8R22+222222"}}
+{"id":"0203","unit":"encode/3","case":{"fn":"encode/3","args":[-34.45,-93.719,6]},"answer":{"ok":"46Q8G700+"}}
+{"id":"0204","unit":"encode/3","case":{"fn":"encode/3","args":[-35.849,-93.75,12]},"answer":{"ok":"46P85722+C222"}}
+{"id":"0205","unit":"encode/3","case":{"fn":"encode/3","args":[65.748,24.316,12]},"answer":{"ok":"9GQ6P8X8+6C22"}}
+{"id":"0206","unit":"encode/3","case":{"fn":"encode/3","args":[-57.32,130.43,12]},"answer":{"ok":"3QJGMCJJ+2222"}}
+{"id":"0207","unit":"encode/3","case":{"fn":"encode/3","args":[17.6,-44.4,6]},"answer":{"ok":"789QJJ00+"}}
+{"id":"0208","unit":"encode/3","case":{"fn":"encode/3","args":[-27.6,-104.8,6]},"answer":{"ok":"554QC600+"}}
+{"id":"0209","unit":"encode/3","case":{"fn":"encode/3","args":[41.87,-145.59,13]},"answer":{"ok":"83HPVC96+X2RRR"}}
+{"id":"0210","unit":"encode/3","case":{"fn":"encode/3","args":[-4.542,148.638,13]},"answer":{"ok":"6R7CFJ5Q+66222"}}
+{"id":"0211","unit":"encode/3","case":{"fn":"encode/3","args":[-37.014,-159.936,10]},"answer":{"ok":"43J2X3P7+9J"}}
+{"id":"0212","unit":"encode/2","case":{"fn":"encode/2","args":[-37.014,-159.936]},"answer":{"ok":"43J2X3P7+9J"}}
+{"id":"0213","unit":"encode/3","case":{"fn":"encode/3","args":[-57.25,125.49,15]},"answer":{"ok":"3QJ7QF2R+2222222"}}
+{"id":"0214","unit":"encode/3","case":{"fn":"encode/3","args":[48.89,-80.52,13]},"answer":{"ok":"86WXVFRJ+22222"}}
+{"id":"0215","unit":"encode/3","case":{"fn":"encode/3","args":[53.66,170.97,14]},"answer":{"ok":"9V5GMX6C+222222"}}
+{"id":"0216","unit":"encode/3","case":{"fn":"encode/3","args":[0.49,-76.97,15]},"answer":{"ok":"67G5F2RJ+2222222"}}
+{"id":"0217","unit":"encode/3","case":{"fn":"encode/3","args":[40.44,-36.7,12]},"answer":{"ok":"89G5C8R2+2222"}}
+{"id":"0218","unit":"encode/3","case":{"fn":"encode/3","args":[58.73,69.95,8]},"answer":{"ok":"9JCFPXJ2+"}}
+{"id":"0219","unit":"encode/3","case":{"fn":"encode/3","args":[16.179,150.075,12]},"answer":{"ok":"7R8G53HG+H2RR"}}
+{"id":"0220","unit":"encode/3","case":{"fn":"encode/3","args":[-55.574,-70.061,12]},"answer":{"ok":"37PFCWGQ+CJ22"}}
+{"id":"0221","unit":"encode/3","case":{"fn":"encode/3","args":[76.1,-82.5,15]},"answer":{"ok":"C68V3GX2+X2RRRRR"}}
+{"id":"0222","unit":"encode/3","case":{"fn":"encode/3","args":[58.66,149.17,10]},"answer":{"ok":"9RCFM56C+22"}}
+{"id":"0223","unit":"encode/2","case":{"fn":"encode/2","args":[58.66,149.17]},"answer":{"ok":"9RCFM56C+22"}}
+{"id":"0224","unit":"encode/3","case":{"fn":"encode/3","args":[-67.2,48.6,6]},"answer":{"ok":"3H4CRJ00+"}}
+{"id":"0225","unit":"encode/3","case":{"fn":"encode/3","args":[-5.6,-54.5,14]},"answer":{"ok":"6867CG22+222222"}}
+{"id":"0226","unit":"encode/3","case":{"fn":"encode/3","args":[-34.0,145.5,14]},"answer":{"ok":"4RR72G22+222222"}}
+{"id":"0227","unit":"encode/3","case":{"fn":"encode/3","args":[-34.2,66.4,12]},"answer":{"ok":"4JQ8QCX2+X2RR"}}
+{"id":"0228","unit":"encode/3","case":{"fn":"encode/3","args":[17.8,-108.5,6]},"answer":{"ok":"759HRG00+"}}
+{"id":"0229","unit":"encode/3","case":{"fn":"encode/3","args":[10.734,-168.294,10]},"answer":{"ok":"722HPPM4+JC"}}
+{"id":"0230","unit":"encode/2","case":{"fn":"encode/2","args":[10.734,-168.294]},"answer":{"ok":"722HPPM4+JC"}}
+{"id":"0231","unit":"encode/3","case":{"fn":"encode/3","args":[-28.732,54.32,8]},"answer":{"ok":"5H3P789C+"}}
+{"id":"0232","unit":"encode/3","case":{"fn":"encode/3","args":[64.1,107.9,12]},"answer":{"ok":"9PP93WX2+X2RR"}}
+{"id":"0233","unit":"encode/3","case":{"fn":"encode/3","args":[79.7525,6.9623,8]},"answer":{"ok":"CFF8QX36+"}}
+{"id":"0234","unit":"encode/3","case":{"fn":"encode/3","args":[-63.6449,-25.1475,8]},"answer":{"ok":"398P9V43+"}}
+{"id":"0235","unit":"encode/3","case":{"fn":"encode/3","args":[35.019,148.827,11]},"answer":{"ok":"8R7C2R9G+JR2"}}
+{"id":"0236","unit":"encode/3","case":{"fn":"encode/3","args":[71.132,-98.584,15]},"answer":{"ok":"C6334CJ8+RC22222"}}
+{"id":"0237","unit":"encode/3","case":{"fn":"encode/3","args":[53.38,-51.34,12]},"answer":{"ok":"985C9MJ6+2222"}}
+{"id":"0238","unit":"encode/3","case":{"fn":"encode/3","args":[-1.2,170.2,12]},"answer":{"ok":"6VCGR622+2222"}}
+{"id":"0239","unit":"encode/3","case":{"fn":"encode/3","args":[50.2,-162.8,11]},"answer":{"ok":"922V6622+222"}}
+{"id":"0240","unit":"encode/3","case":{"fn":"encode/3","args":[-25.798,-59.812,10]},"answer":{"ok":"5862652Q+R6"}}
+{"id":"0241","unit":"encode/2","case":{"fn":"encode/2","args":[-25.798,-59.812]},"answer":{"ok":"5862652Q+R6"}}
+{"id":"0242","unit":"encode/3","case":{"fn":"encode/3","args":[81.654,-162.422,14]},"answer":{"ok":"C2HVMH3H+J62222"}}
+{"id":"0243","unit":"encode/3","case":{"fn":"encode/3","args":[-75.7,-35.4,8]},"answer":{"ok":"29P68J22+"}}
+{"id":"0244","unit":"encode/3","case":{"fn":"encode/3","args":[67.2,115.1,11]},"answer":{"ok":"9PVQ6422+222"}}
+{"id":"0245","unit":"encode/3","case":{"fn":"encode/3","args":[-78.137,-42.995,12]},"answer":{"ok":"28HVV274+6222"}}
+{"id":"0246","unit":"encode/3","case":{"fn":"encode/3","args":[-56.3,114.5,11]},"answer":{"ok":"3PMPPG22+222"}}
+{"id":"0247","unit":"encode/3","case":{"fn":"encode/3","args":[10.767,-62.787,13]},"answer":{"ok":"772VQ687+R6222"}}
+{"id":"0248","unit":"encode/3","case":{"fn":"encode/3","args":[-19.212,107.423,10]},"answer":{"ok":"5PG9QCQF+66"}}
+{"id":"0249","unit":"encode/2","case":{"fn":"encode/2","args":[-19.212,107.423]},"answer":{"ok":"5PG9QCQF+66"}}
+{"id":"0250","unit":"encode/3","case":{"fn":"encode/3","args":[21.192,-45.145,15]},"answer":{"ok":"78HP5VR4+R222222"}}
+{"id":"0251","unit":"encode/3","case":{"fn":"encode/3","args":[16.701,148.648,14]},"answer":{"ok":"7R8CPJ2X+C62222"}}
+{"id":"0252","unit":"encode/3","case":{"fn":"encode/3","args":[52.25,-77.45,15]},"answer":{"ok":"97447H22+2222222"}}
+{"id":"0253","unit":"encode/3","case":{"fn":"encode/3","args":[-68.54504,-62.81725,11]},"answer":{"ok":"373VF53M+X4J"}}
+{"id":"0254","unit":"encode/3","case":{"fn":"encode/3","args":[76.7,-86.172,12]},"answer":{"ok":"C68MPR2H+2622"}}
+{"id":"0255","unit":"encode/3","case":{"fn":"encode/3","args":[-6.2,96.6,13]},"answer":{"ok":"6M5RRJ22+22222"}}
+{"id":"0256","unit":"encode/3","case":{"fn":"encode/3","args":[59.32,-157.21,12]},"answer":{"ok":"93F48QCR+2222"}}
+{"id":"0257","unit":"encode/3","case":{"fn":"encode/3","args":[29.7,39.6,12]},"answer":{"ok":"7GXXPJ22+2222"}}
+{"id":"0258","unit":"encode/3","case":{"fn":"encode/3","args":[-18.32,96.397,10]},"answer":{"ok":"5MHRM9JW+2R"}}
+{"id":"0259","unit":"encode/2","case":{"fn":"encode/2","args":[-18.32,96.397]},"answer":{"ok":"5MHRM9JW+2R"}}
+{"id":"0260","unit":"encode/3","case":{"fn":"encode/3","args":[-30.3,76.5,11]},"answer":{"ok":"4JXRPG22+222"}}
+{"id":"0261","unit":"encode/3","case":{"fn":"encode/3","args":[50.342,-112.534,15]},"answer":{"ok":"95298FR8+RC22222"}}
+{"id":"0262","unit":"encode/3","case":{"fn":"encode/3","args":[80.0100000001,58.57,15]},"answer":{"ok":"CHGW2H6C+2222222"}}
+{"id":"0263","unit":"encode/3","case":{"fn":"encode/3","args":[80.00999996,58.57,15]},"answer":{"ok":"CHGW2H5C+X2RRRRR"}}
+{"id":"0264","unit":"encode/3","case":{"fn":"encode/3","args":[-80.0099999999,58.57,15]},"answer":{"ok":"2HFWXHRC+2222222"}}
+{"id":"0265","unit":"encode/3","case":{"fn":"encode/3","args":[-80.0100000399,58.57,15]},"answer":{"ok":"2HFWXHQC+X2RRRRR"}}
+{"id":"0266","unit":"encode/3","case":{"fn":"encode/3","args":[47.000000080000000,8.00022229,15]},"answer":{"ok":"8FVC2222+235235C"}}
+{"id":"0267","unit":"encode/3","case":{"fn":"encode/3","args":[68.3500147997595,113.625636875353,15]},"answer":{"ok":"9PWM9J2G+272FWJV"}}
+{"id":"0268","unit":"encode/3","case":{"fn":"encode/3","args":[38.1176000887231,165.441989844555,15]},"answer":{"ok":"8VC74C9R+2QX445C"}}
+{"id":"0269","unit":"encode/3","case":{"fn":"encode/3","args":[-28.1217794010122,-154.066811473758,15]},"answer":{"ok":"5337VWHM+77PR2GR"}}
+{"id":"0270","unit":"encode/3","case":{"fn":"encode/3","args":[37.539669125,-122.375069724,2]},"answer":{"ok":"84000000+"}}
+{"id":"0271","unit":"encode/3","case":{"fn":"encode/3","args":[51.1276857,-184.2279861,11]},"answer":{"ok":"9V3Q4QHC+3RC"}}
+{"id":"0272","unit":"encode/3","case":{"fn":"encode/3","args":[-93.84140,-162.06820,10]},"answer":{"ok":"222V2W2J+2P"}}
+{"id":"0273","unit":"encode/2","case":{"fn":"encode/2","args":[-93.84140,-162.06820]},"answer":{"ok":"222V2W2J+2P"}}
+{"id":"0274","unit":"encode/3","case":{"fn":"encode/3","args":[-25.1585965,-176.4414937,14]},"answer":{"ok":"5265RHR5+HC62QC"}}
+{"id":"0275","unit":"encode/3","case":{"fn":"encode/3","args":[82.806550,30.229187,13]},"answer":{"ok":"CGJGR64H+JMF55"}}
+{"id":"0276","unit":"encode/3","case":{"fn":"encode/3","args":[52.67256,-4.55204,13]},"answer":{"ok":"9C4QMCFX+25GG5"}}
+{"id":"0277","unit":"encode/3","case":{"fn":"encode/3","args":[14.9420223132,-24.1698775963,2]},"answer":{"ok":"79000000+"}}
+{"id":"0278","unit":"encode/3","case":{"fn":"encode/3","args":[50.46,112.02,12]},"answer":{"ok":"9P2JF26C+2222"}}
+{"id":"0279","unit":"encode/3","case":{"fn":"encode/3","args":[-72.929463,42.000964,4]},"answer":{"ok":"2HV40000+"}}
+{"id":"0280","unit":"encode/3","case":{"fn":"encode/3","args":[76.091456,-125.608062,8]},"answer":{"ok":"C48P39RR+"}}
+{"id":"0281","unit":"encode/3","case":{"fn":"encode/3","args":[-94.103,-38.308,14]},"answer":{"ok":"29232M2R+2R2222"}}
+{"id":"0282","unit":"encode/3","case":{"fn":"encode/3","args":[88.1,86.0,4]},"answer":{"ok":"CMW80000+"}}
+{"id":"0283","unit":"encode/3","case":{"fn":"encode/3","args":[-44.545247,-40.700335,10]},"answer":{"ok":"487XF73X+WV"}}
+{"id":"0284","unit":"encode/2","case":{"fn":"encode/2","args":[-44.545247,-40.700335]},"answer":{"ok":"487XF73X+WV"}}
+{"id":"0285","unit":"encode/3","case":{"fn":"encode/3","args":[20.67,-133.40,8]},"answer":{"ok":"74G8MJC2+"}}
+{"id":"0286","unit":"encode/3","case":{"fn":"encode/3","args":[91.37590,-96.45974,10]},"answer":{"ok":"C6X5XGXR+X4"}}
+{"id":"0287","unit":"encode/2","case":{"fn":"encode/2","args":[91.37590,-96.45974]},"answer":{"ok":"C6X5XGXR+X4"}}
+{"id":"0288","unit":"encode/3","case":{"fn":"encode/3","args":[64.61,-192.97,12]},"answer":{"ok":"9VP9J26J+2222"}}
+{"id":"0289","unit":"encode/3","case":{"fn":"encode/3","args":[-19.427,-156.355,12]},"answer":{"ok":"53G5HJFW+6222"}}
+{"id":"0290","unit":"encode/3","case":{"fn":"encode/3","args":[-77.172610657,-122.783537134,8]},"answer":{"ok":"24JVR6G8+"}}
+{"id":"0291","unit":"encode/3","case":{"fn":"encode/3","args":[-48.0,-141.0,10]},"answer":{"ok":"434X2222+22"}}
+{"id":"0292","unit":"encode/2","case":{"fn":"encode/2","args":[-48.0,-141.0]},"answer":{"ok":"434X2222+22"}}
+{"id":"0293","unit":"encode/3","case":{"fn":"encode/3","args":[-48.0,-111.0,2]},"answer":{"ok":"45000000+"}}
+{"id":"0294","unit":"encode/3","case":{"fn":"encode/3","args":[34.59271625,33.43832676,15]},"answer":{"ok":"8G6MHCVQ+38PM976"}}
+{"id":"0295","unit":"encode/3","case":{"fn":"encode/3","args":[-18.70036,-9.64681,6]},"answer":{"ok":"5CHG7900+"}}
+{"id":"0296","unit":"encode/3","case":{"fn":"encode/3","args":[82.14,194.83,6]},"answer":{"ok":"C2JP4R00+"}}
+{"id":"0297","unit":"encode/3","case":{"fn":"encode/3","args":[-83.0611,-53.5201,6]},"answer":{"ok":"2888WF00+"}}
+{"id":"0298","unit":"encode/3","case":{"fn":"encode/3","args":[-90.5,-61.8,14]},"answer":{"ok":"272W2622+222222"}}
+{"id":"0299","unit":"encode/3","case":{"fn":"encode/3","args":[23.857492947,-38.922971931,8]},"answer":{"ok":"79M3V34G+"}}
+{"id":"0300","unit":"encode/3","case":{"fn":"encode/3","args":[71.301289,-127.202151,15]},"answer":{"ok":"C43J8Q2X+G49CW45"}}
+{"id":"0301","unit":"encode/3","case":{"fn":"encode/3","args":[22.613410,-65.531218,2]},"answer":{"ok":"77000000+"}}
+{"id":"0302","unit":"encode/3","case":{"fn":"encode/3","args":[-59.5,100.8,2]},"answer":{"ok":"3P000000+"}}
+{"id":"0303","unit":"encode/3","case":{"fn":"encode/3","args":[87.021195762,-199.388732204,15]},"answer":{"ok":"CVV22JC6+FGCW3JV"}}
+{"id":"0304","unit":"encode/3","case":{"fn":"encode/3","args":[58.5932701,172.4650093,12]},"answer":{"ok":"9VCJHFV8+822V"}}
+{"id":"0305","unit":"encode/3","case":{"fn":"encode/3","args":[-31.17610,41.37565,8]},"answer":{"ok":"4HW3R9FG+"}}
+{"id":"0306","unit":"encode/3","case":{"fn":"encode/3","args":[44.0,58.0,6]},"answer":{"ok":"8HPW2200+"}}
+{"id":"0307","unit":"encode/3","case":{"fn":"encode/3","args":[-4.0070,154.7493,6]},"answer":{"ok":"6R7PXP00+"}}
+{"id":"0308","unit":"encode/3","case":{"fn":"encode/3","args":[2.8,-119.9,12]},"answer":{"ok":"65J2R422+2222"}}
+{"id":"0309","unit":"encode/3","case":{"fn":"encode/3","args":[77.296962202,-118.449652886,4]},"answer":{"ok":"C5930000+"}}
+{"id":"0310","unit":"encode/3","case":{"fn":"encode/3","args":[35.48003,96.52265,15]},"answer":{"ok":"8M7RFGJF+2369252"}}
+{"id":"0311","unit":"encode/3","case":{"fn":"encode/3","args":[52.42264,60.49549,8]},"answer":{"ok":"9J42CFFW+"}}
+{"id":"0312","unit":"encode/3","case":{"fn":"encode/3","args":[29.096,166.130,10]},"answer":{"ok":"7VX834WJ+C2"}}
+{"id":"0313","unit":"encode/2","case":{"fn":"encode/2","args":[29.096,166.130]},"answer":{"ok":"7VX834WJ+C2"}}
+{"id":"0314","unit":"encode/3","case":{"fn":"encode/3","args":[67.496291,38.248585,10]},"answer":{"ok":"9GVWF6WX+GC"}}
+{"id":"0315","unit":"encode/2","case":{"fn":"encode/2","args":[67.496291,38.248585]},"answer":{"ok":"9GVWF6WX+GC"}}
+{"id":"0316","unit":"encode/3","case":{"fn":"encode/3","args":[69.298163526,-181.784436557,11]},"answer":{"ok":"9VXW76X8+768"}}
+{"id":"0317","unit":"encode/3","case":{"fn":"encode/3","args":[48.44527393761,195.13608085747,8]},"answer":{"ok":"82WQC4WP+"}}
+{"id":"0318","unit":"encode/3","case":{"fn":"encode/3","args":[-28.8394,166.9146,6]},"answer":{"ok":"5V385W00+"}}
+{"id":"0319","unit":"encode/3","case":{"fn":"encode/3","args":[46.01263,109.23175,15]},"answer":{"ok":"8PRF267J+3P26222"}}
+{"id":"0320","unit":"encode/3","case":{"fn":"encode/3","args":[-61.385416741,-100.103564052,8]},"answer":{"ok":"35CXJV7W+"}}
+{"id":"0321","unit":"encode/3","case":{"fn":"encode/3","args":[85.6301065,194.7590568,8]},"answer":{"ok":"C2QPJQJ5+"}}
+{"id":"0322","unit":"encode/3","case":{"fn":"encode/3","args":[-74.602,189.932,8]},"answer":{"ok":"22QF9WXJ+"}}
+{"id":"0323","unit":"encode/3","case":{"fn":"encode/3","args":[-90.930,-145.371,11]},"answer":{"ok":"232P2J2H+2J2"}}
+{"id":"0324","unit":"encode/3","case":{"fn":"encode/3","args":[-58.618133,64.746630,4]},"answer":{"ok":"3JH60000+"}}
+{"id":"0325","unit":"encode/3","case":{"fn":"encode/3","args":[66.1423,-96.6000,10]},"answer":{"ok":"96R54CR2+W2"}}
+{"id":"0326","unit":"encode/2","case":{"fn":"encode/2","args":[66.1423,-96.6000]},"answer":{"ok":"96R54CR2+W2"}}
+{"id":"0327","unit":"encode/3","case":{"fn":"encode/3","args":[-39.962,168.233,4]},"answer":{"ok":"4VGC0000+"}}
+{"id":"0328","unit":"encode/3","case":{"fn":"encode/3","args":[98.31,86.17,11]},"answer":{"ok":"CMX8X5XC+X2R"}}
+{"id":"0329","unit":"encode/3","case":{"fn":"encode/3","args":[47.858925,-75.223290,14]},"answer":{"ok":"87V6VQ5G+HMG454"}}
+{"id":"0330","unit":"encode/3","case":{"fn":"encode/3","args":[-17.150,-84.306,12]},"answer":{"ok":"56JQVM2V+2J22"}}
+{"id":"0331","unit":"encode/3","case":{"fn":"encode/3","args":[-95.31345221,-172.90260796,15]},"answer":{"ok":"2229232W+2X24245"}}
+{"id":"0332","unit":"encode/3","case":{"fn":"encode/3","args":[-79.859625,177.096808,14]},"answer":{"ok":"2VGV43RW+5P3534"}}
+{"id":"0333","unit":"encode/3","case":{"fn":"encode/3","args":[88.265429,-198.447568,14]},"answer":{"ok":"CVW37H82+5XF5V2"}}
+{"id":"0334","unit":"encode/3","case":{"fn":"encode/3","args":[13.325,34.920,2]},"answer":{"ok":"7G000000+"}}
+{"id":"0335","unit":"encode/3","case":{"fn":"encode/3","args":[-63.6,-145.4,2]},"answer":{"ok":"33000000+"}}
+{"id":"0336","unit":"encode/3","case":{"fn":"encode/3","args":[-54.4872370910,-142.4976735090,15]},"answer":{"ok":"33QVGG72+4W4FHRG"}}
+{"id":"0337","unit":"encode/3","case":{"fn":"encode/3","args":[89.796622,61.685912,6]},"answer":{"ok":"CJX3QM00+"}}
+{"id":"0338","unit":"encode/3","case":{"fn":"encode/3","args":[-25.2,50.7,8]},"answer":{"ok":"5H6GRP22+"}}
+{"id":"0339","unit":"encode/3","case":{"fn":"encode/3","args":[-78.7376,66.6281,6]},"answer":{"ok":"2JH87J00+"}}
+{"id":"0340","unit":"encode/3","case":{"fn":"encode/3","args":[-83.5768747454,-84.1155546149,10]},"answer":{"ok":"268QCVFM+7Q"}}
+{"id":"0341","unit":"encode/2","case":{"fn":"encode/2","args":[-83.5768747454,-84.1155546149]},"answer":{"ok":"268QCVFM+7Q"}}
+{"id":"0342","unit":"encode/3","case":{"fn":"encode/3","args":[87.1741743283,-98.9097172279,10]},"answer":{"ok":"C6V353FR+M4"}}
+{"id":"0343","unit":"encode/2","case":{"fn":"encode/2","args":[87.1741743283,-98.9097172279]},"answer":{"ok":"C6V353FR+M4"}}
+{"id":"0344","unit":"encode/3","case":{"fn":"encode/3","args":[-92.1234,147.2214,6]},"answer":{"ok":"2R292600+"}}
+{"id":"0345","unit":"encode/3","case":{"fn":"encode/3","args":[-96.081,30.930,14]},"answer":{"ok":"2G2G2W2J+222222"}}
+{"id":"0346","unit":"encode/3","case":{"fn":"encode/3","args":[58.544790,0.954987,4]},"answer":{"ok":"9FC20000+"}}
+{"id":"0347","unit":"encode/3","case":{"fn":"encode/3","args":[85.223791,166.317567,8]},"answer":{"ok":"CVQ868F9+"}}
+{"id":"0348","unit":"encode/3","case":{"fn":"encode/3","args":[22.4144501873,161.5737330425,15]},"answer":{"ok":"7VJ3CH7F+QFQ353V"}}
+{"id":"0349","unit":"encode/3","case":{"fn":"encode/3","args":[-81.0,-189.0,4]},"answer":{"ok":"2VFH0000+"}}
+{"id":"0350","unit":"encode/3","case":{"fn":"encode/3","args":[-3.87,106.31,6]},"answer":{"ok":"6P884800+"}}
+{"id":"0351","unit":"encode/3","case":{"fn":"encode/3","args":[-86.07687005,17.43081941,14]},"answer":{"ok":"2F5VWCFJ+7842XW"}}
+{"id":"0352","unit":"encode/3","case":{"fn":"encode/3","args":[4.00247742,-147.71777983,6]},"answer":{"ok":"63PJ2700+"}}
+{"id":"0353","unit":"encode/3","case":{"fn":"encode/3","args":[-34.13283986879,143.93778642288,2]},"answer":{"ok":"4R000000+"}}
+{"id":"0354","unit":"encode/3","case":{"fn":"encode/3","args":[-42.77927502,197.58056291,13]},"answer":{"ok":"429V6HCJ+76PRR"}}
+{"id":"0355","unit":"encode/3","case":{"fn":"encode/3","args":[71.797168141,116.102605255,15]},"answer":{"ok":"CP3RQ4W3+V29MM5P"}}
+{"id":"0356","unit":"encode/3","case":{"fn":"encode/3","args":[-14.52796652,-19.29446968,13]},"answer":{"ok":"5CQ2FPC4+R669Q"}}
+{"id":"0357","unit":"encode/3","case":{"fn":"encode/3","args":[-46.42436011120,-134.97185393078,11]},"answer":{"ok":"4457H2GH+772"}}
+{"id":"0358","unit":"encode/3","case":{"fn":"encode/3","args":[-83.95,57.33,12]},"answer":{"ok":"2H8V382J+2222"}}
+{"id":"0359","unit":"encode/3","case":{"fn":"encode/3","args":[-81.15680196,116.13215255,12]},"answer":{"ok":"2PCRR4VJ+7VCX"}}
+{"id":"0360","unit":"encode/3","case":{"fn":"encode/3","args":[-69.8553608,38.5416297,10]},"answer":{"ok":"3G2W4GVR+VM"}}
+{"id":"0361","unit":"encode/2","case":{"fn":"encode/2","args":[-69.8553608,38.5416297]},"answer":{"ok":"3G2W4GVR+VM"}}
+{"id":"0362","unit":"encode/3","case":{"fn":"encode/3","args":[70.06392017,142.68513577,8]},"answer":{"ok":"CR243M7P+"}}
+{"id":"0363","unit":"encode/3","case":{"fn":"encode/3","args":[-37.87035641911,31.45160895416,15]},"answer":{"ok":"4GJH4FH2+VJ5MQHR"}}
+{"id":"0364","unit":"encode/3","case":{"fn":"encode/3","args":[-3.31237547,55.93515507,15]},"answer":{"ok":"6H8QMWQP+23RXXFP"}}
+{"id":"0365","unit":"encode/3","case":{"fn":"encode/3","args":[-36.7954655,151.3817689,14]},"answer":{"ok":"4RMH693J+RP68VG"}}
+{"id":"0366","unit":"encode/3","case":{"fn":"encode/3","args":[95.854385181,79.466306447,10]},"answer":{"ok":"CJXXXFX8+XG"}}
+{"id":"0367","unit":"encode/2","case":{"fn":"encode/2","args":[95.854385181,79.466306447]},"answer":{"ok":"CJXXXFX8+XG"}}
+{"id":"0368","unit":"encode/3","case":{"fn":"encode/3","args":[31.53982775,98.72663309,11]},"answer":{"ok":"8M3WGPQG+WMJ"}}
+{"id":"0369","unit":"encode/3","case":{"fn":"encode/3","args":[25.5118795897,57.7948659543,14]},"answer":{"ok":"7HQVGQ6V+QW54XF"}}
+{"id":"0370","unit":"encode/3","case":{"fn":"encode/3","args":[71.0,121.0,2]},"answer":{"ok":"CQ000000+"}}
+{"id":"0371","unit":"encode/3","case":{"fn":"encode/3","args":[-82.0,-9.0,2]},"answer":{"ok":"2C000000+"}}
+{"id":"0372","unit":"encode/3","case":{"fn":"encode/3","args":[-76.08163425,173.15964020,6]},"answer":{"ok":"2VMMW500+"}}
+{"id":"0373","unit":"encode/3","case":{"fn":"encode/3","args":[40.53562804190,-79.76323109809,2]},"answer":{"ok":"87000000+"}}
+{"id":"0374","unit":"encode/3","case":{"fn":"encode/3","args":[-61.40656,-81.69399,6]},"answer":{"ok":"36CWH800+"}}
+{"id":"0375","unit":"encode/3","case":{"fn":"encode/3","args":[27.8722,-178.2141,10]},"answer":{"ok":"72V3VQCP+V9"}}
+{"id":"0376","unit":"encode/2","case":{"fn":"encode/2","args":[27.8722,-178.2141]},"answer":{"ok":"72V3VQCP+V9"}}
+{"id":"0377","unit":"encode/3","case":{"fn":"encode/3","args":[-92.2718492,40.5508329,11]},"answer":{"ok":"2H222H22+284"}}
+{"id":"0378","unit":"encode/3","case":{"fn":"encode/3","args":[70.3331,-67.4144,15]},"answer":{"ok":"C72J8HMP+66X2525"}}
+{"id":"0379","unit":"encode/3","case":{"fn":"encode/3","args":[-63.163054,106.207383,6]},"answer":{"ok":"3P88R600+"}}
+{"id":"0380","unit":"encode/3","case":{"fn":"encode/3","args":[57.234,92.971,15]},"answer":{"ok":"9M9J6XMC+JC22222"}}
+{"id":"0381","unit":"encode/3","case":{"fn":"encode/3","args":[37.1,-195.4,12]},"answer":{"ok":"8V964J22+2222"}}
+{"id":"0382","unit":"encode/3","case":{"fn":"encode/3","args":[31.197,9.919,8]},"answer":{"ok":"8F3F5WW9+"}}
+{"id":"0383","unit":"encode/3","case":{"fn":"encode/3","args":[85.557757154,-182.229592353,12]},"answer":{"ok":"CVQVHQ5C+4536"}}
+{"id":"0384","unit":"encode/3","case":{"fn":"encode/3","args":[1.50383657,-69.55623429,4]},"answer":{"ok":"67HG0000+"}}
+{"id":"0385","unit":"encode/3","case":{"fn":"encode/3","args":[50.409,7.402,15]},"answer":{"ok":"9F29CC52+JR22222"}}
+{"id":"0386","unit":"encode/3","case":{"fn":"encode/3","args":[-88.0,30.0,11]},"answer":{"ok":"2G4G2222+222"}}
+{"id":"0387","unit":"encode/3","case":{"fn":"encode/3","args":[-98.0,139.0,10]},"answer":{"ok":"2Q2X2222+22"}}
+{"id":"0388","unit":"encode/2","case":{"fn":"encode/2","args":[-98.0,139.0]},"answer":{"ok":"2Q2X2222+22"}}
+{"id":"0389","unit":"encode/3","case":{"fn":"encode/3","args":[11.4,150.4,4]},"answer":{"ok":"7R3G0000+"}}
+{"id":"0390","unit":"encode/3","case":{"fn":"encode/3","args":[-88.504244,67.742247,4]},"answer":{"ok":"2J390000+"}}
+{"id":"0391","unit":"encode/3","case":{"fn":"encode/3","args":[-84.13904,-22.90719,8]},"answer":{"ok":"297VV36V+"}}
+{"id":"0392","unit":"encode/3","case":{"fn":"encode/3","args":[-12.874997750,-26.081150643,12]},"answer":{"ok":"59VM4WG9+2G52"}}
+{"id":"0393","unit":"encode/3","case":{"fn":"encode/3","args":[-95.978240742,83.957497847,15]},"answer":{"ok":"2M252X24+2X55454"}}
+{"id":"0394","unit":"encode/3","case":{"fn":"encode/3","args":[52.797623,55.332651,2]},"answer":{"ok":"9H000000+"}}
+{"id":"0395","unit":"encode/3","case":{"fn":"encode/3","args":[-25.57754103,-60.87933236,15]},"answer":{"ok":"576XC4CC+X7M7MXV"}}
+{"id":"0396","unit":"encode/3","case":{"fn":"encode/3","args":[57.1960,82.5535,14]},"answer":{"ok":"9M945HW3+CC2222"}}
+{"id":"0397","unit":"encode/3","case":{"fn":"encode/3","args":[-26.0,27.0,8]},"answer":{"ok":"5G692222+"}}
+{"id":"0398","unit":"encode/3","case":{"fn":"encode/3","args":[-27.0,-122.3,11]},"answer":{"ok":"545V2P22+222"}}
+{"id":"0399","unit":"encode/3","case":{"fn":"encode/3","args":[-99.118211,34.329996,8]},"answer":{"ok":"2G2P282H+"}}
+{"id":"0400","unit":"encode/3","case":{"fn":"encode/3","args":[25.33671,8.65920,8]},"answer":{"ok":"7FQC8MP5+"}}
+{"id":"0401","unit":"encode/3","case":{"fn":"encode/3","args":[-77.54,110.22,11]},"answer":{"ok":"2PJGF65C+X2R"}}
+{"id":"0402","unit":"encode/3","case":{"fn":"encode/3","args":[-55.69363663291,-8.13133426255,8]},"answer":{"ok":"3CPH8V49+"}}
+{"id":"0403","unit":"encode/3","case":{"fn":"encode/3","args":[12.0752578562,90.0309556122,15]},"answer":{"ok":"7M4G32GJ+4948FV6"}}
+{"id":"0404","unit":"encode/3","case":{"fn":"encode/3","args":[-38.11355992107,-14.54083447411,13]},"answer":{"ok":"4CH7VFP5+HMFM2"}}
+{"id":"0405","unit":"encode/3","case":{"fn":"encode/3","args":[-67.52,-133.23,13]},"answer":{"ok":"3448FQJC+22222"}}
+{"id":"0406","unit":"encode/3","case":{"fn":"encode/3","args":[-41.5789128,-76.9932090,12]},"answer":{"ok":"47C5C2C4+CPMF"}}
+{"id":"0407","unit":"encode/3","case":{"fn":"encode/3","args":[63.50396935,144.75232815,6]},"answer":{"ok":"9RM6GQ00+"}}
+{"id":"0408","unit":"encode/3","case":{"fn":"encode/3","args":[-99.10,-77.98,11]},"answer":{"ok":"2724222C+222"}}
+{"id":"0409","unit":"encode/3","case":{"fn":"encode/3","args":[-13.502,122.955,13]},"answer":{"ok":"5QR4FXX4+62222"}}
+{"id":"0410","unit":"encode/3","case":{"fn":"encode/3","args":[99.595382598,-71.110954356,12]},"answer":{"ok":"C7XCXVXQ+XJVV"}}
+{"id":"0411","unit":"encode/3","case":{"fn":"encode/3","args":[8.68,180.22,13]},"answer":{"ok":"62W2M6JC+22222"}}
+{"id":"0412","unit":"encode/3","case":{"fn":"encode/3","args":[96.0835607732,-29.0019350420,10]},"answer":{"ok":"C9XGXXXX+X6"}}
+{"id":"0413","unit":"encode/2","case":{"fn":"encode/2","args":[96.0835607732,-29.0019350420]},"answer":{"ok":"C9XGXXXX+X6"}}
+{"id":"0414","unit":"encode/3","case":{"fn":"encode/3","args":[26.4022965,-31.1647767,11]},"answer":{"ok":"79RCCR2P+W39"}}
+{"id":"0415","unit":"encode/3","case":{"fn":"encode/3","args":[80.99,-174.37,4]},"answer":{"ok":"C2G70000+"}}
+{"id":"0416","unit":"encode/3","case":{"fn":"encode/3","args":[68.0,-35.1,15]},"answer":{"ok":"99W62W22+2222222"}}
+{"id":"0417","unit":"encode/3","case":{"fn":"encode/3","args":[82.4789853525,71.0194066612,13]},"answer":{"ok":"CJJHF2H9+HQVC2"}}
+{"id":"0418","unit":"encode/3","case":{"fn":"encode/3","args":[-84.78480,166.71891,4]},"answer":{"ok":"2V780000+"}}
+{"id":"0419","unit":"encode/3","case":{"fn":"encode/3","args":[-10.5782,25.7779,11]},"answer":{"ok":"5GX7CQCH+P56"}}
+{"id":"0420","unit":"encode/3","case":{"fn":"encode/3","args":[-3.91348310257,-109.55392470032,13]},"answer":{"ok":"658G3CPW+JC4M8"}}
+{"id":"0421","unit":"encode/3","case":{"fn":"encode/3","args":[-55.7416641607,136.4834168428,11]},"answer":{"ok":"3QPR7F5M+89M"}}
+{"id":"0422","unit":"encode/3","case":{"fn":"encode/3","args":[-55.80137,105.59937,2]},"answer":{"ok":"3P000000+"}}
+{"id":"0423","unit":"encode/3","case":{"fn":"encode/3","args":[70.49,104.87,2]},"answer":{"ok":"CP000000+"}}
+{"id":"0424","unit":"encode/3","case":{"fn":"encode/3","args":[1.6479856942,181.1761286225,14]},"answer":{"ok":"62H3J5XG+5FRC3Q"}}
+{"id":"0425","unit":"encode/3","case":{"fn":"encode/3","args":[-94.2098,53.1707,14]},"answer":{"ok":"2H2M252C+274343"}}
+{"id":"0426","unit":"encode/3","case":{"fn":"encode/3","args":[96.6461284508,37.5309875240,4]},"answer":{"ok":"CGXV0000+"}}
+{"id":"0427","unit":"encode/3","case":{"fn":"encode/3","args":[13.403331980,132.878412474,13]},"answer":{"ok":"7Q5JCV3H+89M69"}}
+{"id":"0428","unit":"encode/3","case":{"fn":"encode/3","args":[23.01778459,-75.75490333,10]},"answer":{"ok":"77M6269W+42"}}
+{"id":"0429","unit":"encode/2","case":{"fn":"encode/2","args":[23.01778459,-75.75490333]},"answer":{"ok":"77M6269W+42"}}
+{"id":"0430","unit":"encode/3","case":{"fn":"encode/3","args":[-48.4381338,140.8468367,6]},"answer":{"ok":"4R32HR00+"}}
+{"id":"0431","unit":"encode/3","case":{"fn":"encode/3","args":[-38.2448857266,-111.9149619865,10]},"answer":{"ok":"45HCQ34P+22"}}
+{"id":"0432","unit":"encode/2","case":{"fn":"encode/2","args":[-38.2448857266,-111.9149619865]},"answer":{"ok":"45HCQ34P+22"}}
+{"id":"0433","unit":"encode/3","case":{"fn":"encode/3","args":[-64.0,-94.4,4]},"answer":{"ok":"36870000+"}}
+{"id":"0434","unit":"encode/3","case":{"fn":"encode/3","args":[-47.0346874447,-51.1267770629,6]},"answer":{"ok":"484CXV00+"}}
+{"id":"0435","unit":"encode/3","case":{"fn":"encode/3","args":[66.6814,-78.9160,8]},"answer":{"ok":"97R3M3JM+"}}
+{"id":"0436","unit":"encode/3","case":{"fn":"encode/3","args":[-82.22446,143.24158,4]},"answer":{"ok":"2R950000+"}}
+{"id":"0437","unit":"encode/3","case":{"fn":"encode/3","args":[-31.80606,-102.08156,4]},"answer":{"ok":"45WV0000+"}}
+{"id":"0438","unit":"encode/3","case":{"fn":"encode/3","args":[14.94989456,96.10671106,12]},"answer":{"ok":"7M6RW4X4+XM4Q"}}
+{"id":"0439","unit":"encode/3","case":{"fn":"encode/3","args":[-15.10033816850,99.53259414053,11]},"answer":{"ok":"5MPXVGXM+V29"}}
+{"id":"0440","unit":"encode/3","case":{"fn":"encode/3","args":[-69.4546558690,97.3697260830,6]},"answer":{"ok":"3M2VG900+"}}
+{"id":"0441","unit":"encode/3","case":{"fn":"encode/3","args":[47.6915368,-109.0087879,6]},"answer":{"ok":"85VGMX00+"}}
+{"id":"0442","unit":"encode/3","case":{"fn":"encode/3","args":[99.2751473,147.8120144,10]},"answer":{"ok":"CRX9XRX6+XR"}}
+{"id":"0443","unit":"encode/2","case":{"fn":"encode/2","args":[99.2751473,147.8120144]},"answer":{"ok":"CRX9XRX6+XR"}}
+{"id":"0444","unit":"encode/3","case":{"fn":"encode/3","args":[27.6309,-98.7061,2]},"answer":{"ok":"76000000+"}}
+{"id":"0445","unit":"encode/3","case":{"fn":"encode/3","args":[27.24379,92.39247,12]},"answer":{"ok":"7MVJ69VR+GX9J"}}
+{"id":"0446","unit":"encode/3","case":{"fn":"encode/3","args":[-79.78071,133.66290,10]},"answer":{"ok":"2QGM6M97+P5"}}
+{"id":"0447","unit":"encode/2","case":{"fn":"encode/2","args":[-79.78071,133.66290]},"answer":{"ok":"2QGM6M97+P5"}}
+{"id":"0448","unit":"encode/3","case":{"fn":"encode/3","args":[-94.55098016,-95.68553772,11]},"answer":{"ok":"26262827+2Q4"}}
+{"id":"0449","unit":"encode/3","case":{"fn":"encode/3","args":[-18.100,-83.091,13]},"answer":{"ok":"56HRVWX5+XJRRR"}}
+{"id":"0450","unit":"encode/3","case":{"fn":"encode/3","args":[-35.015055,73.717570,12]},"answer":{"ok":"4JPMXPM9+X2GR"}}
+{"id":"0451","unit":"encode/3","case":{"fn":"encode/3","args":[-87.7171,177.5628,13]},"answer":{"ok":"2V4V7HM7+54743"}}
+{"id":"0452","unit":"encode/3","case":{"fn":"encode/3","args":[56.55872,54.19708,11]},"answer":{"ok":"9H8PH55W+FRP"}}
+{"id":"0453","unit":"encode/3","case":{"fn":"encode/3","args":[-28.6420,71.2607,11]},"answer":{"ok":"5J3H9756+674"}}
+{"id":"0454","unit":"encode/3","case":{"fn":"encode/3","args":[-44.755,21.329,10]},"answer":{"ok":"4G7368WH+2J"}}
+{"id":"0455","unit":"encode/2","case":{"fn":"encode/2","args":[-44.755,21.329]},"answer":{"ok":"4G7368WH+2J"}}
+{"id":"0456","unit":"encode/3","case":{"fn":"encode/3","args":[-58.284,44.435,15]},"answer":{"ok":"3HH6PC8P+C222222"}}
+{"id":"0457","unit":"encode/3","case":{"fn":"encode/3","args":[13.469,-118.034,11]},"answer":{"ok":"7553FX98+JC2"}}
+{"id":"0458","unit":"encode/3","case":{"fn":"encode/3","args":[40.615,173.901,2]},"answer":{"ok":"8V000000+"}}
+{"id":"0459","unit":"encode/3","case":{"fn":"encode/3","args":[62.0,-95.0,12]},"answer":{"ok":"96J72222+2222"}}
+{"id":"0460","unit":"encode/3","case":{"fn":"encode/3","args":[-5.2221889,139.2054401,4]},"answer":{"ok":"6Q6X0000+"}}
+{"id":"0461","unit":"encode/3","case":{"fn":"encode/3","args":[-24.8,-7.1,4]},"answer":{"ok":"5C7J0000+"}}
+{"id":"0462","unit":"encode/3","case":{"fn":"encode/3","args":[41.5,0.4,8]},"answer":{"ok":"8FH2GC22+"}}
+{"id":"0463","unit":"encode/3","case":{"fn":"encode/3","args":[-58.89638156814,-177.07241353875,8]},"answer":{"ok":"32H44W3H+"}}
+{"id":"0464","unit":"encode/3","case":{"fn":"encode/3","args":[99.9924124,168.8859945,13]},"answer":{"ok":"CVXCXVXP+X9XXV"}}
+{"id":"0465","unit":"encode/3","case":{"fn":"encode/3","args":[-81.83814,13.38568,10]},"answer":{"ok":"2FCM596P+P7"}}
+{"id":"0466","unit":"encode/2","case":{"fn":"encode/2","args":[-81.83814,13.38568]},"answer":{"ok":"2FCM596P+P7"}}
+{"id":"0467","unit":"encode/3","case":{"fn":"encode/3","args":[-81.641294,-26.677758,12]},"answer":{"ok":"29CM985C+FVQ8"}}
+{"id":"0468","unit":"encode/3","case":{"fn":"encode/3","args":[-38.1,-34.8,6]},"answer":{"ok":"49H7W600+"}}
+{"id":"0469","unit":"encode/3","case":{"fn":"encode/3","args":[30.760710361,5.623188694,12]},"answer":{"ok":"8F27QJ6F+77PC"}}
+{"id":"0470","unit":"encode/3","case":{"fn":"encode/3","args":[-41.0,-7.0,8]},"answer":{"ok":"4CFM2222+"}}
+{"id":"0471","unit":"encode/3","case":{"fn":"encode/3","args":[80.2976,17.4494,6]},"answer":{"ok":"CFGV7C00+"}}
+{"id":"0472","unit":"encode/3","case":{"fn":"encode/3","args":[-0.8932,-141.8127,10]},"answer":{"ok":"63FW454P+PW"}}
+{"id":"0473","unit":"encode/2","case":{"fn":"encode/2","args":[-0.8932,-141.8127]},"answer":{"ok":"63FW454P+PW"}}
+{"id":"0474","unit":"encode/3","case":{"fn":"encode/3","args":[51.1973191264,-176.2844505770,14]},"answer":{"ok":"92355PW8+W6FPV3"}}
+{"id":"0475","unit":"encode/3","case":{"fn":"encode/3","args":[64.3538,37.6501,6]},"answer":{"ok":"9GPV9M00+"}}
+{"id":"0476","unit":"encode/3","case":{"fn":"encode/3","args":[-7.741571,-114.569063,4]},"answer":{"ok":"65470000+"}}
+{"id":"0477","unit":"encode/3","case":{"fn":"encode/3","args":[59.668,-73.133,6]},"answer":{"ok":"97F8MV00+"}}
+{"id":"0478","unit":"encode/3","case":{"fn":"encode/3","args":[72.146589,-166.255204,4]},"answer":{"ok":"C24M0000+"}}
+{"id":"0479","unit":"encode/3","case":{"fn":"encode/3","args":[45.7536561,-77.9826424,11]},"answer":{"ok":"87Q4Q238+FW9"}}
+{"id":"0480","unit":"encode/3","case":{"fn":"encode/3","args":[20.59532,58.43522,15]},"answer":{"ok":"7HGWHCWP+43HR244"}}
+{"id":"0481","unit":"encode/3","case":{"fn":"encode/3","args":[-2.22208790893,-129.52868305886,11]},"answer":{"ok":"649GQFHC+5G8"}}
+{"id":"0482","unit":"encode/3","case":{"fn":"encode/3","args":[21.37734168211,-19.82122122854,2]},"answer":{"ok":"7C000000+"}}
+{"id":"0483","unit":"encode/3","case":{"fn":"encode/3","args":[71.0833633113,-21.3584667975,12]},"answer":{"ok":"C93W3JMR+8JVC"}}
+{"id":"0484","unit":"encode/3","case":{"fn":"encode/3","args":[48.64,42.02,10]},"answer":{"ok":"8HW4J2RC+22"}}
+{"id":"0485","unit":"encode/2","case":{"fn":"encode/2","args":[48.64,42.02]},"answer":{"ok":"8HW4J2RC+22"}}
+{"id":"0486","unit":"encode/3","case":{"fn":"encode/3","args":[2.28,65.18,11]},"answer":{"ok":"6JJ775HJ+X2R"}}
+{"id":"0487","unit":"encode/3","case":{"fn":"encode/3","args":[66.0,-15.0,14]},"answer":{"ok":"9CR72222+222222"}}
+{"id":"0488","unit":"encode/3","case":{"fn":"encode/3","args":[82.988994321,-114.039676643,2]},"answer":{"ok":"C5000000+"}}
+{"id":"0489","unit":"encode/3","case":{"fn":"encode/3","args":[-32.04,-9.54,11]},"answer":{"ok":"4CVGXF66+222"}}
+{"id":"0490","unit":"encode/3","case":{"fn":"encode/3","args":[98.43557,-184.42545,12]},"answer":{"ok":"CVXQXHXF+XRVW"}}
+{"id":"0491","unit":"encode/3","case":{"fn":"encode/3","args":[71.75744246,-62.00099498,2]},"answer":{"ok":"C7000000+"}}
+{"id":"0492","unit":"encode/3","case":{"fn":"encode/3","args":[51.089925,72.339482,15]},"answer":{"ok":"9J3J38QQ+XQH3452"}}
+{"id":"0493","unit":"encode/2","case":{"fn":"encode/2","args":[0.0,-253.346]},"answer":{"ok":"6PG82M23+2J"}}
+{"id":"0494","unit":"encode/2","case":{"fn":"encode/2","args":[-0.0,18.599]},"answer":{"ok":"6FGW2H2X+2J"}}
+{"id":"0495","unit":"encode/2","case":{"fn":"encode/2","args":[1.0,387.799]},"answer":{"ok":"6GH92Q2X+2J"}}
+{"id":"0496","unit":"encode/2","case":{"fn":"encode/2","args":[-1.0,161.127]},"answer":{"ok":"6VF3242G+2R"}}
+{"id":"0497","unit":"encode/2","case":{"fn":"encode/2","args":[0.5,-18.403]},"answer":{"ok":"6CG3GH2W+2R"}}
+{"id":"0498","unit":"encode/2","case":{"fn":"encode/2","args":[-2.5,1.945]},"answer":{"ok":"6F93GW2W+22"}}
+{"id":"0499","unit":"encode/2","case":{"fn":"encode/2","args":[0.1,2.1]},"answer":{"ok":"6FG44422+22"}}
+{"id":"0500","unit":"encode/2","case":{"fn":"encode/2","args":[0.30000000000000004,400.789]},"answer":{"ok":"6HG28Q2Q+2J"}}
+{"id":"0501","unit":"encode/2","case":{"fn":"encode/2","args":[1.5,0.1]},"answer":{"ok":"6FH2G422+22"}}
+{"id":"0502","unit":"encode/2","case":{"fn":"encode/2","args":[2.5,-8.260]},"answer":{"ok":"6CJHGP2R+22"}}
+{"id":"0503","unit":"encode/2","case":{"fn":"encode/2","args":[100.0,-3.496]},"answer":{"ok":"CCXRXGX3+XJ"}}
+{"id":"0504","unit":"encode/2","case":{"fn":"encode/2","args":[255.0,1.235]},"answer":{"ok":"CFX3X6XP+X2"}}
+{"id":"0505","unit":"encode/2","case":{"fn":"encode/2","args":[1e21,281.495]},"answer":{"ok":"27232F2W+22"}}
+{"id":"0506","unit":"encode/2","case":{"fn":"encode/2","args":[1e-7,-244.710]},"answer":{"ok":"6PGQ272R+22"}}
+{"id":"0507","unit":"encode/2","case":{"fn":"encode/2","args":[3.141592653589793,259.528]},"answer":{"ok":"65MX4GRH+J6"}}
+{"id":"0508","unit":"encode/2","case":{"fn":"encode/2","args":[5e-324,2.5]},"answer":{"ok":"6FG42G22+22"}}
+{"id":"0509","unit":"encode/2","case":{"fn":"encode/2","args":[1.7976931348623157e308,-2.5]},"answer":{"ok":"2C2V2G22+22"}}
+{"id":"0510","unit":"encode/2","case":{"fn":"encode/2","args":[{"$float":"nan"},76.896]},"answer":{"ok":"6JGR2V2W+2C"}}
+{"id":"0511","unit":"encode/2","case":{"fn":"encode/2","args":[{"$float":"inf"},-1.659]},"answer":{"ok":"2C2W282R+2C"}}
+{"id":"0512","unit":"encode/2","case":{"fn":"encode/2","args":[{"$float":"-inf"},-14.479]},"answer":{"ok":"2C272G2C+2C"}}
+{"id":"0513","unit":"encode/2","case":{"fn":"encode/2","args":[-3324592214501892.730,0.0]},"answer":{"ok":"2F222222+22"}}
+{"id":"0514","unit":"encode/2","case":{"fn":"encode/2","args":[11291.49,-0.0]},"answer":{"ok":"CFX2X2X2+X2"}}
+{"id":"0515","unit":"encode/2","case":{"fn":"encode/2","args":[8.47,1.0]},"answer":{"ok":"6FW3F2C2+22"}}
+{"id":"0516","unit":"encode/2","case":{"fn":"encode/2","args":[6493.670,-1.0]},"answer":{"ok":"CCXXX2X2+X2"}}
+{"id":"0517","unit":"encode/2","case":{"fn":"encode/2","args":[3817.837,0.5]},"answer":{"ok":"CFX2XGX2+X2"}}
+{"id":"0518","unit":"encode/2","case":{"fn":"encode/2","args":[0.202,-2.5]},"answer":{"ok":"6CGV6G22+R2"}}
+{"id":"0519","unit":"encode/2","case":{"fn":"encode/2","args":[314.389,0.1]},"answer":{"ok":"CFX2X4X2+X2"}}
+{"id":"0520","unit":"encode/2","case":{"fn":"encode/2","args":[1266871228057424.893,0.30000000000000004]},"answer":{"ok":"2F222822+22"}}
+{"id":"0521","unit":"encode/2","case":{"fn":"encode/2","args":[-7221.330,1.5]},"answer":{"ok":"2F232G22+22"}}
+{"id":"0522","unit":"encode/2","case":{"fn":"encode/2","args":[-164708757872302.995,2.5]},"answer":{"ok":"2F242G22+22"}}
+{"id":"0523","unit":"encode/2","case":{"fn":"encode/2","args":[-3.441,100.0]},"answer":{"ok":"6P82H252+J2"}}
+{"id":"0524","unit":"encode/2","case":{"fn":"encode/2","args":[0.537,255.0]},"answer":{"ok":"65GQG2P2+R2"}}
+{"id":"0525","unit":"encode/2","case":{"fn":"encode/2","args":[16.907,1e21]},"answer":{"ok":"768VW94G+R9"}}
+{"id":"0526","unit":"encode/2","case":{"fn":"encode/2","args":[10.420,1e-7]},"answer":{"ok":"7F22C2C2+22"}}
+{"id":"0527","unit":"encode/2","case":{"fn":"encode/2","args":[10771.528,3.141592653589793]},"answer":{"ok":"CFX5X4XR+XJ"}}
+{"id":"0528","unit":"encode/2","case":{"fn":"encode/2","args":[65.788,5e-324]},"answer":{"ok":"9FQ2Q2Q2+62"}}
+{"id":"0529","unit":"encode/2","case":{"fn":"encode/2","args":[13.302,1.7976931348623157e308]},"answer":{"ok":"765V892G+R9"}}
+{"id":"0530","unit":"encode/2","case":{"fn":"encode/2","args":[7.127,{"$float":"nan"}]},"answer":{"ok":"6FV242G2+R2"}}
+{"id":"0531","unit":"encode/2","case":{"fn":"encode/2","args":[9.889,{"$float":"inf"}]},"answer":{"ok":"66XVV9QG+H9"}}
+{"id":"0532","unit":"encode/2","case":{"fn":"encode/2","args":[18.49,{"$float":"-inf"}]},"answer":{"ok":"76CVF9QG+XC"}}
+{"id":"0533","unit":"encode/2","case":{"fn":"encode/2","args":[15.52,6794707150231791.835]},"answer":{"ok":"767VG9CG+29"}}
+{"id":"0534","unit":"encode/2","case":{"fn":"encode/2","args":[-10.941,-5235230727044003.683]},"answer":{"ok":"56XV395G+JC"}}
+{"id":"0535","unit":"encode/2","case":{"fn":"encode/2","args":[4755508609362933.513,17.471]},"answer":{"ok":"2F2V2F2C+2C"}}
+{"id":"0536","unit":"encode/2","case":{"fn":"encode/2","args":[2766608873593112.802,290.622]},"answer":{"ok":"272G2J2C+2R"}}
+{"id":"0537","unit":"encode/2","case":{"fn":"encode/2","args":[1.639,17.810]},"answer":{"ok":"6FHVJRQ6+J2"}}
+{"id":"0538","unit":"encode/2","case":{"fn":"encode/2","args":[-19.427,0.30000000000000004]},"answer":{"ok":"5FG2H8F2+62"}}
+{"id":"0539","unit":"encode/2","case":{"fn":"encode/2","args":[4759.752,7.612]},"answer":{"ok":"CFX9XJX6+XR"}}
+{"id":"0540","unit":"encode/2","case":{"fn":"encode/2","args":[-11870.116,12.202]},"answer":{"ok":"2F2J2622+2R"}}
+{"id":"0541","unit":"encode/2","case":{"fn":"encode/2","args":[8.940,19.144]},"answer":{"ok":"6FWXW4RV+2J"}}
+{"id":"0542","unit":"encode/2","case":{"fn":"encode/2","args":[6.473,1.187]},"answer":{"ok":"6FR3F5FP+6R"}}
+{"id":"0543","unit":"encode/2","case":{"fn":"encode/2","args":[-2.316,5651705230950450.599]},"answer":{"ok":"669VM9MG+J9"}}
+{"id":"0544","unit":"encode/2","case":{"fn":"encode/2","args":[12.925,5076006864704116.341]},"answer":{"ok":"764VW9GG+29"}}
+{"id":"0545","unit":"encode/2","case":{"fn":"encode/2","args":[-9.784,4656.434]},"answer":{"ok":"692R6C8M+9J"}}
+{"id":"0546","unit":"encode/2","case":{"fn":"encode/2","args":[-323.818,-16.807]},"answer":{"ok":"2C25252V+26"}}
+{"id":"0547","unit":"encode/2","case":{"fn":"encode/2","args":[1.7976931348623157e308,10.442]},"answer":{"ok":"2F2G2C2R+2R"}}
+{"id":"0548","unit":"encode/2","case":{"fn":"encode/2","args":[5.56,223.669]},"answer":{"ok":"64Q5HM69+2J"}}
+{"id":"0549","unit":"encode/2","case":{"fn":"encode/2","args":[81.412,5.110]},"answer":{"ok":"CFH7C466+R2"}}
+{"id":"0550","unit":"encode/2","case":{"fn":"encode/2","args":[1.0,3703889341804319.248]},"answer":{"ok":"66HV292G+29"}}
+{"id":"0551","unit":"encode/2","case":{"fn":"encode/2","args":[2772.108,5e-324]},"answer":{"ok":"CFX2X2X2+X2"}}
+{"id":"0552","unit":"encode/2","case":{"fn":"encode/2","args":[375.45,6.31]},"answer":{"ok":"CFX8X8X6+X2"}}
+{"id":"0553","unit":"encode/2","case":{"fn":"encode/2","args":[12.677,-3.201]},"answer":{"ok":"7C4RMQGX+RJ"}}
+{"id":"0554","unit":"encode/2","case":{"fn":"encode/2","args":[-7603.854,215.325]},"answer":{"ok":"232Q282G+22"}}
+{"id":"0555","unit":"encode/2","case":{"fn":"encode/2","args":[1780886522686103.771,224.232]},"answer":{"ok":"2426262J+2R"}}
+{"id":"0556","unit":"encode/2","case":{"fn":"encode/2","args":[4628755353713987.287,1633.835]},"answer":{"ok":"222M2R2P+22"}}
+{"id":"0557","unit":"encode/2","case":{"fn":"encode/2","args":[-6025.729,-7.563]},"answer":{"ok":"2C2J2C2P+2R"}}
+{"id":"0558","unit":"encode/2","case":{"fn":"encode/2","args":[292.921,{"$float":"inf"}]},"answer":{"ok":"C6XVX9XG+X9"}}
+{"id":"0559","unit":"encode/2","case":{"fn":"encode/2","args":[156.999,52.692]},"answer":{"ok":"CHXJXMXR+XR"}}
+{"id":"0560","unit":"encode/2","case":{"fn":"encode/2","args":[5290.539,5.995]},"answer":{"ok":"CFX7XXXW+X2"}}
+{"id":"0561","unit":"encode/2","case":{"fn":"encode/2","args":[-9.374,0.30000000000000004]},"answer":{"ok":"6F22J8G2+C2"}}
+{"id":"0562","unit":"encode/2","case":{"fn":"encode/2","args":[0.0,-201.473]},"answer":{"ok":"6RGW2G2G+2R"}}
+{"id":"0563","unit":"encode/2","case":{"fn":"encode/2","args":[2142.614,3916.360]},"answer":{"ok":"C8XRX9X6+X2"}}
+{"id":"0564","unit":"encode/2","case":{"fn":"encode/2","args":[9908.936,18.581]},"answer":{"ok":"CFXWXHXJ+XC"}}
+{"id":"0565","unit":"encode/2","case":{"fn":"encode/2","args":[2941432441283261.307,734.235]},"answer":{"ok":"2F2P262P+22"}}
+{"id":"0566","unit":"encode/2","case":{"fn":"encode/2","args":[5963.434,-3.729]},"answer":{"ok":"CCXRX7XC+XC"}}
+{"id":"0567","unit":"encode/2","case":{"fn":"encode/2","args":[130.694,0.30000000000000004]},"answer":{"ok":"CFX2X8X2+X2"}}
+{"id":"0568","unit":"encode/2","case":{"fn":"encode/2","args":[8776647985147371.840,1e-7]},"answer":{"ok":"2F222222+22"}}
+{"id":"0569","unit":"encode/2","case":{"fn":"encode/2","args":[-5296.775,-32021596250385.123]},"answer":{"ok":"262V292G+2C"}}
+{"id":"0570","unit":"encode/2","case":{"fn":"encode/2","args":[804438995924019.182,8.664]},"answer":{"ok":"2F2C2M27+2J"}}
+{"id":"0571","unit":"encode/2","case":{"fn":"encode/2","args":[7.107,-6637238714928087.416]},"answer":{"ok":"66VV494G+RC"}}
+{"id":"0572","unit":"encode/2","case":{"fn":"encode/2","args":[-10.379,-36.12]},"answer":{"ok":"59X5JVCJ+C2"}}
+{"id":"0573","unit":"encode/2","case":{"fn":"encode/2","args":[1228.378,1552531517983862.816]},"answer":{"ok":"C6XVX9XG+X9"}}
+{"id":"0574","unit":"encode/2","case":{"fn":"encode/2","args":[13.568,-216.276]},"answer":{"ok":"7R55HP9F+6J"}}
+{"id":"0575","unit":"encode/2","case":{"fn":"encode/2","args":[255.0,7183.150]},"answer":{"ok":"CCX5X5X2+X2"}}
+{"id":"0576","unit":"encode/2","case":{"fn":"encode/2","args":[16.666,358.714]},"answer":{"ok":"7C8WMP87+CJ"}}
+{"id":"0577","unit":"encode/2","case":{"fn":"encode/2","args":[365.134,18.165]},"answer":{"ok":"CFXWX5X8+X2"}}
+{"id":"0578","unit":"encode/2","case":{"fn":"encode/2","args":[17.513,-12.312]},"answer":{"ok":"7C99GM7Q+66"}}
+{"id":"0579","unit":"encode/2","case":{"fn":"encode/2","args":[87.793,-18.758]},"answer":{"ok":"CCV3Q6VR+6R"}}
+{"id":"0580","unit":"encode/2","case":{"fn":"encode/2","args":[-117.558,263.345]},"answer":{"ok":"2625282W+22"}}
+{"id":"0581","unit":"encode/2","case":{"fn":"encode/2","args":[350.265,-2.262]},"answer":{"ok":"CCXVXPXQ+X6"}}
+{"id":"0582","unit":"encode/2","case":{"fn":"encode/2","args":[4.621,1.0]},"answer":{"ok":"6FP3J2C2+C2"}}
+{"id":"0583","unit":"encode/2","case":{"fn":"encode/2","args":[6125.170,6493.408]},"answer":{"ok":"CFXMXCX5+X6"}}
+{"id":"0584","unit":"encode/2","case":{"fn":"encode/2","args":[4336.318,2.351]},"answer":{"ok":"CFX4X9X2+XC"}}
+{"id":"0585","unit":"encode/2","case":{"fn":"encode/2","args":[-16.391,6.677]},"answer":{"ok":"5FM8JM5G+JR"}}
+{"id":"0586","unit":"encode/2","case":{"fn":"encode/2","args":[-3714.324,-6495.738]},"answer":{"ok":"2C262726+2R"}}
+{"id":"0587","unit":"encode/2","case":{"fn":"encode/2","args":[18.716,2138781435177982.178]},"answer":{"ok":"76CVP98G+C9"}}
+{"id":"0588","unit":"encode/2","case":{"fn":"encode/2","args":[188.541,-4.249]},"answer":{"ok":"CCXQXQX2+XC"}}
+{"id":"0589","unit":"encode/2","case":{"fn":"encode/2","args":[367.23,-6737835209634461.687]},"answer":{"ok":"C6XVX9XG+XC"}}
+{"id":"0590","unit":"encode/2","case":{"fn":"encode/2","args":[5421.585,-6465.354]},"answer":{"ok":"CFXPXJXW+XC"}}
+{"id":"0591","unit":"encode/2","case":{"fn":"encode/2","args":[-304.923,3.991]},"answer":{"ok":"2F252X2R+2C"}}
+{"id":"0592","unit":"encode/2","case":{"fn":"encode/2","args":[2342276339579502.637,5.594]},"answer":{"ok":"2F272H2V+2J"}}
+{"id":"0593","unit":"encode/2","case":{"fn":"encode/2","args":[19.232,91.949]},"answer":{"ok":"7MFH6WJX+RJ"}}
+{"id":"0594","unit":"encode/2","case":{"fn":"encode/2","args":[1608.862,286.767]},"answer":{"ok":"C7X8XQX8+XR"}}
+{"id":"0595","unit":"encode/2","case":{"fn":"encode/2","args":[5786.669,3863613989820303.76]},"answer":{"ok":"C6XVX9XG+X9"}}
+{"id":"0596","unit":"encode/2","case":{"fn":"encode/2","args":[173.534,3.766]},"answer":{"ok":"CFX5XQX8+XC"}}
+{"id":"0597","unit":"encode/2","case":{"fn":"encode/2","args":[819666362782603.385,10.933]},"answer":{"ok":"2F2G2W2M+26"}}
+{"id":"0598","unit":"encode/2","case":{"fn":"encode/2","args":[10366.613,-9.754]},"answer":{"ok":"CCXGX6XW+XC"}}
+{"id":"0599","unit":"encode/2","case":{"fn":"encode/2","args":[8852316239717505.153,-348.451]},"answer":{"ok":"2F2H2G2X+2J"}}
+{"id":"0600","unit":"encode/2","case":{"fn":"encode/2","args":[17.260,17.982]},"answer":{"ok":"7F9V7X6J+2R"}}
+{"id":"0601","unit":"encode/2","case":{"fn":"encode/2","args":[1e-7,100.0]},"answer":{"ok":"6PG22222+22"}}
+{"id":"0602","unit":"encode/2","case":{"fn":"encode/2","args":[-1.0,6075.778]},"answer":{"ok":"68FQ2Q2H+26"}}
+{"id":"0603","unit":"encode/2","case":{"fn":"encode/2","args":[17.776,8318101040547030.644]},"answer":{"ok":"769VQ9GG+C9"}}
+{"id":"0604","unit":"encode/2","case":{"fn":"encode/2","args":[-243.819,261.273]},"answer":{"ok":"2623272F+26"}}
+{"id":"0605","unit":"encode/2","case":{"fn":"encode/2","args":[-2.866,2129.704]},"answer":{"ok":"699F4PM3+JJ"}}
+{"id":"0606","unit":"encode/2","case":{"fn":"encode/2","args":[5.587,63.61]},"answer":{"ok":"6JQ5HJP6+R2"}}
+{"id":"0607","unit":"encode/2","case":{"fn":"encode/2","args":[7.279,2.365]},"answer":{"ok":"6FV479H8+J2"}}
+{"id":"0608","unit":"encode/2","case":{"fn":"encode/2","args":[127.623,-384.59]},"answer":{"ok":"C9XQXCX6+X2"}}
+{"id":"0609","unit":"encode/2","case":{"fn":"encode/2","args":[1.86,9935.150]},"answer":{"ok":"63HQV562+22"}}
+{"id":"0610","unit":"encode/2","case":{"fn":"encode/2","args":[14.36,3.339]},"answer":{"ok":"7F65986Q+2J"}}
+{"id":"0611","unit":"encode/2","case":{"fn":"encode/2","args":[-9991.754,1e-7]},"answer":{"ok":"2F222222+22"}}
+{"id":"0612","unit":"encode/2","case":{"fn":"encode/2","args":[35.744,{"$float":"inf"}]},"answer":{"ok":"867VP9VG+J9"}}
+{"id":"0613","unit":"encode/2","case":{"fn":"encode/2","args":[4.757,9194.83]},"answer":{"ok":"62PPQR4J+Q2"}}
+{"id":"0614","unit":"encode/2","case":{"fn":"encode/2","args":[2.5,6.184]},"answer":{"ok":"6FJ8G52M+2J"}}
+{"id":"0615","unit":"encode/2","case":{"fn":"encode/2","args":[18.730,1.5]},"answer":{"ok":"7FC3PGJ2+22"}}
+{"id":"0616","unit":"encode/2","case":{"fn":"encode/2","args":[5103743494824600.623,-0.0]},"answer":{"ok":"2F222222+22"}}
+{"id":"0617","unit":"encode/2","case":{"fn":"encode/2","args":[8.119,2.5]},"answer":{"ok":"6FW44G92+J2"}}
+{"id":"0618","unit":"encode/2","case":{"fn":"encode/2","args":[1.449,4057.346]},"answer":{"ok":"6MHVC8XW+JC"}}
+{"id":"0619","unit":"encode/2","case":{"fn":"encode/2","args":[300.28,1.7976931348623157e308]},"answer":{"ok":"C6XVX9XG+X9"}}
+{"id":"0620","unit":"encode/2","case":{"fn":"encode/2","args":[8.577,7649.762]},"answer":{"ok":"6MWFHQG6+RR"}}
+{"id":"0621","unit":"encode/2","case":{"fn":"encode/2","args":[0.0,1.0]},"answer":{"ok":"6FG32222+22"}}
+{"id":"0622","unit":"encode/2","case":{"fn":"encode/2","args":[4901915060843522.641,90.310]},"answer":{"ok":"2M2G2826+22"}}
+{"id":"0623","unit":"encode/2","case":{"fn":"encode/2","args":[18.105,-1.780]},"answer":{"ok":"7CCW464C+22"}}
+{"id":"0624","unit":"encode/2","case":{"fn":"encode/2","args":[8962021095542503.692,{"$float":"-inf"}]},"answer":{"ok":"262V292G+2C"}}
+{"id":"0625","unit":"encode/2","case":{"fn":"encode/2","args":[255.0,-11.559]},"answer":{"ok":"CCXCXCXR+XC"}}
+{"id":"0626","unit":"encode/2","case":{"fn":"encode/2","args":[1674.571,5663546042345007.729]},"answer":{"ok":"C6XVX9XG+X9"}}
+{"id":"0627","unit":"encode/2","case":{"fn":"encode/2","args":[2046.83,269.273]},"answer":{"ok":"C6XFX7XF+X6"}}
+{"id":"0628","unit":"encode/2","case":{"fn":"encode/2","args":[-94.45,6532.598]},"answer":{"ok":"2H2J2H2X+26"}}
+{"id":"0629","unit":"encode/2","case":{"fn":"encode/2","args":[-8.119,215.686]},"answer":{"ok":"633QVMJP+CC"}}
+{"id":"0630","unit":"encode/2","case":{"fn":"encode/2","args":[4739.298,155.918]},"answer":{"ok":"CRXQXWX9+X6"}}
+{"id":"0631","unit":"encode/2","case":{"fn":"encode/2","args":[6493367177925134.696,-168164014464351.400]},"answer":{"ok":"262V292G+2C"}}
+{"id":"0632","unit":"encode/2","case":{"fn":"encode/2","args":[-347.99,1.7976931348623157e308]},"answer":{"ok":"262V292G+29"}}
+{"id":"0633","unit":"encode/3","case":{"fn":"encode/3","args":[0.0,12.111,10]},"answer":{"ok":"6FGJ2426+2C"}}
+{"id":"0634","unit":"encode/3","case":{"fn":"encode/3","args":[-0.0,17.763,-640]},"answer":{"error":"IllegalArgumentException: Illegal code length -640"}}
+{"id":"0635","unit":"encode/3","case":{"fn":"encode/3","args":[1.0,-314.352,-6765300443979181]},"answer":{"error":"OutOfRange: argument 3 does not fit int"}}
+{"id":"0636","unit":"encode/3","case":{"fn":"encode/3","args":[-1.0,0.0,268]},"answer":{"ok":"6FF22222+2222222"}}
+{"id":"0637","unit":"encode/3","case":{"fn":"encode/3","args":[0.5,1.7976931348623157e308,5016]},"answer":{"ok":"66GVG92G+2955555"}}
+{"id":"0638","unit":"encode/3","case":{"fn":"encode/3","args":[-2.5,15.393,-1275]},"answer":{"error":"IllegalArgumentException: Illegal code length -1275"}}
+{"id":"0639","unit":"encode/3","case":{"fn":"encode/3","args":[0.1,389.435,3176]},"answer":{"ok":"6GGF4C2P+2222222"}}
+{"id":"0640","unit":"encode/3","case":{"fn":"encode/3","args":[0.30000000000000004,9892.526,9836]},"answer":{"ok":"6VGJ8G2G+2C22222"}}
+{"id":"0641","unit":"encode/3","case":{"fn":"encode/3","args":[1.5,-14.406,7370956159410623]},"answer":{"error":"OutOfRange: argument 3 does not fit int"}}
+{"id":"0642","unit":"encode/3","case":{"fn":"encode/3","args":[2.5,2.185,-133]},"answer":{"error":"IllegalArgumentException: Illegal code length -133"}}
+{"id":"0643","unit":"encode/3","case":{"fn":"encode/3","args":[100.0,631.541,-5807]},"answer":{"error":"IllegalArgumentException: Illegal code length -5807"}}
+{"id":"0644","unit":"encode/3","case":{"fn":"encode/3","args":[255.0,3.141592653589793,1]},"answer":{"error":"IllegalArgumentException: Illegal code length 1"}}
+{"id":"0645","unit":"encode/3","case":{"fn":"encode/3","args":[1e21,341.313,-3]},"answer":{"error":"IllegalArgumentException: Illegal code length -3"}}
+{"id":"0646","unit":"encode/3","case":{"fn":"encode/3","args":[1e-7,-9.206,8540340218202978]},"answer":{"error":"OutOfRange: argument 3 does not fit int"}}
+{"id":"0647","unit":"encode/3","case":{"fn":"encode/3","args":[3.141592653589793,12.769,5]},"answer":{"error":"IllegalArgumentException: Illegal code length 5"}}
+{"id":"0648","unit":"encode/3","case":{"fn":"encode/3","args":[5e-324,-7.803,4]},"answer":{"ok":"6CGJ0000+"}}
+{"id":"0649","unit":"encode/3","case":{"fn":"encode/3","args":[1.7976931348623157e308,255.0,-15]},"answer":{"error":"IllegalArgumentException: Illegal code length -15"}}
+{"id":"0650","unit":"encode/3","case":{"fn":"encode/3","args":[{"$float":"nan"},6146037033650772.455,340]},"answer":{"ok":"66GV292G+2955555"}}
+{"id":"0651","unit":"encode/3","case":{"fn":"encode/3","args":[{"$float":"inf"},10678.269,6]},"answer":{"ok":"242W2700+"}}
+{"id":"0652","unit":"encode/3","case":{"fn":"encode/3","args":[{"$float":"-inf"},7850.368,3812]},"answer":{"ok":"272G2929+2622222"}}
+{"id":"0653","unit":"encode/3","case":{"fn":"encode/3","args":[1.7976931348623157e308,0.0,-11]},"answer":{"error":"IllegalArgumentException: Illegal code length -11"}}
+{"id":"0654","unit":"encode/3","case":{"fn":"encode/3","args":[223.134,-0.0,302]},"answer":{"ok":"CFX2X2X2+X2RRRRR"}}
+{"id":"0655","unit":"encode/3","case":{"fn":"encode/3","args":[8127319640092305.311,1.0,8]},"answer":{"ok":"2F232222+"}}
+{"id":"0656","unit":"encode/3","case":{"fn":"encode/3","args":[-5.308,-1.0,13]},"answer":{"ok":"6C6XM2R2+R2222"}}
+{"id":"0657","unit":"encode/3","case":{"fn":"encode/3","args":[-162.752,0.5,5081]},"answer":{"ok":"2F222G22+2222222"}}
+{"id":"0658","unit":"encode/3","case":{"fn":"encode/3","args":[310.616,-2.5,3891503904096630]},"answer":{"error":"OutOfRange: argument 3 does not fit int"}}
+{"id":"0659","unit":"encode/3","case":{"fn":"encode/3","args":[7379.751,0.1,-15]},"answer":{"error":"IllegalArgumentException: Illegal code length -15"}}
+{"id":"0660","unit":"encode/3","case":{"fn":"encode/3","args":[5.811,0.30000000000000004,-4]},"answer":{"error":"IllegalArgumentException: Illegal code length -4"}}
+{"id":"0661","unit":"encode/3","case":{"fn":"encode/3","args":[-9.307,1.5,174]},"answer":{"ok":"6F23MGV2+6222222"}}
+{"id":"0662","unit":"encode/3","case":{"fn":"encode/3","args":[3.962,2.5,7622]},"answer":{"ok":"6FM4XG62+R222222"}}
+{"id":"0663","unit":"encode/3","case":{"fn":"encode/3","args":[327.590,100.0,7]},"answer":{"error":"IllegalArgumentException: Illegal code length 7"}}
+{"id":"0664","unit":"encode/3","case":{"fn":"encode/3","args":[-13.872,255.0,13]},"answer":{"ok":"55RQ42H2+62222"}}
+{"id":"0665","unit":"encode/3","case":{"fn":"encode/3","args":[242.715,1e21,10670]},"answer":{"ok":"C6XVX9XG+X9XXXXX"}}
+{"id":"0666","unit":"encode/3","case":{"fn":"encode/3","args":[-7760.25,1e-7,2579973007269678]},"answer":{"error":"OutOfRange: argument 3 does not fit int"}}
+{"id":"0667","unit":"encode/3","case":{"fn":"encode/3","args":[-8054361808886070.443,3.141592653589793,-253]},"answer":{"error":"IllegalArgumentException: Illegal code length -253"}}
+{"id":"0668","unit":"encode/3","case":{"fn":"encode/3","args":[-6838.855,5e-324,19]},"answer":{"ok":"2F222222+2222222"}}
+{"id":"0669","unit":"encode/3","case":{"fn":"encode/3","args":[9129.765,1.7976931348623157e308,10]},"answer":{"ok":"C6XVX9XG+X9"}}
+{"id":"0670","unit":"encode/3","case":{"fn":"encode/3","args":[-95.38,{"$float":"nan"},30]},"answer":{"ok":"2F222222+2222222"}}
+{"id":"0671","unit":"encode/3","case":{"fn":"encode/3","args":[-16.412,{"$float":"inf"},-6]},"answer":{"error":"IllegalArgumentException: Illegal code length -6"}}
+{"id":"0672","unit":"encode/3","case":{"fn":"encode/3","args":[5.113,{"$float":"-inf"},5]},"answer":{"error":"IllegalArgumentException: Illegal code length 5"}}
+{"id":"0673","unit":"encode/3","case":{"fn":"encode/3","args":[-7953870487341108.884,-11.845,0]},"answer":{"error":"IllegalArgumentException: Illegal code length 0"}}
+{"id":"0674","unit":"encode/3","case":{"fn":"encode/3","args":[310.974,3.810,1]},"answer":{"error":"IllegalArgumentException: Illegal code length 1"}}
+{"id":"0675","unit":"encode/3","case":{"fn":"encode/3","args":[84274713829331.954,3169219021298536.961,-1]},"answer":{"error":"IllegalArgumentException: Illegal code length -1"}}
+{"id":"0676","unit":"encode/3","case":{"fn":"encode/3","args":[256.836,951949160326403.990,2]},"answer":{"ok":"C6000000+"}}
+{"id":"0677","unit":"encode/3","case":{"fn":"encode/3","args":[9227.208,12.167,-2]},"answer":{"error":"IllegalArgumentException: Illegal code length -2"}}
+{"id":"0678","unit":"encode/3","case":{"fn":"encode/3","args":[2168.101,-161.569,3]},"answer":{"error":"IllegalArgumentException: Illegal code length 3"}}
+{"id":"0679","unit":"encode/3","case":{"fn":"encode/3","args":[-11.699,10351.319,4]},"answer":{"ok":"56WH0000+"}}
+{"id":"0680","unit":"encode/3","case":{"fn":"encode/3","args":[8.438,-9.818,7]},"answer":{"error":"IllegalArgumentException: Illegal code length 7"}}
+{"id":"0681","unit":"encode/3","case":{"fn":"encode/3","args":[-102.63,7422176961721990.899,10]},"answer":{"ok":"262V292G+29"}}
+{"id":"0682","unit":"encode/3","case":{"fn":"encode/3","args":[5e-324,4708353263301368.331,12]},"answer":{"ok":"66GV292G+2955"}}
+{"id":"0683","unit":"encode/3","case":{"fn":"encode/3","args":[6189614683008581.841,11.91,13]},"answer":{"ok":"2F2H2W26+22222"}}
+{"id":"0684","unit":"encode/3","case":{"fn":"encode/3","args":[56.412,120.109,28]},"answer":{"ok":"9Q82C465+RJ22222"}}
+{"id":"0685","unit":"encode/3","case":{"fn":"encode/3","args":[-2154610685837726.550,6.629,31]},"answer":{"ok":"2F282J2H+2J22222"}}
+{"id":"0686","unit":"encode/3","case":{"fn":"encode/3","args":[201.594,328.353,60]},"answer":{"ok":"C9XCX9X3+X6RRRRR"}}
+{"id":"0687","unit":"encode/3","case":{"fn":"encode/3","args":[-1243667705533581.695,114.194,99]},"answer":{"ok":"2P2P252V+2J22222"}}
+{"id":"0688","unit":"encode/3","case":{"fn":"encode/3","args":[-395.718,3.50,100]},"answer":{"ok":"2F252G22+2222222"}}
+{"id":"0689","unit":"encode/3","case":{"fn":"encode/3","args":[1.7976931348623157e308,10376.602,255]},"answer":{"ok":"272R2J22+2R22222"}}
+{"id":"0690","unit":"encode/3","case":{"fn":"encode/3","args":[-306.544,1831.263,256]},"answer":{"ok":"2G2H2727+2622222"}}
+{"id":"0691","unit":"encode/3","case":{"fn":"encode/3","args":[7.337,-59.128,365]},"answer":{"ok":"68V28VPC+RR22222"}}
+{"id":"0692","unit":"encode/3","case":{"fn":"encode/3","args":[228.559,348.282,400]},"answer":{"ok":"CCXCX7XJ+XRRRRRR"}}
+{"id":"0693","unit":"encode/3","case":{"fn":"encode/3","args":[5.716,364.10,1000]},"answer":{"ok":"6FQ6P482+C222222"}}
+{"id":"0694","unit":"encode/3","case":{"fn":"encode/3","args":[7.871,238.619,1900]},"answer":{"ok":"64VWVJC9+CJ22222"}}
+{"id":"0695","unit":"encode/3","case":{"fn":"encode/3","args":[47.369,11.465,2000]},"answer":{"ok":"8FVH9F98+J222222"}}
+{"id":"0696","unit":"encode/3","case":{"fn":"encode/3","args":[7464853380005150.574,-1.0,2024]},"answer":{"ok":"2C2X2222+2222222"}}
+{"id":"0697","unit":"encode/3","case":{"fn":"encode/3","args":[-14.378,0.235,9999]},"answer":{"ok":"5FQ2J6CP+R222222"}}
+{"id":"0698","unit":"encode/3","case":{"fn":"encode/3","args":[-7630.878,11.893,10000]},"answer":{"ok":"2F2H2V2V+2622222"}}
+{"id":"0699","unit":"encode/3","case":{"fn":"encode/3","args":[-148.173,0.1,-4]},"answer":{"error":"IllegalArgumentException: Illegal code length -4"}}
+{"id":"0700","unit":"encode/3","case":{"fn":"encode/3","args":[-18.802,1e21,-100]},"answer":{"error":"IllegalArgumentException: Illegal code length -100"}}
+{"id":"0701","unit":"encode/3","case":{"fn":"encode/3","args":[9869.510,-15.228,2147483647]},"answer":{"ok":"CCX6XQXC+XRRRRRR"}}
+{"id":"0702","unit":"encode/3","case":{"fn":"encode/3","args":[2592823699242486.897,3023.715,-2147483648]},"answer":{"error":"IllegalArgumentException: Illegal code length -2147483648"}}
+{"id":"0703","unit":"encode/3","case":{"fn":"encode/3","args":[-4736855545453926.196,360.73,4294967296]},"answer":{"error":"OutOfRange: argument 3 does not fit int"}}
+{"id":"0704","unit":"encode/3","case":{"fn":"encode/3","args":[-10651.299,0.0,9007199254740991]},"answer":{"error":"OutOfRange: argument 3 does not fit int"}}
+{"id":"0705","unit":"encode/3","case":{"fn":"encode/3","args":[9.458,7.115,9]},"answer":{"error":"IllegalArgumentException: Illegal code length 9"}}
+{"id":"0706","unit":"encode/3","case":{"fn":"encode/3","args":[-63.941,11.967,37013326772177]},"answer":{"error":"OutOfRange: argument 3 does not fit int"}}
+{"id":"0707","unit":"encode/3","case":{"fn":"encode/3","args":[165.363,2.258,1283755716924428]},"answer":{"error":"OutOfRange: argument 3 does not fit int"}}
+{"id":"0708","unit":"encode/3","case":{"fn":"encode/3","args":[-19.59,4168516533108219.446,230]},"answer":{"ok":"56GVC96G+2955555"}}
+{"id":"0709","unit":"encode/3","case":{"fn":"encode/3","args":[92.721,2.5,3124]},"answer":{"ok":"CFX4XGX2+X2RRRRR"}}
+{"id":"0710","unit":"encode/3","case":{"fn":"encode/3","args":[100.0,155.224,-3005083867199654]},"answer":{"error":"OutOfRange: argument 3 does not fit int"}}
+{"id":"0711","unit":"encode/3","case":{"fn":"encode/3","args":[6714.314,6712650730542804.344,14]},"answer":{"ok":"C6XVX9XG+X9XXXX"}}
+{"id":"0712","unit":"encode/3","case":{"fn":"encode/3","args":[2.5,120.685,7138312440400927]},"answer":{"error":"OutOfRange: argument 3 does not fit int"}}
+{"id":"0713","unit":"encode/3","case":{"fn":"encode/3","args":[3203817970883323.731,245.811,60]},"answer":{"ok":"25272R26+2C22222"}}
+{"id":"0714","unit":"encode/3","case":{"fn":"encode/3","args":[0.498,-9.563,16]},"answer":{"ok":"6CGGFCXP+6R22222"}}
+{"id":"0715","unit":"encode/3","case":{"fn":"encode/3","args":[3602.577,2259958669999408.106,10]},"answer":{"ok":"C6XVX9XG+X9"}}
+{"id":"0716","unit":"encode/3","case":{"fn":"encode/3","args":[39.41,-6299174085757244.321,8126]},"answer":{"ok":"86FVC95G+XCRRRRR"}}
+{"id":"0717","unit":"encode/3","case":{"fn":"encode/3","args":[-5481.929,174.638,284]},"answer":{"ok":"2V2P2J2Q+2622222"}}
+{"id":"0718","unit":"encode/3","case":{"fn":"encode/3","args":[-198.71,11.780,-9]},"answer":{"error":"IllegalArgumentException: Illegal code length -9"}}
+{"id":"0719","unit":"encode/3","case":{"fn":"encode/3","args":[181.135,-350.990,8793]},"answer":{"ok":"CFXFX2X6+X2RRRRR"}}
+{"id":"0720","unit":"encode/3","case":{"fn":"encode/3","args":[{"$float":"inf"},17.276,-3687]},"answer":{"error":"IllegalArgumentException: Illegal code length -3687"}}
+{"id":"0721","unit":"encode/3","case":{"fn":"encode/3","args":[127.515,7.645,3]},"answer":{"error":"IllegalArgumentException: Illegal code length 3"}}
+{"id":"0722","unit":"encode/3","case":{"fn":"encode/3","args":[9.675,-8106.443,1]},"answer":{"error":"IllegalArgumentException: Illegal code length 1"}}
+{"id":"0723","unit":"encode/3","case":{"fn":"encode/3","args":[-17.641,19.32,-13]},"answer":{"error":"IllegalArgumentException: Illegal code length -13"}}
+{"id":"0724","unit":"encode/3","case":{"fn":"encode/3","args":[1e21,4917.961,-3026045148237154]},"answer":{"error":"OutOfRange: argument 3 does not fit int"}}
+{"id":"0725","unit":"encode/3","case":{"fn":"encode/3","args":[-333.565,174.987,227]},"answer":{"ok":"2V2P2X2P+2R22222"}}
+{"id":"0726","unit":"encode/3","case":{"fn":"encode/3","args":[3.863,17.771,9485]},"answer":{"ok":"6FMVVQ7C+6C22222"}}
+{"id":"0727","unit":"encode/3","case":{"fn":"encode/3","args":[17.632,5.0,1515]},"answer":{"ok":"7F97J2J2+R222222"}}
+{"id":"0728","unit":"encode/3","case":{"fn":"encode/3","args":[8.517,19.313,16]},"answer":{"ok":"6FWXG887+R622222"}}
+{"id":"0729","unit":"encode/3","case":{"fn":"encode/3","args":[3734.405,6796663491828207.273,-8]},"answer":{"error":"IllegalArgumentException: Illegal code length -8"}}
+{"id":"0730","unit":"encode/3","case":{"fn":"encode/3","args":[-0.0,-1961833789601309.865,6278115085563742]},"answer":{"error":"OutOfRange: argument 3 does not fit int"}}
+{"id":"0731","unit":"encode/3","case":{"fn":"encode/3","args":[7083.737,-10.127,5651039716259614]},"answer":{"error":"OutOfRange: argument 3 does not fit int"}}
+{"id":"0732","unit":"encode/3","case":{"fn":"encode/3","args":[-0.0,67.194,7345]},"answer":{"ok":"6JG9252V+2J22222"}}
+{"id":"0733","unit":"encode/3","case":{"fn":"encode/3","args":[-912.967,7.200,11184]},"answer":{"ok":"2F292622+2222222"}}
+{"id":"0734","unit":"encode/3","case":{"fn":"encode/3","args":[3221.503,171.904,1217817862317300]},"answer":{"error":"OutOfRange: argument 3 does not fit int"}}
+{"id":"0735","unit":"encode/3","case":{"fn":"encode/3","args":[4.933,172.77,10]},"answer":{"ok":"6VPJWQMC+62"}}
+{"id":"0736","unit":"encode/3","case":{"fn":"encode/3","args":[2.80,13.214,8628092065820799]},"answer":{"error":"OutOfRange: argument 3 does not fit int"}}
+{"id":"0737","unit":"encode/3","case":{"fn":"encode/3","args":[-316.747,195.972,1959]},"answer":{"ok":"222Q2X2C+2R22222"}}
+{"id":"0738","unit":"encode/3","case":{"fn":"encode/3","args":[-52.80,10.543,-559]},"answer":{"error":"IllegalArgumentException: Illegal code length -559"}}
+{"id":"0739","unit":"encode/3","case":{"fn":"encode/3","args":[14.608,10213.922,44]},"answer":{"ok":"7Q6MJW5C+6R22222"}}
+{"id":"0740","unit":"encode/3","case":{"fn":"encode/3","args":[-335.522,161.801,15]},"answer":{"ok":"2V232R22+2C22222"}}
+{"id":"0741","unit":"encode/3","case":{"fn":"encode/3","args":[3211.617,-4795.24,76]},"answer":{"ok":"C5X6XQX6+X2RRRRR"}}
+{"id":"0742","unit":"encode/3","case":{"fn":"encode/3","args":[0.5,1.5,392]},"answer":{"ok":"6FG3GG22+2222222"}}
+{"id":"0743","unit":"encode/3","case":{"fn":"encode/3","args":[7.721,74.123,246]},"answer":{"ok":"6JVPP4CF+C622222"}}
+{"id":"0744","unit":"encode/3","case":{"fn":"encode/3","args":[206.82,-9.190,7]},"answer":{"error":"IllegalArgumentException: Illegal code length 7"}}
+{"id":"0745","unit":"encode/3","case":{"fn":"encode/3","args":[-93.753,7.991,3153]},"answer":{"ok":"2F292X2R+2C22222"}}
+{"id":"0746","unit":"encode/3","case":{"fn":"encode/3","args":[-10.201,0.1,6937400951855025]},"answer":{"error":"OutOfRange: argument 3 does not fit int"}}
+{"id":"0747","unit":"encode/3","case":{"fn":"encode/3","args":[-4948.33,-16.278,-5]},"answer":{"error":"IllegalArgumentException: Illegal code length -5"}}
+{"id":"0748","unit":"encode/3","case":{"fn":"encode/3","args":[4739243339033131.179,13.464,18]},"answer":{"ok":"2F2M2F27+2J22222"}}
+{"id":"0749","unit":"encode/3","case":{"fn":"encode/3","args":[-3.806,10489.5,3]},"answer":{"error":"IllegalArgumentException: Illegal code length 3"}}
+{"id":"0750","unit":"encode/3","case":{"fn":"encode/3","args":[258.161,5486822332932327.411,-155]},"answer":{"error":"IllegalArgumentException: Illegal code length -155"}}
+{"id":"0751","unit":"encode/3","case":{"fn":"encode/3","args":[1093680471656057.921,947.634,1511]},"answer":{"ok":"24292J2M+2J22222"}}
+{"id":"0752","unit":"encode/3","case":{"fn":"encode/3","args":[15.32,5.190,8260409721467961]},"answer":{"error":"OutOfRange: argument 3 does not fit int"}}
+{"id":"0753","unit":"encode/3","case":{"fn":"encode/3","args":[4225320509258213.135,17.801,3812377030385468]},"answer":{"error":"OutOfRange: argument 3 does not fit int"}}
+{"id":"0754","unit":"encode/3","case":{"fn":"encode/3","args":[{"$float":"-inf"},16.660,6]},"answer":{"ok":"2F2R2M00+"}}
+{"id":"0755","unit":"encode/3","case":{"fn":"encode/3","args":[-2276680088341399.378,7.857,13]},"answer":{"ok":"2F292V24+2R222"}}
+{"id":"0756","unit":"encode/3","case":{"fn":"encode/3","args":[-256.598,-288.662,4866]},"answer":{"ok":"2J2H282Q+2622222"}}
+{"id":"0757","unit":"encode/3","case":{"fn":"encode/3","args":[9531.656,0.30000000000000004,3174]},"answer":{"ok":"CFX2X8X2+X2RRRRR"}}
+{"id":"0758","unit":"encode/3","case":{"fn":"encode/3","args":[2559445255991578.116,-10.687,13]},"answer":{"ok":"2C2F2827+26222"}}
+{"id":"0759","unit":"encode/3","case":{"fn":"encode/3","args":[13.617,535.59,185]},"answer":{"ok":"7V5QJH8R+R222222"}}
+{"id":"0760","unit":"encode/3","case":{"fn":"encode/3","args":[-2880740251656181.417,-7537.614,-202]},"answer":{"error":"IllegalArgumentException: Illegal code length -202"}}
+{"id":"0761","unit":"encode/3","case":{"fn":"encode/3","args":[4.389,-7200.910,1824]},"answer":{"ok":"6CPX93QR+J222222"}}
+{"id":"0762","unit":"encode/3","case":{"fn":"encode/3","args":[3.118,-8.168,244]},"answer":{"ok":"6CMH4R9J+6R22222"}}
+{"id":"0763","unit":"encode/3","case":{"fn":"encode/3","args":[1e-7,3396.751,-131]},"answer":{"error":"IllegalArgumentException: Illegal code length -131"}}
+{"id":"0764","unit":"encode/3","case":{"fn":"encode/3","args":[3.141592653589793,1.7976931348623157e308,7925471619430464]},"answer":{"error":"OutOfRange: argument 3 does not fit int"}}
+{"id":"0765","unit":"encode/3","case":{"fn":"encode/3","args":[1210.832,-17.723,3919]},"answer":{"ok":"CCX4X7XG+XRRRRRR"}}
+{"id":"0766","unit":"encode/3","case":{"fn":"encode/3","args":[10.249,6155.7,7920985714367455]},"answer":{"error":"OutOfRange: argument 3 does not fit int"}}
+{"id":"0767","unit":"encode/3","case":{"fn":"encode/3","args":[72.806,16.607,8]},"answer":{"ok":"CF4RRJ44+"}}
+{"id":"0768","unit":"encode/3","case":{"fn":"encode/3","args":[3819469197633835.717,-5.775,68]},"answer":{"ok":"2C2P262G+2222222"}}
+{"id":"0769","unit":"encode/3","case":{"fn":"encode/3","args":[6.751,128.54,7030]},"answer":{"ok":"6QRCQG2Q+CX55555"}}
+{"id":"0770","unit":"encode/3","case":{"fn":"encode/3","args":[-4122338923985542.372,167.163,0]},"answer":{"error":"IllegalArgumentException: Illegal code length 0"}}
+{"id":"0771","unit":"encode/3","case":{"fn":"encode/3","args":[-6939.298,100.0,1]},"answer":{"error":"IllegalArgumentException: Illegal code length 1"}}
+{"id":"0772","unit":"encode/3","case":{"fn":"encode/3","args":[4541954364994137.508,-2.5,1989]},"answer":{"ok":"2C2V2G22+2222222"}}
+{"id":"0773","unit":"encode/3","case":{"fn":"encode/3","args":[-10424.844,325.726,365]},"answer":{"ok":"29272P2G+2C22222"}}
+{"id":"0774","unit":"encode/3","case":{"fn":"encode/3","args":[-0.0,0.337,4]},"answer":{"ok":"6FG20000+"}}
+{"id":"0775","unit":"encode/3","case":{"fn":"encode/3","args":[1081.706,-1.0,6362834876239981]},"answer":{"error":"OutOfRange: argument 3 does not fit int"}}
+{"id":"0776","unit":"encode/3","case":{"fn":"encode/3","args":[-8.129,-9410.645,1125]},"answer":{"ok":"683FV9C4+C222222"}}
+{"id":"0777","unit":"encode/3","case":{"fn":"encode/3","args":[1.57,-6092.947,12]},"answer":{"ok":"6GH9H3C3+2622"}}
+{"id":"0778","unit":"encode/3","case":{"fn":"encode/3","args":[17.103,-4620.591,7845988137902241]},"answer":{"error":"OutOfRange: argument 3 does not fit int"}}
+{"id":"0779","unit":"encode/3","case":{"fn":"encode/3","args":[{"$float":"-inf"},1e21,7335]},"answer":{"ok":"262V292G+2955555"}}
+{"id":"0780","unit":"encode/3","case":{"fn":"encode/3","args":[-4142.784,21.430,5875674649401188]},"answer":{"error":"OutOfRange: argument 3 does not fit int"}}
+{"id":"0781","unit":"encode/3","case":{"fn":"encode/3","args":[-12.115,98.761,-4346049917350657]},"answer":{"error":"OutOfRange: argument 3 does not fit int"}}
+{"id":"0782","unit":"encode/3","case":{"fn":"encode/3","args":[16.1,0.669,2343]},"answer":{"ok":"7F824M29+2J22222"}}
+{"id":"0783","unit":"encode/3","case":{"fn":"encode/3","args":[-8.774,6.631,13]},"answer":{"ok":"6F386JGJ+CC222"}}
+{"id":"0784","unit":"encode/3","case":{"fn":"encode/3","args":[5029525342565735.358,11863.573,-13]},"answer":{"error":"IllegalArgumentException: Illegal code length -13"}}
+{"id":"0785","unit":"encode/3","case":{"fn":"encode/3","args":[5.571,-1346.513,6686]},"answer":{"ok":"6MQMHFCP+CR22222"}}
+{"id":"0786","unit":"encode/3","case":{"fn":"encode/3","args":[4.607,18.889,10146]},"answer":{"ok":"6FPWJV4Q+RJ22222"}}
+{"id":"0787","unit":"encode/3","case":{"fn":"encode/3","args":[{"$float":"inf"},7903.601,8]},"answer":{"ok":"2C252J22+"}}
+{"id":"0788","unit":"encode/3","case":{"fn":"encode/3","args":[-90.5,-6522.319,-13]},"answer":{"error":"IllegalArgumentException: Illegal code length -13"}}
+{"id":"0789","unit":"encode/3","case":{"fn":"encode/3","args":[100.0,3567993457766994.49,223]},"answer":{"ok":"C6XVX9XG+X9XXXXX"}}
+{"id":"0790","unit":"encode/3","case":{"fn":"encode/3","args":[0.328,1.503,12]},"answer":{"ok":"6FG38GH3+6622"}}
+{"id":"0791","unit":"encode/3","case":{"fn":"encode/3","args":[-5135.645,40.858,-14]},"answer":{"error":"IllegalArgumentException: Illegal code length -14"}}
+{"id":"0792","unit":"encode/3","case":{"fn":"encode/3","args":[1e21,7.19,12]},"answer":{"ok":"2F29252R+2222"}}
+{"id":"0793","unit":"encode/3","case":{"fn":"encode/3","args":[-357.714,7761675324637215.337,-145]},"answer":{"error":"IllegalArgumentException: Illegal code length -145"}}
+{"id":"0794","unit":"encode/3","case":{"fn":"encode/3","args":[-10.419,-2.805,195]},"answer":{"ok":"5CXVH5JW+C222222"}}
+{"id":"0795","unit":"encode/3","case":{"fn":"encode/3","args":[193.324,1.955,10771]},"answer":{"ok":"CFX3XXX4+X2RRRRR"}}
+{"id":"0796","unit":"encode/3","case":{"fn":"encode/3","args":[-2.131,21.384,2]},"answer":{"ok":"6G000000+"}}
+{"id":"0797","unit":"encode/3","case":{"fn":"encode/3","args":[-4583.762,-5.808,247]},"answer":{"ok":"2C2P252R+2R22222"}}
+{"id":"0798","unit":"encode/3","case":{"fn":"encode/3","args":[10.920,-13.992,0]},"answer":{"error":"IllegalArgumentException: Illegal code length 0"}}
+{"id":"0799","unit":"encode/3","case":{"fn":"encode/3","args":[-413288177761500.416,3865.256,999]},"answer":{"ok":"26272724+2C22222"}}
+{"id":"0800","unit":"encode/3","case":{"fn":"encode/3","args":[322.21,-8581.799,-2272]},"answer":{"error":"IllegalArgumentException: Illegal code length -2272"}}
+{"id":"0801","unit":"encode/3","case":{"fn":"encode/3","args":[-15.152,8142.182,37]},"answer":{"ok":"54P4R5XJ+6R22222"}}
+{"id":"0802","unit":"encode/3","case":{"fn":"encode/3","args":[159.577,-7.49,1]},"answer":{"error":"IllegalArgumentException: Illegal code length 1"}}
+{"id":"0803","unit":"encode/3","case":{"fn":"encode/3","args":[-292.255,100.376,-16]},"answer":{"error":"IllegalArgumentException: Illegal code length -16"}}
+{"id":"0804","unit":"encode/3","case":{"fn":"encode/3","args":[1198.479,-9.335,372]},"answer":{"ok":"CCXGXMX8+X2RRRRR"}}

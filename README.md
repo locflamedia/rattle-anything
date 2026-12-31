@@ -140,6 +140,7 @@ After the fixes:
 | [wc](examples/wc) | GNU coreutils 9.4 | 73 / 73 | 466 / 466 | nothing |
 | [path-go](examples/path-go) | 8 functions of Go 1.25's `path` | 239 / 239 | 1,685 / 1,685 | nothing |
 | [levenshtein-c](examples/levenshtein-c) | `levenshtein` of levenshtein.c | 170 / 170 | 435 / 435 | nothing |
+| [pluscode-java](examples/pluscode-java) | 8 static methods of Open Location Code | 804 / 804 | 2,766 / 2,766 | nothing |
 | [shop-php](examples/shop-php) | 6 HTTP endpoints | 86 / 86 | not for servers | price, discount, shipping |
 
 [The workflow](.github/workflows/example.yml) runs all of this on every change.
