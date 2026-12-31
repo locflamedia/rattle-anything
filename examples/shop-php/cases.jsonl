@@ -39,7 +39,7 @@
 {"method":"POST","path":"/discount","json":{"total":null,"percent":5}}
 {"method":"POST","path":"/discount","json":{"total":true,"percent":5}}
 {"method":"POST","path":"/discount","json":{}}
-{"method":"POST","path":"/discount","body":[]}
+{"method":"POST","path":"/discount","json":[]}
 {"method":"POST","path":"/discount","headers":{"content-type":"application/json"},"body":"{\"total\":100.0,\"percent\":5}"}
 {"method":"POST","path":"/discount","headers":{"content-type":"application/json"},"body":"{\"total\":100,"}
 {"method":"POST","path":"/discount","headers":{"content-type":"application/json"},"body":""}

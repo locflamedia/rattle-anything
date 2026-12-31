@@ -170,9 +170,7 @@ expect 0 '5 of 5 cases match' "$tool" check
 expect 0 'new cases match' "$tool" try --count 60 --seed 3
 expect 0 '^matches  sort --nope' "$tool" status
 port sort -u
-expect 1 'new cases match|differs|differ' "$tool" try --count 60 --seed 3
-port sort -b -f
-expect 1 '' "$tool" check --only sort || true
+expect 1 'that differ are on the tape now' "$tool" try --count 60 --seed 3
 port cat
 expect 1 '^sort -n  stdout line 1$' "$tool" check
 said '^  sort -n <<< "b 1\\na 10\\n"$'
