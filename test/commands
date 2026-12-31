@@ -219,23 +219,25 @@ said '8 stubs'
 printf '%s\n' '{"fn":"Add","args":[9223372036854775000,807]}' '{"fn":"Same","args":[18446744073709551615]}' \
   '{"fn":"Halves","args":[3]}' '{"fn":"At","args":["ab",5]}' '{"fn":"Third","args":[3.0]}' '{"fn":"Raw","args":[300]}' \
   '{"fn":"Raw","args":[1]}' '{"fn":"Say","args":[["a"]]}' '{"fn":"Stray","args":["stray"]}' > cases.jsonl
-expect 0 'of 8 units' "$tool" record
+expect 0 'left out: the original did not finish Stray\("stray"\)' "$tool" record
+said 'of 8 units'
 for answer in '"ok":9223372036854775807' '"ok":18446744073709551615' '"error":"error: odd"' \
   '"error":"panic: runtime error: index out of range' '"ok":1.0' '"error":"OutOfRange: argument 1 does not fit uint8"' \
-  '"ok":\{"\$bytes":"/w=="\}' '"printed":"\[a\]\\n"' '"crash":2'; do
+  '"ok":\{"\$bytes":"/w=="\}' '"printed":"\[a\]\\n"'; do
   grep -qE -- "$answer" .rattle-anything/tape.jsonl || { echo "FAILED: no $answer on the tape"; cat .rattle-anything/tape.jsonl; exit 1; }
 done
 expect 0 'same answers twice' "$tool" settle
 cp .rattle-anything/run/go/driver "$work/go-same"
 port "$work/go-same"
-expect 1 '^Stray  \$' "$tool" check
-said 'got      it died \(2\)'
+expect 0 '8 of 8 units ported' "$tool" check
 expect 0 'new cases match' "$tool" try --seed 2 --count 40
 cp -R "$work/go" "$work/go-wrong"; cd "$work/go-wrong"
-sed -i 's|return a + b|return b + a%1000000|' sums.go
+sed -i -e 's|return a + b|return b + a%1000000|' -e 's|string                   { return|string { if n == 1 { go panic(n); select {} }; return|' sums.go
+grep -q 'go panic(n)' sums.go
 go run .rattle-anything/driver.go --file sums.go
 cd "$work/go"; port "$work/go-wrong/.rattle-anything/run/go/driver"
 expect 1 '^Add  \$' "$tool" check
+said 'got      it died \(2\)'
 rm .rattle-anything/config.json
 expect 2 'Origin cannot be called: it returns Point' "$tool" init function sums.go Origin
 
