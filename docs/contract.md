@@ -29,7 +29,7 @@ One folder holds one port. Its parts are called **units**:
 .rattle-anything/evidence.json  the last check
 .rattle-anything/proofs.json    the contracts that Rattle accepted
 .rattle-anything/driver.*       for a function: calls the original
-.rattle-anything/run/           a server's output, and a long standard input to paste. Not committed
+.rattle-anything/run/           a server's output, a long standard input to paste, and what a compiled driver builds. Not committed
 rattle/port/src/main.rt         the port
 rattle/rules/                   the part with contracts: src/lib.rt, specs/, proofs/, BUILD.bazel
 rattle/bridge/                  for a function: reads the calls, writes the answers
