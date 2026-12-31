@@ -25,7 +25,7 @@ jobs:
         run: rattle/toolchain "$TOOLCHAIN"
       - name: Fetch rattle-anything
         run: |
-          curl -fsSL --retry 3 -o /tmp/rattle-anything https://github.com/locflamedia/rattle-anything/releases/download/v0.1.2/rattle-anything-x86_64-linux
+          curl -fsSL --retry 3 -o /tmp/rattle-anything https://github.com/locflamedia/rattle-anything/releases/download/v0.1.3/rattle-anything-x86_64-linux
           chmod +x /tmp/rattle-anything
       - name: Restore Rattle's own library
         id: cache

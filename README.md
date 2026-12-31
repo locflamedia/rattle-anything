@@ -35,8 +35,8 @@ GitHub account, so stop it when you are done.
 the example, `python3`.
 
 ```sh
-curl -fsSLO https://github.com/locflamedia/rattle-anything/releases/download/v0.1.2/rattle-anything-x86_64-linux
-curl -fsSL https://github.com/locflamedia/rattle-anything/releases/download/v0.1.2/SHA256SUMS | sha256sum --check
+curl -fsSLO https://github.com/locflamedia/rattle-anything/releases/download/v0.1.3/rattle-anything-x86_64-linux
+curl -fsSL https://github.com/locflamedia/rattle-anything/releases/download/v0.1.3/SHA256SUMS | sha256sum --check
 install -D rattle-anything-x86_64-linux ~/.local/bin/rattle-anything
 export PATH=$HOME/.local/bin:$PATH
 ```

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.3
 
 - A plugin for Claude Code, with the skill for porting.
 - A command is printed as a line that can be pasted into bash, with the same arguments and bytes of standard input. Binary
