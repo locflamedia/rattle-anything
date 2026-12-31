@@ -45,7 +45,7 @@ Exit codes: 0 pass, 1 a check failed, 2 usage error, 3 a program or a server can
 
 | Command | Does |
 |---|---|
-| `init function FILE [NAME[:TYPE,TYPE]..]` | Writes the config, a driver for the language of FILE (`.py`, `.js`, `.mjs`, `.cjs`, `.ts`, `.mts`, `.php`, `.rb`) and the Rattle project, with a stub for each function. Without names it takes all that the driver finds. `--python-module calendar` takes an installed module instead of FILE. |
+| `init function FILE [NAME[:TYPE,TYPE]..]` | Writes the config, a driver for the language of FILE (`.py`, `.js`, `.mjs`, `.cjs`, `.ts`, `.mts`, `.php`, `.rb`, `.go`) and the Rattle project, with a stub for each function. Without names it takes all that the driver finds. `--python-module calendar` takes an installed module instead of FILE, and `--go-package path` a Go package. |
 | `init command -- PROGRAM ARGS..` | The same for a command. |
 | `init server --url URL [-- PROGRAM ARGS..]` | The same for a server. Without a program, it has to be running already. |
 | `init example` | Writes a Python function and a port of it with a mistake, for the README. |
@@ -85,6 +85,7 @@ there stay the same, but their contents and sizes change: keep such a program's 
 }
 ```
 
+- A driver that is compiled has `"build"` beside `"run"` in `original`: it runs before the calls, and may take 10 minutes.
 - Programs run in the project folder. `seconds` is the limit for one case, or for one batch of calls.
 - `functions`: the types that arguments are generated from. `bool`, `int`, `nat`, `float`, `str`, `any`, `list T`, `T?`.
   With `like`, `try` puts together pieces of what this argument is on the tape, and `record` takes only the cases of your file.
@@ -106,10 +107,14 @@ a few lines of its own.
 - It writes one answer a line to standard output, in the same order, and nothing else there:
   `{"ok":true}`, or `{"error":"ValueError: bad year"}`. What the function printed goes in `"printed"`, if anything.
   `{"todo":true}` means not ported yet.
-- With the one extra argument `--describe` it writes `{"functions":{"isleap":["int"]}}` instead. Drivers only.
+- With the one extra argument `--describe` it writes `{"functions":{"isleap":["int"]}}` instead. Drivers only. It may add
+  `"skipped":{"name":"why"}` for the functions that it can't call, and `init` prints them.
 - A float is written with a `.` or an exponent. `NaN` and the infinities are `{"$float":"nan"}`, `"inf"`, `"-inf"`. Bytes are
   `{"$bytes":"base64"}`.
 - If it dies in the middle, the case it was on counts as `{"crash":134}`, and it is started again with the rest.
+
+The driver for Go answers `error: MESSAGE` for a returned error and `panic: MESSAGE` for a panic. A number that doesn't fit
+the parameter, such as 300 for a `uint8`, is `OutOfRange: ..`. A nil slice is `[]`. Two or more results are a list.
 
 A command that isn't ported exits with 70 and `not ported` on standard error. A server answers 501.
 

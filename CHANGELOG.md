@@ -13,6 +13,7 @@
 - The input and output of what runs are no longer written inside the project, where a program that lists its folder saw them.
 - "and 3 more cases" counts cases, not differences.
 - An argument such as `-7 % 3` is no longer part of the name of a unit. Record again to rename units.
+- `init function` takes Go, a `.go` file or `--go-package`, and names the functions that it skips.
 
 ## 0.1.2
 
