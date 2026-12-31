@@ -35,8 +35,8 @@ GitHub account, so stop it when you are done.
 the example, `python3`.
 
 ```sh
-curl -fsSLO https://github.com/locflamedia/rattle-anything/releases/download/v0.1.1/rattle-anything-x86_64-linux
-curl -fsSL https://github.com/locflamedia/rattle-anything/releases/download/v0.1.1/SHA256SUMS | sha256sum --check
+curl -fsSLO https://github.com/locflamedia/rattle-anything/releases/download/v0.1.2/rattle-anything-x86_64-linux
+curl -fsSL https://github.com/locflamedia/rattle-anything/releases/download/v0.1.2/SHA256SUMS | sha256sum --check
 install -D rattle-anything-x86_64-linux ~/.local/bin/rattle-anything
 export PATH=$HOME/.local/bin:$PATH
 ```
@@ -88,6 +88,19 @@ GitHub. Then `record`. `rattle-anything settle` finds what changes by itself, su
 
 These are the first versions of the ports in [examples](examples), and what the tool said about them.
 
+**npm's `semver`.** All 38 functions, 1,900 lines. The port gave the right answer to the 11,083 calls that semver's own tests make,
+and to 265,759 new ones. Then `try` found this, and it was the port that was wrong:
+
+```text
+intersects  $
+  expected false
+  got      true
+  intersects("0.02.00.1", "*", true), and 1 more case
+```
+
+`0.02.00.1` is a prerelease in semver's loose syntax. semver says that `*` intersects it, but not that it intersects `*`. The port had
+made the two sides equal, and nothing in semver's tests has a prerelease on the left of `*`.
+
 **Python's `calendar`.** The rule for leap years was proved at the first try. `leapdays`, which uses the same rule, was wrong:
 Rattle rounds a division towards zero, and Python rounds it down.
 
@@ -116,7 +129,8 @@ After the fixes:
 
 | Example | Original | On the tape | New cases from `try` | Proved |
 |---|---|---:|---:|---|
-| [calendar-python](examples/calendar-python) | 4 functions of CPython 3.12 | 714 / 714 | 1,797 / 1,797 | `isleap`, days of a month |
+| [semver-js](examples/semver-js) | 38 functions of npm's semver 7.8.6 | 11,083 / 11,083 | 14,876 / 14,876 | the three numbers in `compare`, `inc`, `diff` |
+| [calendar-python](examples/calendar-python) | 4 functions of CPython 3.12 | 714 / 714 | 1,783 / 1,783 | `isleap`, days of a month |
 | [wc](examples/wc) | GNU coreutils 9.4 | 73 / 73 | 448 / 448 | nothing |
 | [shop-php](examples/shop-php) | 6 HTTP endpoints | 86 / 86 | not for servers | price, discount, shipping |
 
@@ -133,6 +147,9 @@ After the fixes:
 Functions need a small driver in their own language. Python, JavaScript, TypeScript, PHP and Ruby have one. For another
 language, [the protocol](docs/contract.md#the-driver-protocol) is one line of JSON in and one out. Commands and servers need
 nothing, whatever they are written in.
+
+Random text is no use to a function that wants a version or a date. Give such an argument the type `like` in `config.json`, and
+`try` puts new ones together from the calls on your tape.
 
 ## Four answers
 
@@ -167,7 +184,7 @@ to get a pass. For Claude Code, copy the folder to `.claude/skills/`. For anothe
 - Files, databases and mail that the original touches. `check` compares answers. A server that writes needs a test copy.
 
 The part of this tool that calls two answers equal, or a unit matching or proved, is [a small crate](verdict/src/lib.rt) with
-contracts of its own. The rest of the tool is tested, not proved. The example workflow also plants four mistakes, one of them in
+contracts of its own. The rest of the tool is tested, not proved. The example workflow also plants five mistakes, one of them in
 that crate, and fails unless Rattle refuses them all.
 
 ## Your data

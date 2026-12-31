@@ -1,6 +1,6 @@
 {
   "tapeSha256": "2da16c3360b8a926cfd6e94d2d91c4ad82c596bdfead88a91c9f5d6fdda13f64",
-  "at": "2026-12-31T10:20:31Z",
+  "at": "2026-12-31T10:26:12Z",
   "units": [
     {
       "unit": "clean",
@@ -8,7 +8,7 @@
       "matched": 13,
       "ignored": 0,
       "todo": 0,
-      "fresh": 24294
+      "fresh": 289
     },
     {
       "unit": "cmp",
@@ -16,7 +16,7 @@
       "matched": 469,
       "ignored": 0,
       "todo": 0,
-      "fresh": 46692
+      "fresh": 486
     },
     {
       "unit": "coerce",
@@ -24,7 +24,7 @@
       "matched": 116,
       "ignored": 0,
       "todo": 0,
-      "fresh": 28871
+      "fresh": 331
     },
     {
       "unit": "compare",
@@ -32,7 +32,7 @@
       "matched": 229,
       "ignored": 0,
       "todo": 0,
-      "fresh": 45462
+      "fresh": 478
     },
     {
       "unit": "compareBuild",
@@ -40,7 +40,7 @@
       "matched": 7,
       "ignored": 0,
       "todo": 0,
-      "fresh": 35371
+      "fresh": 417
     },
     {
       "unit": "compareIdentifiers",
@@ -48,7 +48,7 @@
       "matched": 6,
       "ignored": 0,
       "todo": 0,
-      "fresh": 12415
+      "fresh": 208
     },
     {
       "unit": "compareLoose",
@@ -56,7 +56,7 @@
       "matched": 5,
       "ignored": 0,
       "todo": 0,
-      "fresh": 38250
+      "fresh": 418
     },
     {
       "unit": "diff",
@@ -64,7 +64,7 @@
       "matched": 37,
       "ignored": 0,
       "todo": 0,
-      "fresh": 42196
+      "fresh": 465
     },
     {
       "unit": "eq",
@@ -72,7 +72,7 @@
       "matched": 238,
       "ignored": 0,
       "todo": 0,
-      "fresh": 45464
+      "fresh": 484
     },
     {
       "unit": "gt",
@@ -80,7 +80,7 @@
       "matched": 186,
       "ignored": 0,
       "todo": 0,
-      "fresh": 45424
+      "fresh": 474
     },
     {
       "unit": "gte",
@@ -88,7 +88,7 @@
       "matched": 186,
       "ignored": 0,
       "todo": 0,
-      "fresh": 45393
+      "fresh": 476
     },
     {
       "unit": "gtr",
@@ -96,7 +96,7 @@
       "matched": 136,
       "ignored": 0,
       "todo": 0,
-      "fresh": 44814
+      "fresh": 479
     },
     {
       "unit": "inc",
@@ -104,7 +104,7 @@
       "matched": 129,
       "ignored": 0,
       "todo": 0,
-      "fresh": 45535
+      "fresh": 477
     },
     {
       "unit": "intersects",
@@ -112,7 +112,7 @@
       "matched": 200,
       "ignored": 0,
       "todo": 0,
-      "fresh": 42595
+      "fresh": 455
     },
     {
       "unit": "lt",
@@ -120,7 +120,7 @@
       "matched": 186,
       "ignored": 0,
       "todo": 0,
-      "fresh": 45334
+      "fresh": 468
     },
     {
       "unit": "lte",
@@ -128,7 +128,7 @@
       "matched": 186,
       "ignored": 0,
       "todo": 0,
-      "fresh": 45411
+      "fresh": 478
     },
     {
       "unit": "ltr",
@@ -136,7 +136,7 @@
       "matched": 141,
       "ignored": 0,
       "todo": 0,
-      "fresh": 44792
+      "fresh": 473
     },
     {
       "unit": "major",
@@ -144,7 +144,7 @@
       "matched": 9,
       "ignored": 0,
       "todo": 0,
-      "fresh": 25250
+      "fresh": 310
     },
     {
       "unit": "maxSatisfying",
@@ -152,7 +152,7 @@
       "matched": 764,
       "ignored": 0,
       "todo": 0,
-      "fresh": 44688
+      "fresh": 469
     },
     {
       "unit": "minSatisfying",
@@ -160,7 +160,7 @@
       "matched": 764,
       "ignored": 0,
       "todo": 0,
-      "fresh": 44728
+      "fresh": 470
     },
     {
       "unit": "minVersion",
@@ -168,7 +168,7 @@
       "matched": 801,
       "ignored": 0,
       "todo": 0,
-      "fresh": 32562
+      "fresh": 350
     },
     {
       "unit": "minor",
@@ -176,7 +176,7 @@
       "matched": 9,
       "ignored": 0,
       "todo": 0,
-      "fresh": 25647
+      "fresh": 312
     },
     {
       "unit": "neq",
@@ -184,7 +184,7 @@
       "matched": 229,
       "ignored": 0,
       "todo": 0,
-      "fresh": 45525
+      "fresh": 468
     },
     {
       "unit": "outside",
@@ -192,7 +192,7 @@
       "matched": 278,
       "ignored": 0,
       "todo": 0,
-      "fresh": 46276
+      "fresh": 484
     },
     {
       "unit": "parse",
@@ -200,7 +200,7 @@
       "matched": 144,
       "ignored": 0,
       "todo": 0,
-      "fresh": 31186
+      "fresh": 336
     },
     {
       "unit": "patch",
@@ -208,7 +208,7 @@
       "matched": 9,
       "ignored": 0,
       "todo": 0,
-      "fresh": 26336
+      "fresh": 295
     },
     {
       "unit": "prerelease",
@@ -216,7 +216,7 @@
       "matched": 9,
       "ignored": 0,
       "todo": 0,
-      "fresh": 28621
+      "fresh": 318
     },
     {
       "unit": "rcompare",
@@ -224,7 +224,7 @@
       "matched": 4,
       "ignored": 0,
       "todo": 0,
-      "fresh": 28864
+      "fresh": 393
     },
     {
       "unit": "rcompareIdentifiers",
@@ -232,7 +232,7 @@
       "matched": 6,
       "ignored": 0,
       "todo": 0,
-      "fresh": 12658
+      "fresh": 186
     },
     {
       "unit": "rsort",
@@ -240,7 +240,7 @@
       "matched": 1,
       "ignored": 0,
       "todo": 0,
-      "fresh": 17884
+      "fresh": 234
     },
     {
       "unit": "satisfies",
@@ -248,7 +248,7 @@
       "matched": 3190,
       "ignored": 0,
       "todo": 0,
-      "fresh": 43237
+      "fresh": 457
     },
     {
       "unit": "simplifyRange",
@@ -256,7 +256,7 @@
       "matched": 6,
       "ignored": 0,
       "todo": 0,
-      "fresh": 38718
+      "fresh": 423
     },
     {
       "unit": "sort",
@@ -264,7 +264,7 @@
       "matched": 1,
       "ignored": 0,
       "todo": 0,
-      "fresh": 17842
+      "fresh": 214
     },
     {
       "unit": "subset",
@@ -272,7 +272,7 @@
       "matched": 82,
       "ignored": 0,
       "todo": 0,
-      "fresh": 42905
+      "fresh": 464
     },
     {
       "unit": "toComparators",
@@ -280,7 +280,7 @@
       "matched": 58,
       "ignored": 0,
       "todo": 0,
-      "fresh": 23119
+      "fresh": 246
     },
     {
       "unit": "truncate",
@@ -288,7 +288,7 @@
       "matched": 116,
       "ignored": 0,
       "todo": 0,
-      "fresh": 41289
+      "fresh": 443
     },
     {
       "unit": "valid",
@@ -296,7 +296,7 @@
       "matched": 76,
       "ignored": 0,
       "todo": 0,
-      "fresh": 29980
+      "fresh": 333
     },
     {
       "unit": "validRange",
@@ -304,7 +304,7 @@
       "matched": 2057,
       "ignored": 0,
       "todo": 0,
-      "fresh": 30447
+      "fresh": 315
     }
   ]
 }

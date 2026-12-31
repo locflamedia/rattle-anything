@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- The type `like`: `try` puts new arguments together from those on the tape. Use it for text with a format, such as a version.
+- A port of all 38 functions of npm's semver 7.8.6, as an example.
+
 ## 0.1.1
 
 - On a machine without `zstd`, the script that fetches the compiler failed with an error of `tar`. It now says what to install.

@@ -17,7 +17,7 @@ The tool records the original and compares. You write the Rattle. A unit is done
 ## Steps
 
 1. `rattle-anything init function FILE NAME:TYPE,TYPE`, or `init command -- PROGRAM`, or `init server --url URL -- PROGRAM`.
-   Give the real types. `any` generates noise.
+   Give the real types. `any` generates noise. For text with a format, write cases and use `like`: `try` varies those.
 2. Add cases that matter to `cases.jsonl`, one a line: real inputs, the edges in the code, and what must fail.
    `{"fn":"split","args":[100,3]}`, `{"args":["-l"],"stdin":"a\n"}`, `{"path":"/price/5"}`.
 3. `rattle-anything record`, then `settle`. Something that changes by itself needs an ignore rule with a reason. Pin a clock or a
@@ -37,11 +37,12 @@ The tool records the original and compares. You write the Rattle. A unit is done
 - `1` and `1.0`: JavaScript has one kind of number, Python and PHP two.
 - Length and case of text: bytes, UTF-16 units, code points.
 - Which of two errors comes first, and its exact message.
+- Two arguments that look interchangeable and aren't. Keep the order in which the original handles them.
 - A key that is twice in the JSON, a query that isn't UTF-8, an empty body.
 
 ## Never
 
 - Edit the tape, delete a case, or add an ignore rule to get a pass. If a difference is fine, ask the person.
 - Weaken a contract, add a `requires` that callers don't meet, or build with `--unproved` and say "proved".
-- Say "identical" or "equivalent". Say what ran: "714 recorded and 1,797 new cases match, `isleap` is proved".
+- Say "identical" or "equivalent". Say what ran: "714 recorded and 1,783 new cases match, `isleap` is proved".
 - Run someone else's `.rattle-anything/config.json` before you have read which programs it starts.

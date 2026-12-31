@@ -1,0 +1,28 @@
+{
+  "compiler": "3237c1496",
+  "source": "rattle/rules",
+  "sourceSha256": "07d1c8d3a7c54240fad07bd65f89d40ef77be1e9bd344f8dcc701d8b0e8b4466",
+  "functions": [
+    {
+      "name": "compare_main",
+      "contract": "ensures less { result ≡ types.Less → (a_major < b_major) ⊎ ((a_major ≡ b_major) × ((a_minor < b_minor) ⊎ ((a_minor ≡ b_minor) × (a_patch < b_patch)))) }\nensures equal { result ≡ types.Equal → (a_major ≡ b_major) × (a_minor ≡ b_minor) × (a_patch ≡ b_patch) }\nensures greater { result ≡ types.Greater → (b_major < a_major) ⊎ ((a_major ≡ b_major) × ((b_minor < a_minor) ⊎ ((a_minor ≡ b_minor) × (b_patch < a_patch)))) }",
+      "units": [
+        "compare"
+      ]
+    },
+    {
+      "name": "bump",
+      "contract": "ensures higher { (x y z : ℕ) → result ≡ Some (x, y, z) → (major < x) ⊎ ((major ≡ x) × ((minor < y) ⊎ ((minor ≡ y) × ((patch < z) ⊎ ((patch ≡ z) × (pre ≡ true)))))) }\nensures major { (x y z : ℕ) → result ≡ Some (x, y, z) → part ≡ types.Major → (y ≡ 0) × (z ≡ 0) }\nensures minor { (x y z : ℕ) → result ≡ Some (x, y, z) → part ≡ types.Minor → (x ≡ major) × (z ≡ 0) }\nensures patch { (x y z : ℕ) → result ≡ Some (x, y, z) → part ≡ types.Patch → (x ≡ major) × (y ≡ minor) }\nensures refuses { result ≡ None → (9007199254740991 < major) ⊎ (9007199254740991 < minor) ⊎ (9007199254740991 < patch) }",
+      "units": [
+        "inc"
+      ]
+    },
+    {
+      "name": "change",
+      "contract": "ensures feature { result ≡ types.Feature → a_major ≡ b_major }\nensures fix { result ≡ types.Fix → (a_major ≡ b_major) × (a_minor ≡ b_minor) }\nensures prerelease { result ≡ types.Prerelease → (a_major ≡ b_major) × (a_minor ≡ b_minor) × (a_patch ≡ b_patch) }",
+      "units": [
+        "diff"
+      ]
+    }
+  ]
+}
